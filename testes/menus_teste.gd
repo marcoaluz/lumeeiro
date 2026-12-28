@@ -1,6 +1,7 @@
 extends Node
 # aperta botões de verdade pelo jogo todo: título, nova noite, história, jogo, pausa, foto, opções, título
 func _ready() -> void:
+	Dados.caminho = "user://teste_menus.json"; Dados.caminho_opcoes = "user://teste_menus_opcoes.json"; Dados.jogo = {"noite": {}, "venceu": false, "recorde_onda": 0, "mortes": 0, "terra_max": 0, "passaportes": {}, "completou": false} # nunca o progresso de quem joga
 	var p: Node = load("res://principal.tscn").instantiate(); add_child(p)
 	while not p._pronto: await get_tree().process_frame
 	var M: Dictionary = p.get_script().get_script_constant_map()["Modo"]; var esp := func(n: int) -> void: for i in n: await get_tree().process_frame

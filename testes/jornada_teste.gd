@@ -1,6 +1,7 @@
 extends Node
 ## Aperta o que o jogador apertaria na jornada: salvamento da versão antiga, continuar no brejo, chegada, morrer, sair, escolher a terra, voltar à mata.
 func _ready() -> void:
+	Dados.caminho = "user://teste_jornada.json"; Dados.caminho_opcoes = "user://teste_jornada_opcoes.json" # nunca o progresso de quem joga
 	Dados.jogo = {"noite": {}, "venceu": true, "recorde_onda": 3, "mortes": 1, "terra_max": 0, "passaportes": {}, "completou": false}
 	var p: Node = load("res://principal.tscn").instantiate(); add_child(p); var M: Dictionary = p.get_script().get_script_constant_map()["Modo"]; var ruim := [0]
 	var esp := func(n: int) -> void: for i in n: await get_tree().process_frame
