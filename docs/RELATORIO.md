@@ -1,0 +1,73 @@
+# Relatório de polimento, 28 de dezembro de 2026
+
+Primeira vez que o jogo roda e é medido numa placa de vídeo de verdade: Radeon RX 580, i3-8100, 16 GB, 1920x1080 em tela cheia, sem sincronia vertical, Godot 4.5.1, robô jogando.
+
+## Quadros por segundo
+
+Quadros por segundo na RX 580 (mediana), já com os ajustes. No Ultra: antes → **depois**.
+
+| Terra | Leve, voo | Leve, combate | Alta, voo | Alta, combate | Ultra, voo | Ultra, combate |
+|---|---|---|---|---|---|---|
+| Mata | 88 | 77 | 59 | 44 | 22 → **33** | 16 → **31** |
+| Brejo | 65 | 60 | 38 | 36 | 12 → **25** | 12 → **26** |
+| Campo | 92 | 67 | 57 | 45 | 22 → **31** | 17 → **28** |
+| Gruta | 85 | 81 | 59 | 58 | 26 → **41** | 20 → **32** |
+| Copa | 72 | 61 | 62 | 35 | 22 → **36** | 21 → **29** |
+| Cerne | 100 | 95 | 56 | 49 | 40 → **53** | 32 → **40** |
+
+Leitura: **Leve** e **Alta** são jogáveis. **Ultra** deixou de ser inviável, mas nesta placa ainda é para foto, não para jogar. Com o jogo abaixo de 45 qps por 3 s, ele mesmo baixa a resolução interna e depois a qualidade.
+
+## Resolvido (sem gastar crédito)
+
+| Problema | Onde | Gravidade | O que foi feito |
+|---|---|---|---|
+| Blocos pretos de 8x8 pixels cobrindo a tela em placa AMD: cerca de metade dos quadros na luta com o Breu, e também em ondas e na espreita da Mata | `clima.gd`, `qualidade()` | **Crítica** | MSAA 4X com oclusão era a causa. Passou a 2X: nenhum bloco em 102 fotos, mesma imagem, mesmo custo |
+| Ultra a 12 qps no Brejo e 15 na Mata em combate | `clima.gd`, `qualidade()` | Alta | Sombra de 8192 com filtro alto custava de 12 a 36 ms por quadro. Agora 4096, com a penumbra mantida |
+| Queda de luz durante a gravação podia apagar o progresso | `dados.gd`, `gravar()` | Alta | Escreve ao lado, confere, guarda a cópia anterior e só então troca |
+| Jogo congelava até 160 ms ao tocar a gota de sol no Campo | `fase.gd`, `_faz_trilha()` | Média | A rota é buscada aos poucos antes de o jogador chegar, com o mesmo resultado |
+| Só funcionava o controle da primeira porta; sem vibração; nada acontecia se ele desligasse no meio da luta | `dados.gd`, `principal.gd` | Média | Qualquer porta, vibração com opção de desligar, pausa quando o controle cai |
+| "Evoluir" não aparecia na lista de comandos | `interface.gd`, `COMANDOS` | Média | Incluído (Tab ou direcional) |
+| Sem sincronia vertical nem limite de quadros nas opções | `interface.gd`, `principal.gd` | Média | Duas opções novas em Imagem |
+| A voz do narrador ficaria presa ao volume dos efeitos e disputaria com a música | `som.gd`, `principal.gd` | Média | Volume próprio; a música recua só enquanto ele fala |
+| Setas de inimigo caíam em cima do âmbar e da sequência | `interface_hud.gd`, `_marcas()` | Baixa | Desviam da coluna da direita |
+| Os testes de menu e de jornada gravavam por cima do progresso de quem joga | `testes/` | Média | Usam arquivos próprios |
+
+## Conferido e em ordem
+
+- **Volume**: as seis terras ficam entre -19,7 e -20,3 LUFS, com pico máximo de -3,1 dB. Nenhuma terra é mais alta que a outra e nada estoura. Isto é medida; se o som **agrada**, só ouvindo.
+- **Mouse e controle**: giram, voam, atiram e respondem nos testes. A **sensação** na mão só você pode julgar.
+- **Regra**: noite e cinco terras, nas três dificuldades, terminam em `OK`.
+- **Cenas narradas**: resgate, rapto e final aparecem inteiras na placa.
+- **Clarão**: não cega a tela em nenhuma terra.
+
+## Ainda precisa melhorar
+
+| Problema | Onde | Gravidade | Como resolver | Precisa de |
+|---|---|---|---|---|
+| O jogo não tem voz: 156 falas só em legenda | `assets/vozes/` (vazia) | Alta | Escolher a voz e gravar | **ElevenLabs** |
+| O robô (perícia 0,8) termina tudo sem morrer nenhuma vez, até no Difícil: pode estar fácil demais | `noite.gd`, `fase.gd` | Média | Uma pessoa jogar no Difícil antes de mexer em número | Só código |
+| Alta em combate no Brejo e na Copa fica abaixo de 45 qps | `terra_brejo_copa.gd` | Média | A sombra da flor-lampião custa de 2 a 4 ms (redesenha o cenário em seis direções): usar uma versão simples das plantas só para ela. Trocar para duas direções foi testado e ficou **pior** | Só código |
+| Brejo muito escuro em combate, entre as taboas | `clima_brejo.gd` | Média | Subir um pouco a luz ambiente nas ondas; é gosto seu, por isso não mexi | Só código |
+| Sem troca de teclas | `dados.gd`, `interface.gd` | Média | Tela de remapear; atende canhotos e teclado diferente | Só código |
+| Cipós terminam em toco cortado no ar | `ferramentas/mata_semeia.py`, `cipos()` | Baixa | Afinar a ponta e refazer a malha na oficina | Só código |
+| Pontilhado visível no chapéu dos cogumelos de perto | `shaders/mata_cogumelo.gdshader` | Baixa | Suavizar o relevo de perto | Só código |
+| Avisos de memória não liberada ao fechar | `principal.gd` | Baixa | Soltar nós e recursos na saída; não afeta quem joga | Só código |
+
+## O que gasta crédito (nada foi gasto no Meshy; espera decisão)
+
+| Item | Serviço | Custo estimado | Opinião |
+|---|---|---|---|
+| Narração completa, 156 frases, 6.619 caracteres | ElevenLabs | cerca de 6.600 dos 39 mil caracteres que restam no mês | **Vale muito**: é o que mais falta no jogo |
+| 1 pedra de teste, no lugar e tamanho de uma do Campo | Meshy | 15 créditos de 1.770 | Vale testar: as pedras são bolas lisas, o cenário mais fraco |
+| Mais 4 pedras (musgosa, rachada, laje, seixo), se o teste agradar | Meshy | 60 créditos | Depende do teste |
+| Casas da colônia e lampiões | Meshy | cerca de 75 créditos | **Não recomendo**: os atuais já estão bonitos e casam com o estilo |
+| Troncos ocos | Meshy | cerca de 45 créditos | **Não recomendo**: voa-se por dentro deles, e a colisão é exata |
+| Efeitos e música | ElevenLabs | 0 | Volume medido em ordem; trocar só o que você ouvir e não gostar |
+
+Foram gastos cerca de 600 caracteres da ElevenLabs em quatro amostras de voz, que estão fora do projeto, em `D:/DEV/lumeeiro/amostras-de-voz`.
+
+## O que não deu para verificar
+
+- Placas NVIDIA e Intel, e outras AMD: só havia a RX 580.
+- Controle físico: a vibração e a queda de conexão foram simuladas.
+- Som e sensação de jogo: nenhuma pessoa ouviu nem jogou ainda.
