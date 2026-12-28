@@ -103,6 +103,7 @@ func semente_perto() -> int:
 	return m
 func _sementes() -> void:
 	if not trilha.is_empty(): _segue_trilha()
+	elif terra == Mapa.CAMPO: _adianta_trilha()
 	for k in sementes.size():
 		var s: Dictionary = sementes[k]; if not s.tem: continue
 		s.t += DT; var l: float = (s.pos as Vector3).distance_to(h.pos)
@@ -137,10 +138,18 @@ func _estrela(s: Dictionary, l: float) -> void:
 	else: s.pos = s.pos + Vector3(sin(s.t * 1.1) * 2.2, -1.5, cos(s.t * 0.9) * 2.2) * DT; if s.pos.y < Mapa.altura(s.pos.x, s.pos.z) + 1.2: s.queda = -4.0; _e("estrela_some", s.pos)
 	if l < 2.1: s.queda = 0.0
 ## campo: tocar na gota de sol solta uma corrente de pólen; siga-a sem perder o ritmo
-func _faz_trilha(k: int) -> void:
+var _rumo := {} # a busca da gota mais próxima, feita aos poucos: traçar tudo no toque congelava o jogo por até 160 ms
+func _adianta_trilha() -> void:
+	var k := semente_perto(); if k < 0 or (sementes[k].base as Vector3).distance_to(h.pos) > 90.0: return
+	if _rumo.get("k", -1) != k or _rumo.get("na", -1) != n_acesas(): _rumo = {"k": k, "na": n_acesas(), "s": _busca_trilha(k)}
+	else: Mapa.busca_anda(_rumo.s, 24)
+func _busca_trilha(k: int) -> Dictionary:
 	var de: Vector3 = sementes[k].base; var fl := Vector2.ZERO; var md := 1e9
 	for j in nf: if not acesas[j] and Mapa.FLORES[j].distance_to(Vector2(de.x, de.z)) < md: md = Mapa.FLORES[j].distance_to(Vector2(de.x, de.z)); fl = Mapa.FLORES[j]
-	var ida := (fl - Vector2(de.x, de.z)).normalized().rotated(0.7 if k % 2 else -0.7) * 105.0; var rota := PackedVector3Array(); rota.append(de); rota.append_array(Mapa.caminho(de, Mapa.colide(chao((Vector2(de.x, de.z) + ida).limit_length(Mapa.RAIO - 20.0), 13.0), 2.0)[0], 5000)); var pts: Array[Vector3] = []; var falta := 11.0
+	var ida := (fl - Vector2(de.x, de.z)).normalized().rotated(0.7 if k % 2 else -0.7) * 105.0; return Mapa.busca(de, Mapa.colide(chao((Vector2(de.x, de.z) + ida).limit_length(Mapa.RAIO - 20.0), 13.0), 2.0)[0], 5000)
+func _faz_trilha(k: int) -> void:
+	var s: Dictionary = _rumo.s if _rumo.get("k", -1) == k and _rumo.get("na", -1) == n_acesas() else _busca_trilha(k); _rumo = {}; Mapa.busca_anda(s, 5000)
+	var de: Vector3 = sementes[k].base; var rota := PackedVector3Array(); rota.append(de); rota.append_array(Mapa.busca_rota(s)); var pts: Array[Vector3] = []; var falta := 11.0
 	for j in rota.size() - 1:
 		var a := rota[j]; var b := rota[j + 1]; var L := a.distance_to(b); var x := falta
 		while x < L and pts.size() < 14: pts.append(a.lerp(b, x / L)); x += 8.5

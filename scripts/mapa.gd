@@ -139,16 +139,23 @@ static func _reta(a: Vector3, b: Vector3) -> bool:
 	var n := ceili(a.distance_to(b) / 1.2)
 	for k in n: if (colide(a.lerp(b, (k + 0.5) / n), 0.5)[1] as Vector3).length() > 0.01: return false
 	return true
-static func caminho(a: Vector3, b: Vector3, limite := 9000) -> PackedVector3Array:
-	var i := _perto_livre(a); var f := _perto_livre(b); var veio := {i: i}; var g := {i: 0.0}; var heap: Array = [[0.0, i]]; var melhor := i; var md := 1e9; var n := 0
-	while not heap.is_empty() and n < limite:
+static func caminho(a: Vector3, b: Vector3, limite := 9000) -> PackedVector3Array: var s := busca(a, b, limite); busca_anda(s, limite); return busca_rota(s)
+## a mesma busca em fatias, para quem pode começar antes de precisar: busca_anda(s, 24) por passo até devolver true; o resultado é igual ao de caminho()
+static func busca(a: Vector3, b: Vector3, limite := 9000) -> Dictionary:
+	var i := _perto_livre(a); return {"b": b, "i": i, "f": _perto_livre(b), "veio": {i: i}, "g": {i: 0.0}, "heap": [[0.0, i]], "melhor": i, "md": 1e9, "n": 0, "limite": limite, "fim": false}
+static func busca_anda(s: Dictionary, quantos: int) -> bool:
+	if s.fim: return true
+	var f: Vector3i = s.f; var veio: Dictionary = s.veio; var g: Dictionary = s.g; var heap: Array = s.heap; var melhor: Vector3i = s.melhor; var md: float = s.md; var n: int = s.n; var ate := mini(s.limite, n + quantos); var chegou := false
+	while not heap.is_empty() and n < ate:
 		n += 1; var u: Vector3i = _tira(heap)[1]; var h := Vector3(u - f).length()
 		if h < md: md = h; melhor = u
-		if u == f: break
+		if u == f: chegou = true; break
 		for v: Vector3i in VIZ:
 			var w := u + v; var custo: float = g[u] + Vector3(v).length() + absf(v.y) * 0.25
 			if custo < g.get(w, 1e9) - 0.001 and _cel(w) and (absi(v.x) + absi(v.y) + absi(v.z) == 1 or (colide(Vector3(u + w) * 1.5, 0.9)[1] as Vector3).length() < 0.01): g[w] = custo; veio[w] = u; _poe(heap, [custo + Vector3(w - f).length() * 1.25, w])
-	var r := PackedVector3Array(); var c := melhor
+	s.melhor = melhor; s.md = md; s.n = n; s.fim = chegou or heap.is_empty() or n >= int(s.limite); return s.fim
+static func busca_rota(s: Dictionary) -> PackedVector3Array:
+	var i: Vector3i = s.i; var b: Vector3 = s.b; var md: float = s.md; var veio: Dictionary = s.veio; var r := PackedVector3Array(); var c: Vector3i = s.melhor
 	while c != i: r.append(Vector3(c) * 3.0); c = veio[c]
 	r.reverse()
 	if md < 2.0 or (not r.is_empty() and _reta(r[-1], b)): r.append(b)
