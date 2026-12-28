@@ -59,16 +59,15 @@ O jogo grava um registro em `%APPDATA%\Godot\app_userdata\Lumeeiro\logs`. O arqu
 ## Gravar a narração (ElevenLabs)
 O jogo já roda inteiro com legendas. São 156 frases curtas (6.619 caracteres), de um narrador só. O roteiro completo, na ordem e com a direção de cada trecho, está em `docs/ROTEIRO.md`.
 
-No terminal do VS Code (PowerShell), na pasta do projeto:
+Ponha a chave no arquivo `.env`, na raiz do projeto, numa linha `ELEVENLABS_API_KEY=...`. Depois, no terminal, na pasta do projeto:
 
 ```
-$env:ELEVENLABS_API_KEY="sua-chave"
 python ferramentas/gerar_vozes.py --listar
 python ferramentas/gerar_vozes.py --voz ID_DA_VOZ --amostra 6
 python ferramentas/gerar_vozes.py --voz ID_DA_VOZ
 ```
 
-A amostra grava só seis frases, para provar a voz antes de gastar crédito com o resto. Os arquivos vão para `assets/vozes` e o jogo os usa sozinho, com as cenas esperando a frase acabar. A chave fica só na variável de ambiente: não a escreva em nenhum arquivo do projeto.
+A amostra grava só seis frases, para provar a voz antes de gastar crédito com o resto. Os arquivos vão para `assets/vozes` e o jogo os usa sozinho, com as cenas esperando a frase acabar. A chave fica só no `.env`, que o git ignora: não a escreva em nenhum outro arquivo.
 
 ## Mexer no jogo
 `CLAUDE.md` explica como o projeto é montado e o que não pode quebrar; `docs/GDD.md` tem as regras. Os textos e os números da evolução ficam em `data/noite.json`.

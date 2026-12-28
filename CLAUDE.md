@@ -47,7 +47,7 @@ Jogo em Godot 4.5.1, GDScript, Forward+ (só PC). Textos e nomes em português.
 - Textura nova de cenário entra com mipmaps e compressão de vídeo em alta qualidade (`compress/mode=2`, `high_quality=true`, `mipmaps/generate=true` no `.import`): sem isso o chão cintila de longe.
 - Shader que lê a profundidade não pode contar com MSAA 2X; a Copa usa 4X até na qualidade baixa por causa das nuvens.
 - Rode com `timeout`: erro em `_init` de SceneTree deixa o processo preso.
-- Chave de API só em variável de ambiente, nunca no projeto.
+- Chave de API só no `.env` (fora do git) ou em variável de ambiente. Nunca em código, log ou relatório.
 
 ## Oficina do cenário (opcional, Python com numpy e Pillow)
 As malhas de `assets/mata/*.res` saem de `ferramentas/mata_*`: `mata_exporta.gd` (relevo e obstáculos), depois `mata_formas.py`, `mata_plantas.py`, `mata_semeia.py`, e por fim `mata_assar.gd`. Se `Mapa` mudar de obstáculos, refaça nessa ordem, senão a colisão descola do visual.

@@ -1,9 +1,11 @@
 """Opcional: grava a narração de Lumeeiro (um narrador só, do começo ao fim) com a ElevenLabs. O jogo usa os arquivos sozinho, sem mexer no código.
-PowerShell:  $env:ELEVENLABS_API_KEY="sua-chave"; python ferramentas/gerar_vozes.py --voz ID_DA_VOZ
+python ferramentas/gerar_vozes.py --voz ID_DA_VOZ
+A chave ELEVENLABS_API_KEY vem do arquivo .env na raiz do projeto (que o git ignora). Se a variável de ambiente existir, ela vale mais.
 Opções: --simular (só lista e conta caracteres)  --roteiro (escreve docs/ROTEIRO.md, para ler ou gravar)  --listar (mostra as vozes da conta)  --refazer
         --amostra 6 (grava só as 6 primeiras, para provar a voz antes de gastar crédito com o resto)
         --modelo eleven_v3 (mais expressivo e aceita direção de cena; o padrão é eleven_multilingual_v2, o mais estável)
-A chave fica só na variável de ambiente. NUNCA grave a chave no projeto."""
+        --pasta CAMINHO (grava em outro lugar; use nas amostras, para não deixar meia narração dentro do jogo)
+A chave fica só no .env ou na variável de ambiente. NUNCA a escreva em código, log ou relatório."""
 import hashlib,json,os,sys,urllib.request,urllib.error
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'); A=sys.argv[1:]
 D=json.load(open(R+'/data/noite.json',encoding='utf-8')); 
@@ -33,7 +35,15 @@ if '--simular' in A:
     for t in falas: print('-',t)
 print(f'{len(falas)} falas, {sum(map(len,falas))} caracteres')
 if '--simular' in A or '--roteiro' in A: sys.exit()
-K=os.environ.get('ELEVENLABS_API_KEY') or sys.exit('Defina ELEVENLABS_API_KEY.')
+def do_env(nome): # variável de ambiente primeiro, depois o .env; aceita aspas, "export" e comentários
+    if os.environ.get(nome,'').strip(): return os.environ[nome].strip()
+    try: linhas=open(R+'/.env',encoding='utf-8-sig').read().splitlines()
+    except OSError: return ''
+    for l in linhas:
+        k,_,v=l.strip().removeprefix('export ').partition('=')
+        if k.strip()==nome: v=v.strip(); return v[1:-1] if len(v)>1 and v[0]==v[-1] and v[0] in '"\'' else v.split(' #')[0].strip()
+    return ''
+K=do_env('ELEVENLABS_API_KEY') or sys.exit('Falta ELEVENLABS_API_KEY no arquivo .env, na raiz do projeto.')
 def api(c,d=None):
     q=urllib.request.Request('https://api.elevenlabs.io/v1/'+c,data=json.dumps(d).encode() if d else None,headers={'xi-api-key':K,'Content-Type':'application/json'})
     try: return urllib.request.urlopen(q,timeout=120).read()
@@ -42,13 +52,13 @@ if '--listar' in A:
     for v in json.loads(api('voices'))['voices']: print(v['voice_id'],v['name'],v.get('labels'))
     sys.exit()
 voz=A[A.index('--voz')+1] if '--voz' in A else sys.exit('Escolha a voz com --voz ID (veja as opções com --listar).')
-os.makedirs(R+'/assets/vozes',exist_ok=True)
+PV=A[A.index('--pasta')+1] if '--pasta' in A else R+'/assets/vozes'; os.makedirs(PV,exist_ok=True)
 modelo=A[A.index('--modelo')+1] if '--modelo' in A else 'eleven_multilingual_v2'; v3='multilingual' not in modelo
 # direção de cena para os modelos que entendem etiquetas entre colchetes
 ETIQ=[('sussurro','[whispers]'),('segredo','[whispers]'),('SE REVELA','[softly, voice breaking]'),('saudade','[wistful]'),('triste','[sad]'),('tenso','[tense]'),('grave','[serious]'),('terno','[gently]'),('ternura','[gently]'),('sorri','[warmly]'),('orgulho','[warmly]'),('alívio','[relieved]'),('aliviado','[relieved]'),('devagar','[slowly]')]
 if '--amostra' in A: R_=R_[:int(A[A.index('--amostra')+1])]
 for i,(cena,t,d) in enumerate(R_):
-    alvo=f"{R}/assets/vozes/{hashlib.md5(t.encode()).hexdigest()[:10]}.mp3"
+    alvo=f"{PV}/{hashlib.md5(t.encode()).hexdigest()[:10]}.mp3"
     if os.path.exists(alvo) and '--refazer' not in A: continue
     c={'text':t,'model_id':modelo,'voice_settings':{'stability':.5 if v3 else .55,'similarity_boost':.75,'style':.25}}
     if v3: c['text']=next((e+' ' for p,e in ETIQ if p in d),'')+t
