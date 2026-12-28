@@ -178,7 +178,9 @@ func _marcas() -> void:
 	var W := size.x; var H := size.y; var m := Vector2(W, H) / 2; var ra := Vector2(minf(W / 2 - 84, H * 1.02), H / 2 - 104)
 	for x: Dictionary in _d.get("marcadores", []):
 		var p: Vector2 = x.get("pos", m); var tipo: String = x.get("tipo", "objetivo"); var fora: bool = x.get("fora", false); var k := clampf(x.get("k", 0.0), 0, 1); var dist: float = x.get("dist", 0.0); var dir := (p - m).normalized() if p.distance_to(m) > 1 else Vector2(0, 1)
-		if fora: p = m + dir * (1.0 / maxf(pow(pow(absf(dir.x) / ra.x, 4) + pow(absf(dir.y) / (ra.y - (110.0 if dir.y > 0 and absf(p.x - m.x) < absf(p.y - m.y) else 0.0)), 4), 0.25), 0.0001))
+		if fora:
+			p = m + dir * (1.0 / maxf(pow(pow(absf(dir.x) / ra.x, 4) + pow(absf(dir.y) / (ra.y - (110.0 if dir.y > 0 and absf(p.x - m.x) < absf(p.y - m.y) else 0.0)), 4), 0.25), 0.0001))
+			if p.y > H * 0.60 - 200.0 and p.y < H * 0.60 + 70.0: p.x = minf(p.x, area().end.x - 215.0 * maxf(_amb_v, _seq_v)) # não cai em cima do âmbar e da sequência
 		var ang := dir.angle() + PI / 2
 		match tipo:
 			"inimigo":
