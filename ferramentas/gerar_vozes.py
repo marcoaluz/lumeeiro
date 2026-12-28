@@ -4,6 +4,7 @@ A chave ELEVENLABS_API_KEY vem do arquivo .env na raiz do projeto (que o git ign
 Opções: --simular (só lista e conta caracteres)  --roteiro (escreve docs/ROTEIRO.md, para ler ou gravar)  --listar (mostra as vozes da conta)  --refazer
         --amostra 6 (grava só as 6 primeiras, para provar a voz antes de gastar crédito com o resto)
         --modelo eleven_v3 (mais expressivo e aceita direção de cena; o padrão é eleven_multilingual_v2, o mais estável)
+        --ingles (a voz fala inglês, com as frases de data/narracao_en.json; a legenda continua em português)
         --pasta CAMINHO (grava em outro lugar; use nas amostras, para não deixar meia narração dentro do jogo)
 A chave fica só no .env ou na variável de ambiente. NUNCA a escreva em código, log ou relatório."""
 import hashlib,json,os,sys,urllib.request,urllib.error
@@ -24,6 +25,9 @@ C=E['cerne']; diz('A luta final',C['refaz'],'grave'); diz('A decisão',C['escolh
 for k,d in [('clarao','silêncio em volta, pausado'),('colo','AQUI O NARRADOR SE REVELA: a voz falha um pouco em "Eu segurei a mão dele"'),('seiva','olhando para cima'),('manha','aliviado, claro'),('mata','sorrindo'),('estatua','orgulho, com humor leve em "Eu perguntei"'),('ovo','ternura; a última frase sem pressa')]: diz('Final',fr(D['epilogo'][k]),d)
 diz('Pisco ajuda',['O Pisco segurou ele no ar.'],'aliviado'); diz('Caiu',D['mortes'],'sem pena, com carinho')
 vistos=set(); R_=[x for x in R_ if not (x[1] in vistos or vistos.add(x[1]))]; falas=[x[1] for x in R_]
+# --ingles: a voz fala inglês (data/narracao_en.json) e a legenda segue em português. O arquivo leva o nome da frase em português, que é o que o jogo procura.
+EN=json.load(open(R+'/data/narracao_en.json',encoding='utf-8')) if '--ingles' in A else {}; falta=[t for t in falas if t not in EN] if EN else []; dito=lambda t: EN.get(t,t)
+if falta: sys.exit('Sem tradução em data/narracao_en.json: '+' | '.join(falta))
 if '--roteiro' in A: # escreve docs/ROTEIRO.md: o texto inteiro, na ordem, com a direção de cada trecho
     o=['# Lumeeiro: roteiro da narração','','Narrador único. Voz de velho, quente, sem pressa, de quem conta para crianças perto do fogo. Ele fala do besouro na terceira pessoa; só nos avisos de perigo fala direto com quem joga. Até a gruta conta de ouvir dizer ("me contaram"); da Copa em diante, de quem viu. No final descobre-se por quê: quem narra é o Pisco, já velho.','',f'{len(falas)} frases, {sum(map(len,falas))} caracteres. Os textos moram em `data/noite.json`; mudou lá, rode `python ferramentas/gerar_vozes.py --roteiro` de novo.','']; ant=None
     for c,t,d in R_:
@@ -32,8 +36,8 @@ if '--roteiro' in A: # escreve docs/ROTEIRO.md: o texto inteiro, na ordem, com a
         o+=[f'- {t}']
     open(R+'/docs/ROTEIRO.md','w',encoding='utf-8').write('\n'.join(o)+'\n'); print('docs/ROTEIRO.md escrito')
 if '--simular' in A:
-    for t in falas: print('-',t)
-print(f'{len(falas)} falas, {sum(map(len,falas))} caracteres')
+    for t in falas: print('-',dito(t))
+print(f'{len(falas)} falas, {sum(len(dito(t)) for t in falas)} caracteres')
 if '--simular' in A or '--roteiro' in A: sys.exit()
 def do_env(nome): # variável de ambiente primeiro, depois o .env; aceita aspas, "export" e comentários
     if os.environ.get(nome,'').strip(): return os.environ[nome].strip()
@@ -60,11 +64,11 @@ if '--amostra' in A: R_=R_[:int(A[A.index('--amostra')+1])]
 for i,(cena,t,d) in enumerate(R_):
     alvo=f"{PV}/{hashlib.md5(t.encode()).hexdigest()[:10]}.mp3"
     if os.path.exists(alvo) and '--refazer' not in A: continue
-    c={'text':t,'model_id':modelo,'voice_settings':{'stability':.5 if v3 else .55,'similarity_boost':.75,'style':.25}}
-    if v3: c['text']=next((e+' ' for p,e in ETIQ if p in d),'')+t
+    c={'text':dito(t),'model_id':modelo,'voice_settings':{'stability':.5 if v3 else .55,'similarity_boost':.75,'style':.25}}
+    if v3: c['text']=next((e+' ' for p,e in ETIQ if p in d),'')+dito(t)
     else: # as frases vizinhas da mesma cena dão continuidade à entonação
-        if i>0 and R_[i-1][0]==cena: c['previous_text']=R_[i-1][1]
-        if i+1<len(R_) and R_[i+1][0]==cena: c['next_text']=R_[i+1][1]
+        if i>0 and R_[i-1][0]==cena: c['previous_text']=dito(R_[i-1][1])
+        if i+1<len(R_) and R_[i+1][0]==cena: c['next_text']=dito(R_[i+1][1])
     b=api(f'text-to-speech/{voz}?output_format=mp3_44100_128',c)
     open(alvo,'wb').write(b); print(f'{i+1}/{len(R_)}',t[:50])
 print('Pronto. Abra o projeto no Godot uma vez para importar os áudios.')

@@ -15,7 +15,7 @@ Jogo em Godot 4.5.1, GDScript, Forward+ (só PC). Textos e nomes em português.
 - **A decisão** (`_comeca_escolha`): a tela apaga um instante e os três vão para o meio do salão; `calado` no painel esconde tudo menos legenda e ação. `CameraVoo.recua` abre o quadro para o Breu caber.
 - **Evolução**: âmbar (`ambar`), ramos comprados (`arv`) e trocas de casca (`mudas`, 0 a 5) moram em `Noite`; `_recalcula()` é o único lugar que decide vida e lume máximos; preços e textos em `data/noite.json` (`evolucao`, `mudas`). `forma()` diz ao `HeroiModelo.forma()` como o corpo muda. A tela é `Interface.evolucao()`; quem abre é `Principal._abre_evolucao()`.
 - **Pisco**: `pisco_aqui()` diz se ele voa junto (depois da gruta, e no Cerne só com a gaiola quebrada). Atira, repete o clarão e levanta o herói uma vez a cada flor.
-- **Narração**: um narrador só. `_conta(texto)` mostra a legenda e toca `assets/vozes/<md5>.mp3` se existir; sem voz o jogo funciona igual. Roteiro inteiro com direção em `docs/ROTEIRO.md` (`python ferramentas/gerar_vozes.py --roteiro` refaz). Gravar: `--listar`, depois `--voz ID --amostra 6`, depois sem a amostra.
+- **Narração**: um narrador só. `_conta(texto)` mostra a legenda e toca `assets/vozes/<md5>.mp3` se existir; sem voz o jogo funciona igual. Roteiro inteiro com direção em `docs/ROTEIRO.md` (`python ferramentas/gerar_vozes.py --roteiro` refaz). Gravar: `--listar`, depois `--voz ID --amostra 6`, depois sem a amostra. O dono escolheu voz em inglês com legenda em português: use `--ingles`, que lê `data/narracao_en.json` (mudou uma frase em português? Mude a chave lá).
 - `scripts/camera_voo.gd` encurta com suavidade quando há tronco atrás e sobe se ficar encurralada. Os materiais `heroi_*` e `chefe_*` somem em pontilhado rente à câmera (`colado()`): sem isso o casco tapa a tela de preto. Medir com `--robo --medecam`.
 - `scripts/guarda_tela.gd` e `shaders/guarda.glsl` apagam pixels inválidos antes do brilho. Sem isso, um único NaN num material pisca a tela inteira de preto.
 - `scripts/camera_voo.gd`, `semente_modelo.gd`, `heroi_modelo.gd`, `bicho_modelo.gd`, `chefe_modelo.gd`, `efeitos.gd`, `mata.gd`, `clima.gd`, `mar_de_copas.gd` (fuga e amanhecer) desenho. `interface*.gd` telas. `som.gd` som.
@@ -55,7 +55,7 @@ Jogo em Godot 4.5.1, GDScript, Forward+ (só PC). Textos e nomes em português.
 As malhas de `assets/mata/*.res` saem de `ferramentas/mata_*`: `mata_exporta.gd` (relevo e obstáculos), depois `mata_formas.py`, `mata_plantas.py`, `mata_semeia.py`, e por fim `mata_assar.gd`. Se `Mapa` mudar de obstáculos, refaça nessa ordem, senão a colisão descola do visual.
 
 Depois de assar malhas, `ferramentas/solta_malhas.gd` regrava os `.res` sem a compressão interna (carrega mais rápido e o zip final fica menor).
-As terras novas saem de `ferramentas/terras/`, os chefes de `ferramentas/chefes/`, as trilhas e os sons de `ferramentas/audio_terras*.py`. Como cada parte foi feita e como refazer: `docs/oficina/`.
+As terras novas saem de `ferramentas/terras/`, os chefes de `ferramentas/chefes/`, as trilhas e os sons de `ferramentas/audio_terras*.py`. Pedra do Campo com forma do Meshy: `ferramentas/pedra_meshy.gd` ajusta o GLB à colisão; se existir `assets/terras/campo/pedra_meshy_<id>.res`, ela substitui a de sempre. Como cada parte foi feita e como refazer: `docs/oficina/`.
 
 ## O que falta ver numa máquina de verdade
 Quadros por segundo em placa real (tudo foi testado em Vulkan por software), sensação do mouse e do controle, volume da mistura de som, tela cheia em mais de um monitor.

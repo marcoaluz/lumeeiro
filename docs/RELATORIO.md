@@ -53,18 +53,18 @@ Leitura: **Leve** e **Alta** são jogáveis. **Ultra** deixou de ser inviável, 
 | Pontilhado visível no chapéu dos cogumelos de perto | `shaders/mata_cogumelo.gdshader` | Baixa | Suavizar o relevo de perto | Só código |
 | Avisos de memória não liberada ao fechar | `principal.gd` | Baixa | Soltar nós e recursos na saída; não afeta quem joga | Só código |
 
-## O que gasta crédito (nada foi gasto no Meshy; espera decisão)
+## O que gasta crédito
 
 | Item | Serviço | Custo estimado | Opinião |
 |---|---|---|---|
-| Narração completa, 156 frases, 6.619 caracteres | ElevenLabs | cerca de 6.600 dos 39 mil caracteres que restam no mês | **Vale muito**: é o que mais falta no jogo |
-| 1 pedra de teste, no lugar e tamanho de uma do Campo | Meshy | 15 créditos de 1.770 | Vale testar: as pedras são bolas lisas, o cenário mais fraco |
-| Mais 4 pedras (musgosa, rachada, laje, seixo), se o teste agradar | Meshy | 60 créditos | Depende do teste |
+| Narração completa em inglês, com legenda em português: 156 frases, 7.180 caracteres | ElevenLabs | cerca de 7.200 dos 36 mil caracteres que restam no mês; espera a escolha da voz | **Vale muito**: é o que mais falta no jogo |
+| 1 pedra de teste, no lugar e tamanho de uma do Campo | Meshy | **feita, 15 créditos** | A forma ficou ótima; a textura veio um cinza liso e foi descartada, usa-se o material de pedra do jogo |
+| Mais 4 formas de pedra, só a forma, sem textura | Meshy | 20 créditos (5 cada) | Depende do teste |
 | Casas da colônia e lampiões | Meshy | cerca de 75 créditos | **Não recomendo**: os atuais já estão bonitos e casam com o estilo |
 | Troncos ocos | Meshy | cerca de 45 créditos | **Não recomendo**: voa-se por dentro deles, e a colisão é exata |
 | Efeitos e música | ElevenLabs | 0 | Volume medido em ordem; trocar só o que você ouvir e não gostar |
 
-Foram gastos cerca de 600 caracteres da ElevenLabs em quatro amostras de voz, que estão fora do projeto, em `D:/DEV/lumeeiro/amostras-de-voz`.
+Amostras de voz, fora do projeto, em `D:/DEV/lumeeiro/amostras-de-voz`: quatro em português (cerca de 600 caracteres) e seis em inglês (368).
 
 ## O que não deu para verificar
 
