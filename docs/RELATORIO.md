@@ -59,12 +59,12 @@ Leitura: **Leve** e **Alta** são jogáveis. **Ultra** deixou de ser inviável, 
 |---|---|---|---|
 | Narração completa em inglês, com legenda em português: 156 frases, 7.180 caracteres | ElevenLabs | cerca de 7.200 dos 36 mil caracteres que restam no mês; espera a escolha da voz | **Vale muito**: é o que mais falta no jogo |
 | 1 pedra de teste, no lugar e tamanho de uma do Campo | Meshy | **feita, 15 créditos** | A forma ficou ótima; a textura veio um cinza liso e foi descartada, usa-se o material de pedra do jogo |
-| Mais 4 formas de pedra, só a forma, sem textura | Meshy | 20 créditos (5 cada) | Depende do teste |
+| Mais 4 formas de pedra (musgosa, rachada, laje, seixo), só a forma, sem textura | Meshy | **feitas, 20 créditos** | As 22 pedras do Campo usam agora as cinco formas, giradas; a colisão não mudou |
 | Casas da colônia e lampiões | Meshy | cerca de 75 créditos | **Não recomendo**: os atuais já estão bonitos e casam com o estilo |
 | Troncos ocos | Meshy | cerca de 45 créditos | **Não recomendo**: voa-se por dentro deles, e a colisão é exata |
 | Efeitos e música | ElevenLabs | 0 | Volume medido em ordem; trocar só o que você ouvir e não gostar |
 
-Amostras de voz, fora do projeto, em `D:/DEV/lumeeiro/amostras-de-voz`: quatro em português (cerca de 600 caracteres) e seis em inglês (368).
+Amostras de voz, fora do projeto, em `D:/DEV/lumeeiro/amostras-de-voz`: quatro em português (cerca de 600 caracteres), seis em inglês com voz masculina (368, recusadas) e seis em inglês com voz feminina (1.542), em `ingles-feminina`, à espera da escolha.
 
 ## O que não deu para verificar
 

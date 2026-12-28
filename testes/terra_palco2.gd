@@ -1,6 +1,6 @@
 extends Node3D
 ## Palco das terras do Campo, da Gruta e do Cerne, do ponto de vista do jogo (câmera 5 atrás do herói). Args depois de "--":
-## --terra=campo|gruta|cerne --cams=a,b,c (ou tudo) --saida=/pasta --nome=prefixo --prog=0..1 --ameaca=0..1 --sol=0..1 --qualidade=0..2 --quadros=5 --passar=40 --fov=0 --semheroi --remonta (monta, solta e monta de novo) --mede
+## --terra=campo|gruta|cerne --cams=a,b,c (ou tudo) --saida=/pasta --nome=prefixo --prog=0..1 --ameaca=0..1 --sol=0..1 --qualidade=0..2 --quadros=5 --passar=40 --fov=0 --semheroi --remonta (monta, solta e monta de novo) --mede   No Campo, pedra0 a pedra21 olha cada pedra
 ## Só no Cerne: --seiva=0..1 --apagao=0..1 --gk=0..1 (gaiola rachada) --gb=0..1 (brilho do Pisco) --acesas (os três lampiões) --livre=px,py,pz,ox,oy,oz (câmera solta). Estado por câmera: --cams=arena,arena@acesas+seiva:1,voo@apagao:1
 var a := {}; var t := 0.0; var q := 1; var cam: Camera3D; var terra: Node3D; var clima: Clima; var nome_t := "campo"
 func _alt(v: Vector2, h: float) -> Vector3: return Vector3(v.x, Mapa.altura(v.x, v.y) + h, v.y)
@@ -68,6 +68,7 @@ func _camera(c: String) -> Array:
 		"margarida", "girassol", "papoula", "campanula", "dente": var fam: int = {"margarida": 0, "girassol": 1, "dente": 2, "papoula": 3, "campanula": 4}[c.rstrip("0123456789")]; return _flor_de(fam, int("0" + c.lstrip("abcdefghijklmnopqrstuvwxyz")))
 		"cupim": return _perto(_acha(func(o: Dictionary) -> bool: return o.t == Mapa.TRONCO), 24.0, 9.0)
 		"coluna": return _perto(_acha(func(o: Dictionary) -> bool: return o.t == Mapa.TRONCO and o.r[1] > 4.0), 20.0, 10.0)
+		"pedra" when c != "pedra": return _pedra(int(c.trim_prefix("pedra")))
 		"pedra": return _perto(_acha(func(o: Dictionary) -> bool: return o.t == Mapa.PEDRA and o.r[0] > 5.0), 15.0, 4.5)
 		"druza": var fm := int(c.right(1)); return _perto(_acha(func(o: Dictionary) -> bool: return o.t == Mapa.CRISTAL and o.familia == fm and o.r[0] > 1.6), 15.0, 5.5)
 		"raiz": var o := _acha(func(x: Dictionary) -> bool: return x.t == Mapa.RAIZ, 2); var m: Vector3 = o.pts[5]; return _mira(m, 17.0, -3.0)
@@ -81,6 +82,13 @@ func _camera(c: String) -> Array:
 func _mira(m: Vector3, dist: float, dy: float) -> Array:
 	var melhor := 0.0; var bd := 0; for i in 16: var d := Vector3(cos(i * TAU / 16), 0, sin(i * TAU / 16)); var p := m + d * dist + Vector3.UP * dy; var l: float = Mapa.colide(p, 0.6)[2] + (3.0 if Mapa.ve(p, m + d * 3.0) else 0.0) + d.dot(-ClimaCampo.SOL) * 3.0; if l > melhor: melhor = l; bd = i
 	var d := Vector3(cos(bd * TAU / 16), 0, sin(bd * TAU / 16)); var hp := m + d * dist + Vector3.UP * dy; hp.y = maxf(hp.y, Mapa.altura(hp.x, hp.z) + 2.0); return _atras(hp, m - hp, 66.0)
+## a pedra n do Campo vista do lado do sol, no primeiro ângulo com vista livre
+func _pedra(n: int) -> Array:
+	var o := _acha(func(x: Dictionary) -> bool: return x.t == Mapa.PEDRA, n); var r: float = o.r[0]; var m: Vector3 = o.pts[1]; var s := Vector3(ClimaCampo.SOL.x, 0, ClimaCampo.SOL.z).normalized(); var p := m
+	for g: float in [0.5, -0.5, 0.0, 0.9, -0.9, 1.3, -1.3]:
+		var d := s.rotated(Vector3.UP, g); p = m + d * (r * 2.0 + 3.0) + Vector3.UP * r * 0.7
+		if Mapa.ve(p, m + d * r * 1.3): break
+	return [p, m - p, p, m, true, 62.0, 0]
 func _perto(o: Dictionary, dist: float, alto: float) -> Array: var b: Vector3 = o.pts[0]; return _mira(Vector3(b.x, Mapa.altura(b.x, b.z) + alto, b.z), dist, 0.0)
 ## de baixo para cima, com o sol do outro lado da pétala
 func _flor_de(fam: int, n: int) -> Array:

@@ -55,7 +55,7 @@ Jogo em Godot 4.5.1, GDScript, Forward+ (só PC). Textos e nomes em português.
 As malhas de `assets/mata/*.res` saem de `ferramentas/mata_*`: `mata_exporta.gd` (relevo e obstáculos), depois `mata_formas.py`, `mata_plantas.py`, `mata_semeia.py`, e por fim `mata_assar.gd`. Se `Mapa` mudar de obstáculos, refaça nessa ordem, senão a colisão descola do visual.
 
 Depois de assar malhas, `ferramentas/solta_malhas.gd` regrava os `.res` sem a compressão interna (carrega mais rápido e o zip final fica menor).
-As terras novas saem de `ferramentas/terras/`, os chefes de `ferramentas/chefes/`, as trilhas e os sons de `ferramentas/audio_terras*.py`. Pedra do Campo com forma do Meshy: `ferramentas/pedra_meshy.gd` ajusta o GLB à colisão; se existir `assets/terras/campo/pedra_meshy_<id>.res`, ela substitui a de sempre. Como cada parte foi feita e como refazer: `docs/oficina/`.
+As terras novas saem de `ferramentas/terras/`, os chefes de `ferramentas/chefes/`, as trilhas e os sons de `ferramentas/audio_terras*.py`. Pedra do Campo com forma do Meshy: `ferramentas/pedra_meshy.gd` ajusta o GLB à colisão (os cinco modelos e a lista de qual pedra usa qual estão em `D:/DEV/lumeeiro/pedras-meshy`; para ver, `testes/terra_palco2.tscn -- --cams=pedra0,pedra15 --saida=PASTA`); se existir `assets/terras/campo/pedra_meshy_<id>.res`, ela substitui a de sempre. Como cada parte foi feita e como refazer: `docs/oficina/`.
 
 ## O que falta ver numa máquina de verdade
 Quadros por segundo em placa real (tudo foi testado em Vulkan por software), sensação do mouse e do controle, volume da mistura de som, tela cheia em mais de um monitor.
