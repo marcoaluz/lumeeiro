@@ -184,7 +184,8 @@ func _linhas_op() -> Array:
 			{"n": "Tremor de câmera", "k": "tremor", "v": [false, true], "p": ["Não", "Sim"], "x": ["A câmera fica firme, mesmo nas pancadas.", "A câmera treme nas pancadas e quando o Urutau grita."]}]
 		2: return [
 			{"n": "Música", "k": "musica", "de": 0.0, "ate": 1.0, "passo": 0.05, "f": "%", "x": ["O volume da trilha."]},
-			{"n": "Efeitos", "k": "efeitos", "de": 0.0, "ate": 1.0, "passo": 0.05, "f": "%", "x": ["O volume da mata, das asas e do combate."]}]
+			{"n": "Efeitos", "k": "efeitos", "de": 0.0, "ate": 1.0, "passo": 0.05, "f": "%", "x": ["O volume da mata, das asas e do combate."]},
+			{"n": "Narração", "k": "narracao", "de": 0.0, "ate": 1.0, "passo": 0.05, "f": "%", "x": ["O volume de quem conta a história. As legendas aparecem sempre."]}]
 	return []
 
 # ---------------------------------------------------------------- ações

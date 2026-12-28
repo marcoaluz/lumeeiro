@@ -1,7 +1,7 @@
 extends Node
 ## Autoload: progresso, opções e controles.
 var caminho := "user://lumeeiro.json"; var caminho_opcoes := "user://lumeeiro_opcoes.json"
-var opcoes := {"musica": 0.7, "efeitos": 0.85, "qualidade": 1, "escala": 1.0, "brilho": 1.0, "tela_cheia": false, "sincronia": true, "limite": 0, "sensibilidade": 1.0, "inverter_y": false, "tremor": true, "vibracao": true, "aracno": false, "dificuldade": 1}
+var opcoes := {"musica": 0.7, "efeitos": 0.85, "narracao": 1.0, "qualidade": 1, "escala": 1.0, "brilho": 1.0, "tela_cheia": false, "sincronia": true, "limite": 0, "sensibilidade": 1.0, "inverter_y": false, "tremor": true, "vibracao": true, "aracno": false, "dificuldade": 1}
 var jogo := {}
 func _enter_tree() -> void:
 	var o: Variant = _le(caminho_opcoes); if o is Dictionary: opcoes.merge(o, true)

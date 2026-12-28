@@ -536,8 +536,8 @@ func _fim_de_tudo() -> void:
 func _narra(t: String) -> void:
 	var c := "res://assets/vozes/%s.mp3" % t.md5_text().left(10)
 	if t == "" or not ResourceLoader.exists(c): return
-	if _voz == null: _voz = AudioStreamPlayer.new(); add_child(_voz)
-	_voz.stream = load(c); _voz.volume_db = linear_to_db(maxf(0.001, float(Dados.opcoes.efeitos))); _voz.play()
+	if _voz == null: _voz = AudioStreamPlayer.new(); _voz.bus = "Voz"; add_child(_voz)
+	_voz.stream = load(c); _voz.play(); Som.narra(_voz)
 ## legenda com voz. Se o narrador ainda está falando, espera a vez (no máximo duas frases na fila)
 func _conta(t: String, s := 4.0) -> void:
 	if t == "": return

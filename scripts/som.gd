@@ -127,7 +127,7 @@ func _ready() -> void:
 
 func _barramentos() -> void:
 	# No Godot um barramento só envia para outro à sua esquerda: a ordem importa.
-	for b: Array in [["Musica", "Master"], ["Efeitos", "Master"], ["Ambiente", "Efeitos"], ["Perto", "Efeitos"], ["Longe", "Efeitos"], ["Canto", "Master"], ["Seco", "Efeitos"]]:
+	for b: Array in [["Musica", "Master"], ["Efeitos", "Master"], ["Ambiente", "Efeitos"], ["Perto", "Efeitos"], ["Longe", "Efeitos"], ["Canto", "Master"], ["Seco", "Efeitos"], ["Voz", "Master"]]:
 		if AudioServer.get_bus_index(b[0]) >= 0: continue
 		AudioServer.add_bus(); var i := AudioServer.bus_count - 1; AudioServer.set_bus_name(i, b[0]); AudioServer.set_bus_send(i, b[1])
 	var mu := AudioServer.get_bus_index("Musica"); _lpf.cutoff_hz = 20500.0; _lpf.resonance = 0.4; AudioServer.add_bus_effect(mu, _lpf); AudioServer.add_bus_effect(mu, _amp_mus)
@@ -139,7 +139,7 @@ func _barramentos() -> void:
 
 func volumes() -> void:
 	var d := get_node_or_null("/root/Dados"); var o: Dictionary = d.opcoes if d else {}
-	for b: Array in [["Musica", "musica"], ["Efeitos", "efeitos"], ["Canto", "efeitos"]]:
+	for b: Array in [["Musica", "musica"], ["Efeitos", "efeitos"], ["Canto", "efeitos"], ["Voz", "narracao"]]:
 		var v := clampf(float(o.get(b[1], 0.8)), 0.0, 1.0); var i := AudioServer.get_bus_index(b[0]); AudioServer.set_bus_mute(i, v < 0.005); AudioServer.set_bus_volume_db(i, linear_to_db(maxf(0.001, v)))
 
 func ouvinte(t: Transform3D) -> void:
@@ -408,6 +408,9 @@ func _tocar_musica(dt: float) -> void:
 	_corte = exp(lerpf(log(_corte), log(alvo), 1.0 - exp(-dt * (2.2 if alvo > _corte else 5.0))))
 	if absf(_lpf.cutoff_hz - _corte) > _corte * 0.004: _lpf.cutoff_hz = _corte
 
+## enquanto o narrador fala, música e bichos recuam; calou (ou pularam a cena), voltam
+var _narrador: AudioStreamPlayer
+func narra(quem: AudioStreamPlayer) -> void: _narrador = quem
 func _abaixar(mus: float, efe: float, dur: float) -> void: _abaixos.append([_t + dur, mus, efe])
 
 # ------------------------------------------------------------------ estado do herói e ambiente
@@ -480,6 +483,7 @@ func _process(quadro: float) -> void:
 	_gotas(); _mover_lacos(dt); _heroi(dt); _tocar_musica(dt); _ambiente(dt)
 	if _t - _t_estado > 1.0: _aceso = true; _morto = 0.0; _ameaca = 0.0
 	var m := 0.0; var e := 0.0
+	if is_instance_valid(_narrador) and _narrador.playing: m = minf(m, -6.0); e = minf(e, -4.0)
 	for i in range(_abaixos.size() - 1, -1, -1):
 		if _t > float(_abaixos[i][0]): _abaixos.remove_at(i); continue
 		m = minf(m, _abaixos[i][1]); e = minf(e, _abaixos[i][2])
