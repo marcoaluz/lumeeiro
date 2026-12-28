@@ -185,6 +185,7 @@ func _aplica_opcoes(primeira := false) -> void:
 		var m := DisplayServer.window_get_mode(); var cheia: bool = o.tela_cheia
 		if cheia and m != DisplayServer.WINDOW_MODE_FULLSCREEN: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 		elif not cheia and m == DisplayServer.WINDOW_MODE_FULLSCREEN: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if o.sincronia else DisplayServer.VSYNC_DISABLED); Engine.max_fps = int(o.limite)
 	if clima != null and mata != null and _vis.get("q", -1) != int(o.qualidade): _vis.q = int(o.qualidade); clima.qualidade(o.qualidade); mata.qualidade(o.qualidade); _nitidez(clampf(o.escala, 0.5, 1.0)); if fx != null: fx.qualidade(o.qualidade)
 	if clima != null: clima.brilho_tela = clampf(float(o.brilho), 0.5, 2.0)
 	if n != null and not primeira: n.dific = int(o.dificuldade) if modo != Modo.TITULO else n.dific
@@ -196,7 +197,7 @@ func _nitidez(v: float) -> void:
 ## placa sofrendo por 3 s seguidos? baixa a resolução interna um degrau, no máximo três; se nem assim, baixa a qualidade. O jogador continua mandando no teto pelas opções
 func _folego(dt: float) -> void:
 	if not _args.is_empty() or DisplayServer.get_name() == "headless" or modo != Modo.JOGO or not get_window().has_focus(): return
-	var q := Engine.get_frames_per_second(); _vis["ruim"] = float(_vis.get("ruim", 0.0)) + dt if q > 1 and q < 45 else maxf(0.0, float(_vis.get("ruim", 0.0)) - dt * 0.5)
+	var q := Engine.get_frames_per_second(); var pouco := 45.0 if int(Dados.opcoes.limite) != 30 else 26.0; _vis["ruim"] = float(_vis.get("ruim", 0.0)) + dt if q > 1 and q < pouco else maxf(0.0, float(_vis.get("ruim", 0.0)) - dt * 0.5)
 	if _vis.ruim > 3.0 and float(_vis.esc) > float(_vis.teto) - 0.35 and float(_vis.esc) > 0.52: _nitidez(maxf(0.5, float(_vis.esc) - 0.12)); _vis["ruim"] = -4.0
 	elif _vis.ruim > 4.0 and int(Dados.opcoes.qualidade) > 0: Dados.opcoes.qualidade = int(Dados.opcoes.qualidade) - 1; Dados.gravar(Dados.caminho_opcoes, Dados.opcoes); _aplica_opcoes(); _vis["ruim"] = -6.0; ui.dica("Qualidade ajustada para sua placa. Dá para mudar em Opções, Imagem.", 5.0)
 func _rato(preso: bool) -> void:

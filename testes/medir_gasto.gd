@@ -4,7 +4,7 @@ extends Node
 var p: Node; var a := {}; var soma := 0.0; var k := 0; var grava := false
 func _ready() -> void:
 	for s in OS.get_cmdline_user_args(): a[s.get_slice("=", 0).trim_prefix("--")] = s.get_slice("=", 1) if "=" in s else "1"
-	process_mode = Node.PROCESS_MODE_ALWAYS; Dados.opcoes.tela_cheia = true; Dados.opcoes.qualidade = int(a.get("q", "2")); p = load("res://principal.tscn").instantiate(); add_child(p)
+	process_mode = Node.PROCESS_MODE_ALWAYS; Dados.opcoes.tela_cheia = true; Dados.opcoes["sincronia"] = false; Dados.opcoes.qualidade = int(a.get("q", "2")); p = load("res://principal.tscn").instantiate(); add_child(p)
 	while not (p._pronto and p.modo == p.Modo.JOGO): await get_tree().process_frame
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED); RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	if a.has("onda"): var n: Noite = p.n; n.flor = 0; n.flor_vida = 100.0; n.onda = 1; n.etapa = Noite.Etapa.ONDAS; n.espera = 0.3; n._volta = n.chao(Mapa.FLORES[0] + Vector2(10, 10), 5.0); n.h.pos = n._volta

@@ -5,7 +5,7 @@ extends Node
 var p: Node; var a := {}; var tempos: PackedFloat32Array = []; var gpu := 0.0; var cpu := 0.0; var grava := false; var ant := 0
 func _ready() -> void:
 	for s in OS.get_cmdline_user_args(): a[s.get_slice("=", 0).trim_prefix("--")] = s.get_slice("=", 1) if "=" in s else "1"
-	process_mode = Node.PROCESS_MODE_ALWAYS; process_priority = 1000; Dados.opcoes.tela_cheia = true; Dados.opcoes.escala = float(a.get("escala", "1.0"))
+	process_mode = Node.PROCESS_MODE_ALWAYS; process_priority = 1000; Dados.opcoes.tela_cheia = true; Dados.opcoes["sincronia"] = false; Dados.opcoes.escala = float(a.get("escala", "1.0"))
 	var t0 := Time.get_ticks_msec(); p = load("res://principal.tscn").instantiate(); add_child(p)
 	while not (p._pronto and p.modo == p.Modo.JOGO): await get_tree().process_frame
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED); Engine.max_fps = 0; var vp := get_viewport().get_viewport_rid(); RenderingServer.viewport_set_measure_render_time(vp, true)

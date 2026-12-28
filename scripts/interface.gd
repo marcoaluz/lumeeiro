@@ -158,7 +158,8 @@ func _dispoe() -> void:
 			for i in 4: _item(Rect2(px - 30, s.y - 172, ls[i] + 60, 66), _acao.bind("foto_%d" % l[i][1]), Vector2(px + ls[i] / 2, s.y - 98), {"t": l[i][0], "x": px, "y": s.y - 140}); px += ls[i] + 90
 		"opcoes":
 			var y := 250 * e; _item(Rect2(x, y - 34, 900, 66), Callable(), Vector2(x, y + 34), {"abas": true, "y": y}); var l := _linhas_op(); var py := y + 116 * e; var cc := 430.0 if s.x > 1500 else 400.0
-			for i in l.size(): _item(Rect2(x - 20, py + i * 90 * e - 42 * e, 1120, 84 * e), Callable(), Vector2(x - 32, py + i * 90 * e), {"op": l[i], "y": py + i * 90 * e, "cx": x + cc})
+			var pl := (90.0 if l.size() < 6 else 74.0) * e # lista comprida aperta um pouco, para a explicação caber embaixo
+			for i in l.size(): _item(Rect2(x - 20, py + i * pl - pl * 0.47, 1120, pl * 0.93), Callable(), Vector2(x - 32, py + i * pl), {"op": l[i], "y": py + i * pl, "cx": x + cc})
 	_foco = clampi(_foco, 0, maxi(_itens.size() - 1, 0))
 func _lista(l: Array, x: float, y: float, passo: float, corpo: int, centro := false) -> void:
 	for i in l.size():
@@ -178,6 +179,8 @@ func _linhas_op() -> Array:
 			{"n": "Brilho", "k": "brilho", "de": 0.7, "ate": 1.6, "passo": 0.05, "f": "%", "x": ["O herói deve se destacar do escuro, e o fundo da mata deve quase sumir."]},
 			{"n": "Resolução", "k": "escala", "de": 0.5, "ate": 1.0, "passo": 0.05, "f": "%", "x": ["Abaixo de 100% o jogo roda mais solto e a imagem perde nitidez. As letras não mudam."]},
 			{"n": "Tela cheia", "k": "tela_cheia", "v": [false, true], "p": ["Não", "Sim"], "x": ["O jogo fica numa janela.", "O jogo ocupa a tela toda."]},
+			{"n": "Sincronia vertical", "k": "sincronia", "v": [false, true], "p": ["Não", "Sim"], "x": ["Resposta mais rápida. A imagem pode rasgar em movimento.", "A imagem não rasga."]},
+			{"n": "Limite de quadros", "k": "limite", "v": [0, 30, 60, 120], "p": ["Livre", "30", "60", "120"], "x": ["Quantos a placa der.", "Firme em 30: bom para placa que não segura 60.", "Firme em 60: menos calor e menos barulho.", "Para monitores rápidos."]},
 			{"n": "Tremor de câmera", "k": "tremor", "v": [false, true], "p": ["Não", "Sim"], "x": ["A câmera fica firme, mesmo nas pancadas.", "A câmera treme nas pancadas e quando o Urutau grita."]}]
 		2: return [
 			{"n": "Música", "k": "musica", "de": 0.0, "ate": 1.0, "passo": 0.05, "f": "%", "x": ["O volume da trilha."]},
@@ -478,7 +481,7 @@ func _rets_abas() -> Array[Rect2]:
 	return r
 func _rets_palavras(it: Dictionary) -> Array[Rect2]:
 	var r: Array[Rect2] = []; var x: float = it.cx
-	for p: String in it.op.p: var w := _w(p, A.TEXTO, 34); r.append(Rect2(x - 22, it.y - 38, w + 44, 76)); x += w + 52
+	for p: String in it.op.p: var w := _w(p, A.TEXTO, 34); r.append(Rect2(x - 22, it.y - 34, w + 44, 68)); x += w + 52
 	return r
 func _desenha_opcoes(s: Vector2, x: float, e: float) -> void:
 	var M := A.MARFIM; _folha.draw_string(A.TITULO, Vector2(x - 4, 168 * e), "Opções", HORIZONTAL_ALIGNMENT_LEFT, -1, int(96 * e), M); var y: float = _itens[0].y; var r := _rets_abas()
