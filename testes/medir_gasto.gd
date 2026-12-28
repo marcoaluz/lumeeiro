@@ -33,6 +33,7 @@ func _ready() -> void:
 		"brilho": func() -> void: c.amb.glow_enabled = false,
 		"MSAA 2X": func() -> void: vp.msaa_3d = Viewport.MSAA_2X,
 		"MSAA": func() -> void: vp.msaa_3d = Viewport.MSAA_DISABLED,
+		"SMAA no lugar do MSAA": func() -> void: vp.msaa_3d = Viewport.MSAA_DISABLED; vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA,
 		"plantas do Alta": func() -> void: p.mata.qualidade(1),
 		"poeira do ar": func() -> void: for m: String in ["_ar", "_brilhos", "_feixes", "_folhas"]: var x: Variant = c.get(m); if x != null: x.visible = false,
 		"3D inteiro a 77%": func() -> void: vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR; vp.scaling_3d_scale = 0.77,

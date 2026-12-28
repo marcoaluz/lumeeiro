@@ -19,7 +19,7 @@ Jogo em Godot 4.5.1, GDScript, Forward+ (só PC). Textos e nomes em português.
 - `scripts/camera_voo.gd` encurta com suavidade quando há tronco atrás e sobe se ficar encurralada. Os materiais `heroi_*` e `chefe_*` somem em pontilhado rente à câmera (`colado()`): sem isso o casco tapa a tela de preto. Medir com `--robo --medecam`.
 - `scripts/guarda_tela.gd` e `shaders/guarda.glsl` apagam pixels inválidos antes do brilho. Sem isso, um único NaN num material pisca a tela inteira de preto.
 - `scripts/camera_voo.gd`, `semente_modelo.gd`, `heroi_modelo.gd`, `bicho_modelo.gd`, `chefe_modelo.gd`, `efeitos.gd`, `mata.gd`, `clima.gd`, `mar_de_copas.gd` (fuga e amanhecer) desenho. `interface*.gd` telas. `som.gd` som.
-- `scripts/dados.gd` opções, teclas e salvamento (`user://lumeeiro.json`).
+- `scripts/dados.gd` opções, teclas, vibração do controle (`vibra`) e salvamento (`user://lumeeiro.json`, com a gravação anterior em `.bak`).
 - `data/noite.json` flores, ondas, melhorias, textos, dicas e falas.
 - `docs/CONTRATO.md` e `docs/CONTRATO2.md` e `docs/CONTRATO3.md` (expansões; o 3 tem a história do Breu) formato dos estados que a regra entrega aos modelos. `docs/GDD.md` o desenho do jogo.
 
@@ -32,6 +32,8 @@ Jogo em Godot 4.5.1, GDScript, Forward+ (só PC). Textos e nomes em português.
 - Fotos em máquina lenta, com o jogo correndo no tempo certo: `godot --fixed-fps 30 --resolution 1280x720 -- --robo --salta --fotos=PASTA --terra=3 --cada=3 --quantas=12 --fim=600` só desenha os quadros fotografados. `--chefe` começa na luta, `--chegada` na cena de chegada, `--so=bote,salto` fotografa só durante essas ações.
 - Som: `godot --headless res://testes/som_teste.tscn` confere se todo som pedido existe e se as trilhas emendam. Ouvir ninguém ouviu ainda.
 - Menus e teclas: `godot --headless --fixed-fps 60 res://testes/menus_teste.tscn` (e `res://testes/telas_logica.tscn`, este sem `--fixed-fps`). Passa por título, pausa, foto, opções, salvar, morrer e noite sem fim.
+- Numa placa de verdade: `godot res://testes/medir_fps.tscn -- --robo --terra=3 --saida=PASTA` mede quadros por segundo nas três qualidades, em voo e em combate; `medir_gasto.tscn -- --robo --terra=1 --q=2 [--onda] [--luzes]` congela um quadro e diz quantos ms custa cada efeito. Uma terra por vez, sem mais nada rodando. Na Copa, as travadas longas são o robô procurando caminho, não o jogo.
+- Salvar, controle e voz: `res://testes/salvar_teste.tscn` (os erros de JSON são de propósito), `controle_teste.tscn` (com `--fixed-fps 60`), `voz_teste.tscn` (com `--max-fps 60`).
 - Atalhos de cena: `--luta=louva|lacraia|espreita` junto de `--etapa=N`; `--etapa=5 --altura=20` começa na fuga; `--limpo` esconde a interface; `--qualidade=0..2`.
 - Final do jogo: `--robo --terra=5 --etapa=9 --sobra=0.05` começa no Breu quase vencido, com a decisão logo depois (`--sobra` é a vida que resta a qualquer chefe). `--robo --cenas --terra=5 --cena=final` toca só o epílogo; `--plano=5,8` escolhe planos (a mata só existe com o 5 junto) e `--depois` segue até placar, créditos e título.
 - Pixels inválidos: `godot --resolution 960x540 res://testes/patrulha.tscn -- --quadros=640` passa por todos os personagens e conta; `--pecas` testa malha por malha; no jogo, `--robo --contar`.
@@ -45,7 +47,7 @@ Jogo em Godot 4.5.1, GDScript, Forward+ (só PC). Textos e nomes em português.
 - Variável que vem de Dictionary precisa de tipo explícito (`var v: Vector3 = d.pos`).
 - Script chamado com `-s` não carrega autoloads (`Dados`, `Som`).
 - Textura nova de cenário entra com mipmaps e compressão de vídeo em alta qualidade (`compress/mode=2`, `high_quality=true`, `mipmaps/generate=true` no `.import`): sem isso o chão cintila de longe.
-- Shader que lê a profundidade não pode contar com MSAA 2X; a Copa usa 4X até na qualidade baixa por causa das nuvens.
+- Oclusão (SSAO) ligada pede MSAA 2X, nunca 4X: juntos, deixam blocos pretos de 8x8 na tela em placas AMD (visto numa RX 580, em metade dos quadros do Breu). Só a Copa leve usa 4X, porque lá não há oclusão e as nuvens leem a profundidade.
 - Rode com `timeout`: erro em `_init` de SceneTree deixa o processo preso.
 - Chave de API só no `.env` (fora do git) ou em variável de ambiente. Nunca em código, log ou relatório.
 
