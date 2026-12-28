@@ -6,8 +6,9 @@ func _init() -> void: fov = 64; near = 0.08; far = 900.0
 func frente() -> Vector3: return Vector3(-sin(yaw) * cos(pitch), sin(pitch), -cos(yaw) * cos(pitch))
 func aponta(d: Vector3) -> void: yaw = atan2(-d.x, -d.z); pitch = clampf(asin(clampf(d.y, -1, 1)), -1.35, 1.35)
 func gira(d: Vector2) -> void: yaw = wrapf(yaw - d.x, -PI, PI); pitch = clampf(pitch - d.y, -1.35, 1.35)
-func treme(f: float) -> void: _trauma = minf(1.0, maxf(_trauma, f)) if Dados.opcoes.get("tremor", true) else 0.0
-func soco(f: float) -> void: _soco = f
+func treme(f: float) -> void: Dados.vibra(f); _trauma = minf(1.0, maxf(_trauma, f)) if Dados.opcoes.get("tremor", true) else 0.0
+func soco(f: float) -> void:
+	_soco = f; if f >= 0.5: Dados.vibra(f * 0.35)
 func corta(p: Vector3) -> void: _atraso = Vector3.ZERO; _dist = 5.2; _pos = p
 ## p: herói já interpolado; vel: velocidade; v: 0..1 veloz; inv: investida; perto: 0..1 aproxima (escondido no breu)
 func segue(p: Vector3, vel: Vector3, v: float, inv: float, perto: float, dt: float) -> void:

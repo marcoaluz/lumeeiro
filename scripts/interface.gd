@@ -171,7 +171,8 @@ func _linhas_op() -> Array:
 			{"n": "Dificuldade", "k": "dificuldade", "v": [0, 1, 2], "p": ["Vaga-lume", "Cavaleiro", "Lenda"], "x": ["Para passear pelas terras e ver a história.", "A jornada do jeito que foi pensada.", "Os inimigos batem forte e perdoam pouco."]},
 			{"n": "Menos aflição", "k": "aracno", "v": [false, true], "p": ["Não", "Sim"], "x": ["A lacraia e as aranhas aparecem como elas são, com todas as pernas.", "Troca a lacraia por um embuá de musgo e as aranhas por lanternas de seda, mais mansas de ver. Vale a partir do próximo Continuar."]},
 			{"n": "Sensibilidade", "k": "sensibilidade", "de": 0.2, "ate": 3.0, "passo": 0.1, "f": "x", "x": ["O quanto a câmera gira com o mouse e com o analógico."]},
-			{"n": "Inverter olhar", "k": "inverter_y", "v": [false, true], "p": ["Não", "Sim"], "x": ["Empurrar para a frente olha para cima.", "Empurrar para a frente olha para baixo, como num avião."]}]
+			{"n": "Inverter olhar", "k": "inverter_y", "v": [false, true], "p": ["Não", "Sim"], "x": ["Empurrar para a frente olha para cima.", "Empurrar para a frente olha para baixo, como num avião."]},
+			{"n": "Vibração", "k": "vibracao", "v": [false, true], "p": ["Não", "Sim"], "x": ["O controle fica quieto.", "O controle vibra nas pancadas, no clarão e na investida."]}]
 		1: return [
 			{"n": "Qualidade", "k": "qualidade", "v": [0, 1, 2], "p": ["Leve", "Alta", "Ultra"], "x": ["Menos folhas e sombras. Para placas mais antigas.", "O equilíbrio entre beleza e fluidez. Boa para jogar em 1080p.", "A mata inteira, com tudo ligado. Para placas fortes e telas 4K."]},
 			{"n": "Brilho", "k": "brilho", "de": 0.7, "ate": 1.6, "passo": 0.05, "f": "%", "x": ["O herói deve se destacar do escuro, e o fundo da mata deve quase sumir."]},
@@ -262,6 +263,8 @@ func _input(ev: InputEvent) -> void:
 	if ev is InputEventJoypadButton or (ev is InputEventJoypadMotion and absf(ev.axis_value) > 0.5): var nj := Input.get_joy_name(ev.device).to_lower(); c = 2 if nj.contains("ps") or nj.contains("dual") or nj.contains("sony") or nj.contains("playstation") else 1
 	elif ev is InputEventKey or ev is InputEventMouseButton or (ev is InputEventMouseMotion and ev.relative.length() > 3.0): c = 0
 	if c != _controle: _controle = c; _hud.controle = c
+	if c == 0: Dados.pad = -1
+	elif ev is InputEventJoypadButton or (ev is InputEventJoypadMotion and absf(ev.axis_value) > 0.5): Dados.pad = ev.device
 	if _tela == "" : return
 	if ev is InputEventJoypadMotion:
 		if ev.axis == JOY_AXIS_LEFT_X: _vara.x = ev.axis_value
@@ -495,7 +498,7 @@ func _desenha_opcoes(s: Vector2, x: float, e: float) -> void:
 	if _foco > 0: var o: Dictionary = _itens[_foco].op; ex = o.x[_indice(o)] if o.has("v") else o.x[0]
 	if ex != "": _bloco(ex, A.TEXTO, 30, Vector2(x, _itens[-1].y + 74 * e), 0, Color(M, 0.92), 980)
 func _ponto_luz(p: Vector2, f: float) -> void: _folha.draw_texture_rect(A.HALO, Rect2(p - Vector2(22, 22), Vector2(44, 44)), false, Color(1, 0.72, 0.3, 0.4 + 0.3 * f)); _folha.draw_circle(p, 3.6, Color(1, 0.9, 0.7), true, -1, true)
-const COMANDOS: Array = [["Voar", "wasd", "analógico"], ["Olhar", "mouse", "analógico"], ["Subir e descer", "espaço+ctrl", "rb+lb"], ["Atirar luz", "botão esquerdo", "rt"], ["Investida de chifre", "shift+botão direito", "a"], ["Explosão de luz", "e", "x"], ["Apagar ou acender", "q", "b"], ["Interagir", "f", "y"], ["Mirar com calma", "", "lt"], ["Modo foto", "p", "back"], ["Pausa", "esc", "start"]]
+const COMANDOS: Array = [["Voar", "wasd", "analógico"], ["Olhar", "mouse", "analógico"], ["Subir e descer", "espaço+ctrl", "rb+lb"], ["Atirar luz", "botão esquerdo", "rt"], ["Investida de chifre", "shift+botão direito", "a"], ["Explosão de luz", "e", "x"], ["Apagar ou acender", "q", "b"], ["Interagir", "f", "y"], ["Evoluir", "tab", "direcional"], ["Mirar com calma", "", "lt"], ["Modo foto", "p", "back"], ["Pausa", "esc", "start"]]
 func _desenha_controles(s: Vector2, x: float, y: float) -> void:
 	var M := A.MARFIM; var alt := minf((s.y - 116 - y - 52) / COMANDOS.size(), 56); var tk := clampf(alt * 0.52, 20, 27); var c1 := x + 390; var c2 := x + 800; var cc := maxi(_controle, 1); y += 24
 	_folha.draw_string(A.TEXTO, Vector2(c1, y), "Teclado e mouse", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(M, 0.7)); _folha.draw_string(A.TEXTO, Vector2(c2, y), "Controle", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(M, 0.7)); y += 14 + alt / 2

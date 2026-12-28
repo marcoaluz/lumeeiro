@@ -1,7 +1,7 @@
 extends Node
 ## Autoload: progresso, opções e controles.
 var caminho := "user://lumeeiro.json"; var caminho_opcoes := "user://lumeeiro_opcoes.json"
-var opcoes := {"musica": 0.7, "efeitos": 0.85, "qualidade": 1, "escala": 1.0, "brilho": 1.0, "tela_cheia": false, "sensibilidade": 1.0, "inverter_y": false, "tremor": true, "aracno": false, "dificuldade": 1}
+var opcoes := {"musica": 0.7, "efeitos": 0.85, "qualidade": 1, "escala": 1.0, "brilho": 1.0, "tela_cheia": false, "sensibilidade": 1.0, "inverter_y": false, "tremor": true, "vibracao": true, "aracno": false, "dificuldade": 1}
 var jogo := {}
 func _enter_tree() -> void:
 	var o: Variant = _le(caminho_opcoes); if o is Dictionary: opcoes.merge(o, true)
@@ -14,9 +14,18 @@ func _m(n: String, b: int) -> void: var e := InputEventMouseButton.new(); e.butt
 func _t(n: String, teclas: Array, eixo := -1, lado := 0, botao := -1) -> void:
 	if not InputMap.has_action(n): InputMap.add_action(n, 0.18)
 	for k: int in teclas: var e := InputEventKey.new(); e.physical_keycode = k as Key; InputMap.action_add_event(n, e)
-	if eixo >= 0: var j := InputEventJoypadMotion.new(); j.axis = eixo as JoyAxis; j.axis_value = lado; InputMap.action_add_event(n, j)
-	if botao >= 0: var b := InputEventJoypadButton.new(); b.button_index = botao as JoyButton; InputMap.action_add_event(n, b)
+	if eixo >= 0: var j := InputEventJoypadMotion.new(); j.axis = eixo as JoyAxis; j.axis_value = lado; j.device = -1; InputMap.action_add_event(n, j)
+	if botao >= 0: var b := InputEventJoypadButton.new(); b.button_index = botao as JoyButton; b.device = -1; InputMap.action_add_event(n, b)
 func _json(c: String) -> Variant: return JSON.parse_string(FileAccess.get_file_as_string(c)) if FileAccess.file_exists(c) else null
+## qual controle está na mão de quem joga (-1: teclado e mouse). A Interface atualiza
+var pad := -1
+## f: 0..1, a mesma força do tremor de câmera. Motor fraco para toque, forte para pancada
+var joga := false # o robô que voa atrás do título não mexe com a mão de ninguém. O Principal atualiza
+var vib := 0.0; var _vib_fim := 0.0
+func vibra(f: float) -> void:
+	var t := Time.get_ticks_msec() / 1000.0; f = clampf(f, 0.0, 1.0)
+	if pad < 0 or not joga or not opcoes.vibracao or f < 0.05 or (t < _vib_fim and f < vib): return # a fraca não corta a forte
+	vib = f; _vib_fim = t + 0.10 + 0.28 * f; Input.start_joy_vibration(pad, f * 0.6, f * f, _vib_fim - t)
 ## se o arquivo se perdeu no meio de uma gravação (queda de luz), vale a cópia anterior
 func _le(c: String) -> Variant: var d: Variant = _json(c); return d if d is Dictionary else _json(c + ".bak")
 ## escreve ao lado, confere, guarda o anterior como .bak e só então troca: nunca há um instante sem progresso inteiro no disco

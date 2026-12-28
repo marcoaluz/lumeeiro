@@ -177,6 +177,7 @@ func _liga() -> void:
 	ui.nova_noite.connect(func() -> void: _tit_k = 0; _nova(int(Dados.opcoes.dificuldade))); ui.escolheu_fase.connect(_escolheu_fase)
 	ui.comprou.connect(_comprou); ui.fechou_evolucao.connect(_fecha_evolucao); ui.continuar_noite.connect(_continuar); ui.noite_sem_fim.connect(_sem_fim); ui.voltar.connect(_voltar); ui.ir.connect(_ir); ui.escolheu.connect(_escolheu); ui.avancar.connect(_avancar); ui.mudou_opcoes.connect(_aplica_opcoes); ui.tirar_foto.connect(_foto)
 	ui.toque.connect(func(q: String) -> void: Som.tocar("passo_menu" if q in ["foco", "muda"] else "clique"))
+	Input.joy_connection_changed.connect(func(qual: int, ligado: bool) -> void: if not ligado and qual == Dados.pad: Dados.pad = -1; if modo == Modo.JOGO and not _args.has("robo"): _pausa()) # pilha acabou no meio da luta
 	get_window().focus_exited.connect(func() -> void: if modo == Modo.JOGO and not _args.has("robo"): _pausa())
 func _aplica_opcoes(primeira := false) -> void:
 	var o: Dictionary = Dados.opcoes; _nitidez(clampf(o.escala, 0.5, 1.0)); _vis["teto"] = clampf(o.escala, 0.5, 1.0); _vis["ruim"] = 0.0
@@ -332,7 +333,7 @@ func _mira() -> Vector3: # do olho da câmera para o ponto sob a mira, e daí pa
 func _process(dt: float) -> void:
 	if not _pronto: return
 	_folego(dt); dt = minf(dt, 0.1); if _args.has("passo"): dt = float(_args.passo)
-	_t += dt
+	_t += dt; Dados.joga = modo != Modo.TITULO and modo != Modo.PAUSA and not _args.has("robo")
 	match modo:
 		Modo.TITULO, Modo.OPCOES, Modo.CREDITOS:
 			if n != null: _quadro_titulo(dt)
