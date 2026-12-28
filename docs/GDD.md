@@ -1,0 +1,80 @@
+# Lumeeiro: o desenho do jogo
+**Uma frase:** o último besouro de uma colônia que carregava a luz persegue, terra por terra, o Escorpião-Rei que apagou a mata, e a luz que ele leva é arma, vida e perigo ao mesmo tempo.
+
+## A história
+Os **lumeeiros** eram besouros que carregavam a luz; os **vaga-lumes** faziam a luz. Moravam juntos, ao pé e por dentro da Árvore-Mãe. **O Breu, o Escorpião-Rei**, é preto como a noite, mas brilha azul quando a luz bate nele: a luz mostra onde ele está. Então ele apagou tudo, dizimou a colônia, levou os chifres dos lumeeiros como coroa e pôs uma fera de vigia em cada pedaço de escuro. Sobrou um besouro.
+
+Ele parte por vingança. No meio do caminho, dentro do vidro da Tecelã, encontra o último vaga-lume, o **Pisco**, e deixa de estar só. Na Copa o Breu leva o Pisco para o oco da Árvore, a antiga casa da colônia. Lá embaixo o besouro descobre que o Breu se refaz no escuro. O Pisco oferece toda a luz que tem. É luz demais para um besouro. Quem joga decide a hora.
+
+O narrador é um só. Conta de ouvir dizer até a gruta, e de quem viu dali em diante. No fim se entende por quê: é o Pisco, velho, contando.
+
+**Falas-chave.** "Eles não faziam luz. Carregavam." (abertura) volta em "Ele não faz luz. Besouro não faz. Mas já pediu para carregar." (última frase do jogo). "O pai foi o primeiro a voar contra o Breu. Não para ganhar. Para dar tempo." prepara o sacrifício.
+
+## As cenas
+| Cena | Quando | Duração |
+|---|---|---|
+| Abertura | ao começar | cerca de 1min40s |
+| Troca de casca | depois de cada chefe de terra | 9 s |
+| O resgate do Pisco | depois da Tecelã | 34 s |
+| O rapto | quando a Flor-Mãe começa a abrir | 33 s |
+| O final | depois da última luz | cerca de 2 min |
+
+Dois toques pulam qualquer uma.
+
+## Evolução do besouro
+**Trocas de casca** (vêm com a história e mudam o corpo dele): 1. Chifre do Pai: investida carregada, que atravessa tudo e estoura no fim. 2. Couraça de Espinho: dói menos, e quem acerta de perto leva espinho. 3. Lança de Sol: a cada oito fagulhas, uma que fura tudo. 4. Pisco: atira junto, repete o clarão, levanta o herói uma vez a cada flor. 5. Armadura de Sol: mais vida, mais luz, e o brilho alcança mais longe.
+
+**Âmbar** (cai dos inimigos e está escondido pela terra): quatro ramos com quatro níveis cada, comprados a qualquer hora com Tab ou entre as terras.
+
+| | 50 | 110 | 190 | 300 |
+|---|---|---|---|---|
+| Chifre | investida +25% | +25% e vai mais longe | volta 30% mais rápido | +30% e estoura em volta |
+| Casca | +25 de vida | golpes doem 12% menos | +35 de vida | a vida volta sozinha |
+| Asas | +8% de velocidade | rasante mais forte | +10% de velocidade | a investida deixa um vento que corta |
+| Lanterna | mais lume | fagulhas +20% | atira 18% mais rápido | clarão maior e mais barato |
+
+## A noite, do começo ao fim
+1. **Voo.** Três sementes de lume ficam escondidas perto de cada flor: dentro de toras ocas, sob raízes, no alto de cogumelos. Cada uma tem guardas.
+2. **Flor.** Com três sementes, segure para acordar a flor. Ela abre em três ondas de inimigos.
+3. **Melhoria.** Escolha uma de três. São dez no total; quase todas sobem duas vezes.
+4. **Espreita.** Depois da primeira flor, o Urutau começa a rondar. Cinco notas descendo avisam. Ele pousa e vira toco; abre os olhos e varre a mata. Luz acesa dentro do olhar enche o perigo; cheio, ele mergulha. Apagar esconde, mas o breu cobra vida depois de sete segundos.
+5. **Chefes.** Louva-a-Deus Beato (segunda flor), Lacraia do Tronco Oco (quarta), Urutau (Árvore-Mãe).
+6. **Fuga.** Ferido, o Urutau persegue Lumeeiro tronco acima. Quem sobe colado na casca é mais rápido.
+7. **Amanhecer.**
+
+**Noite sem fim:** ondas que crescem para sempre, com recorde.
+
+## O que dá prazer
+- **Rasante:** colado em casca, musgo e tora, a velocidade mais que dobra e o lume sobe. O caminho bonito é também o caminho forte.
+- **Investida:** atravessa golpes por um instante, quebra carapaças e volta na hora quando derruba alguém.
+- **Sequência:** derrotar sem parar dá até 40% de força e 20% de velocidade.
+
+## Inimigos
+| Quem | O que faz | Como vencer |
+|---|---|---|
+| Mutuca | enxame, picada curta | tiros, clarão |
+| Vespa | mira e dispara em linha reta | desvie: se bater num tronco, fica tonta |
+| Besouro-bombardeiro | carapaça na frente, atira brasas em arco | por trás, ou investida |
+| Bruxa (mariposa) | bebe o lume de perto e foge do tiro | primeiro alvo, sempre |
+
+## Dificuldade
+Muda dano, vida, tempo de aviso e pontaria. A flor que se fecha volta na mesma onda, um pouco menor.
+
+## A jornada (2.0)
+A manhã nasceu na mata, mas a luz desceu pelas raízes da Árvore-Mãe e não voltou: ela bebe de quatro terras, e as quatro perderam o lume. Em cada uma: três luzes por flor, três flores (três ondas cada), uma espreita própria, a arena, o chefe, e o lume da terra. As melhorias seguem na viagem, e há seis novas.
+
+| Terra | A luz | A espreita | Bichos novos | Chefe |
+|---|---|---|---|---|
+| O Brejo | fogo-fátuo que foge e cansa | voar baixo sobre água parada acorda o sapo: bolhas, suba | libélula, barata-d'água | Sapo-Boi: língua, salto, bote por baixo. O papo cheio é o ponto fraco, e o coaxo se atravessa com a investida |
+| O Campo de Sol | gota de sol que solta uma corrente de pólen para seguir em voo | a sombra do gavião: entre no capim ou embaixo de uma flor | gafanhoto, abelha | Teiú: arrancada, bote, rabada, cava e irrompe. Perde a cauda, que continua brigando. Se tomar sol em paz, volta em brasa |
+| A Gruta das Teias | luz presa em teia: a investida rasga | a Tecelã desce e sente o ar mexer: fique parado | aranhinha | a Tecelã: bote, teia que prende, despenca do teto. Quando dança, o abdômen de vidro acende. Dentro dele estão os vaga-lumes que sumiram na abertura |
+| A Copa | estrela que cai e precisa ser pega antes das nuvens | tempestade: saia dos círculos | aleluia em nuvem | Mariposa Imperatriz: rasante, pó, raios, hipnose. Bebe a luz do herói: apagado, ela engasga e cai |
+
+O fim: as quatro luzes vão para a Flor-Mãe, no alto da coroa, e o sol nasce sobre as nuvens.
+
+## O Cerne e o Breu (3.0)
+O oco da Árvore-Mãe. Em vez de flores, três **lanternas da colônia** (da Irmã, da Mãe, do Pai): uma brasa por lanterna, duas ondas, e uma lembrança de quem morava ali.
+
+**O Breu** quase não sente golpe no escuro. A lanterna do herói o mostra de perto; o clarão o mostra de qualquer lugar por cinco segundos. Pinças, varrida de cauda, corrida e ferrão: se o ferrão erra, crava na madeira e ele fica preso. Na segunda fase some no escuro e cai do alto, cospe veneno, e solta uma onda que apaga a lanterna (a investida atravessa). Na terceira, corre para comer as lanternas da casa e se cura: voe até lá e solte o clarão nele. A gaiola do Pisco racha conforme ele apanha.
+
+Quando cai, ele se refaz. O tempo para e vem **a decisão**: segurar para aceitar a luz, ou "ainda não", que devolve a luta com ele a um terço da vida, quantas vezes o jogador quiser. Aceitar dá quatorze segundos de besouro transbordando de luz, invencível, com o Breu cego recuando, até a explosão.

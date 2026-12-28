@@ -1,0 +1,60 @@
+"""Opcional: grava a narração de Lumeeiro (um narrador só, do começo ao fim) com a ElevenLabs. O jogo usa os arquivos sozinho, sem mexer no código.
+PowerShell:  $env:ELEVENLABS_API_KEY="sua-chave"; python ferramentas/gerar_vozes.py --voz ID_DA_VOZ
+Opções: --simular (só lista e conta caracteres)  --roteiro (escreve docs/ROTEIRO.md, para ler ou gravar)  --listar (mostra as vozes da conta)  --refazer
+        --amostra 6 (grava só as 6 primeiras, para provar a voz antes de gastar crédito com o resto)
+        --modelo eleven_v3 (mais expressivo e aceita direção de cena; o padrão é eleven_multilingual_v2, o mais estável)
+A chave fica só na variável de ambiente. NUNCA grave a chave no projeto."""
+import hashlib,json,os,sys,urllib.request,urllib.error
+R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'); A=sys.argv[1:]
+D=json.load(open(R+'/data/noite.json',encoding='utf-8')); 
+# o roteiro inteiro, na ordem em que se ouve: (cena, frase, direção para a voz)
+R_=[]; diz=lambda cena,l,d='': R_.extend((cena,str(x).replace('\n',' '),d) for x in l if x)
+fr=lambda l: [x[1] for x in l]
+E=D['terras']; F=D['falas']; M=D['mudas']
+for i,pl in enumerate(D['abertura']): diz('Abertura',fr(pl),['calmo, com saudade','calmo, com saudade','calmo, com saudade','mais baixo, segredo','pausado, com peso','triste, sem chorar','triste, sem chorar','baixo','sóbrio','firme'][i])
+diz('A Mata',D['conta'],'contando para crianças, perto do fogo'); diz('A Mata',F['canto']+[F['abre']]+F['passou']+[F['flor_caiu']],'sussurro')
+diz('A Mata',[F['louva'][1],F['lacraia'][1],F['urutau'][1],F['final'][1],F['fuga'][1],*F['chefe_morre'].values()],'tenso'); diz('A Mata',D['final'],'o primeiro alívio, e a queda')
+for k,(t,nome) in enumerate([('brejo','O Brejo'),('campo','O Campo de Sol'),('gruta','A Gruta das Teias'),('copa','A Copa'),('cerne','O Cerne')]):
+    T=E[t]; diz('Troca de casca',[M[k]['fala']],'orgulho quieto'); diz(nome,fr(T['chegada']),'chegando a um lugar novo'); diz(nome,T['conta'],'perto, contando'); diz(nome,[T['perigo'],*T['passou']],'sussurro')
+    diz(nome,[T['arena'][1],T['chefe'][1],*T['chefe_fase']],'tenso'); diz(nome,[T['chefe_morre'],*T['fim']],'alívio')
+    if 'cena' in T: diz('Resgate do Pisco' if t=='gruta' else 'O rapto',fr(T['cena']),'terno, devagar' if t=='gruta' else 'da calma ao susto')
+C=E['cerne']; diz('A luta final',C['refaz'],'grave'); diz('A decisão',C['escolha']['fala'],'quase parando'); diz('A decisão',C['escolha']['nao'],'com um meio sorriso'); diz('Última luz',fr(C['sacrificio']),'firme, crescendo')
+for k,d in [('clarao','silêncio em volta, pausado'),('colo','AQUI O NARRADOR SE REVELA: a voz falha um pouco em "Eu segurei a mão dele"'),('seiva','olhando para cima'),('manha','aliviado, claro'),('mata','sorrindo'),('estatua','orgulho, com humor leve em "Eu perguntei"'),('ovo','ternura; a última frase sem pressa')]: diz('Final',fr(D['epilogo'][k]),d)
+diz('Pisco ajuda',['O Pisco segurou ele no ar.'],'aliviado'); diz('Caiu',D['mortes'],'sem pena, com carinho')
+vistos=set(); R_=[x for x in R_ if not (x[1] in vistos or vistos.add(x[1]))]; falas=[x[1] for x in R_]
+if '--roteiro' in A: # escreve docs/ROTEIRO.md: o texto inteiro, na ordem, com a direção de cada trecho
+    o=['# Lumeeiro: roteiro da narração','','Narrador único. Voz de velho, quente, sem pressa, de quem conta para crianças perto do fogo. Ele fala do besouro na terceira pessoa; só nos avisos de perigo fala direto com quem joga. Até a gruta conta de ouvir dizer ("me contaram"); da Copa em diante, de quem viu. No final descobre-se por quê: quem narra é o Pisco, já velho.','',f'{len(falas)} frases, {sum(map(len,falas))} caracteres. Os textos moram em `data/noite.json`; mudou lá, rode `python ferramentas/gerar_vozes.py --roteiro` de novo.','']; ant=None
+    for c,t,d in R_:
+        if c!=ant: o+=['',f'## {c}','']; ant=c; dant=None
+        if d!=dant and d: o+=['',f'*{d}*','']; dant=d
+        o+=[f'- {t}']
+    open(R+'/docs/ROTEIRO.md','w',encoding='utf-8').write('\n'.join(o)+'\n'); print('docs/ROTEIRO.md escrito')
+if '--simular' in A:
+    for t in falas: print('-',t)
+print(f'{len(falas)} falas, {sum(map(len,falas))} caracteres')
+if '--simular' in A or '--roteiro' in A: sys.exit()
+K=os.environ.get('ELEVENLABS_API_KEY') or sys.exit('Defina ELEVENLABS_API_KEY.')
+def api(c,d=None):
+    q=urllib.request.Request('https://api.elevenlabs.io/v1/'+c,data=json.dumps(d).encode() if d else None,headers={'xi-api-key':K,'Content-Type':'application/json'})
+    try: return urllib.request.urlopen(q,timeout=120).read()
+    except urllib.error.HTTPError as e: sys.exit(f'ElevenLabs {e.code}: {e.read().decode()[:400]}')
+if '--listar' in A:
+    for v in json.loads(api('voices'))['voices']: print(v['voice_id'],v['name'],v.get('labels'))
+    sys.exit()
+voz=A[A.index('--voz')+1] if '--voz' in A else sys.exit('Escolha a voz com --voz ID (veja as opções com --listar).')
+os.makedirs(R+'/assets/vozes',exist_ok=True)
+modelo=A[A.index('--modelo')+1] if '--modelo' in A else 'eleven_multilingual_v2'; v3='multilingual' not in modelo
+# direção de cena para os modelos que entendem etiquetas entre colchetes
+ETIQ=[('sussurro','[whispers]'),('segredo','[whispers]'),('SE REVELA','[softly, voice breaking]'),('saudade','[wistful]'),('triste','[sad]'),('tenso','[tense]'),('grave','[serious]'),('terno','[gently]'),('ternura','[gently]'),('sorri','[warmly]'),('orgulho','[warmly]'),('alívio','[relieved]'),('aliviado','[relieved]'),('devagar','[slowly]')]
+if '--amostra' in A: R_=R_[:int(A[A.index('--amostra')+1])]
+for i,(cena,t,d) in enumerate(R_):
+    alvo=f"{R}/assets/vozes/{hashlib.md5(t.encode()).hexdigest()[:10]}.mp3"
+    if os.path.exists(alvo) and '--refazer' not in A: continue
+    c={'text':t,'model_id':modelo,'voice_settings':{'stability':.5 if v3 else .55,'similarity_boost':.75,'style':.25}}
+    if v3: c['text']=next((e+' ' for p,e in ETIQ if p in d),'')+t
+    else: # as frases vizinhas da mesma cena dão continuidade à entonação
+        if i>0 and R_[i-1][0]==cena: c['previous_text']=R_[i-1][1]
+        if i+1<len(R_) and R_[i+1][0]==cena: c['next_text']=R_[i+1][1]
+    b=api(f'text-to-speech/{voz}?output_format=mp3_44100_128',c)
+    open(alvo,'wb').write(b); print(f'{i+1}/{len(R_)}',t[:50])
+print('Pronto. Abra o projeto no Godot uma vez para importar os áudios.')

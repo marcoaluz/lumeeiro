@@ -1,0 +1,19 @@
+shader_type spatial;
+render_mode cull_disabled;
+// Lâminas da flor de cristal: cada uma gira na base, de botão fechado a estrela aberta. CUSTOM0 = azimute, ordem, raio e altura da base; CUSTOM1 = elevação fechada, aberta, comprimento, acaso.
+#include "res://shaders/gruta_comum.gdshaderinc"
+uniform float abertura = 0.0; uniform float vida = 1.0; uniform float familia = 0.0; uniform float fase = 0.0;
+varying vec3 wp; varying vec3 lp; varying float ab; varying float cai; varying float rn; varying vec4 cc;
+vec3 gira(vec3 v, vec4 k0, float el) { vec3 q = vec3(v.x, v.y * cos(el) + v.z * sin(el), v.z * cos(el) - v.y * sin(el)); q.z += k0.z; q.y += k0.w; float s = sin(k0.x), c = cos(k0.x); return vec3(q.x * s + q.z * c, q.y, -q.x * c + q.z * s); }
+vec3 gira_n(vec3 v, float az, float el) { vec3 q = vec3(v.x, v.y * cos(el) + v.z * sin(el), v.z * cos(el) - v.y * sin(el)); float s = sin(az), c = cos(az); return vec3(q.x * s + q.z * c, q.y, -q.x * c + q.z * s); }
+void vertex() {
+	float o = CUSTOM0.y * 0.6; ab = smoothstep(o, o + 0.40, abertura); rn = CUSTOM1.w; cc = COLOR; cai = smoothstep(0.0, 0.2, (1.0 - vida) * 0.8 - rn * 0.9) * step(0.5, abertura); float t = relogio + fase; float el = mix(CUSTOM1.x, CUSTOM1.y, ab) + 0.035 * sin(t * 0.9 + rn * 6.3) * ab - (1.0 - vida) * ab * 0.25 - cai * 0.7 + 0.03 * sin(t * 23.0 + rn * 40.0) * (1.0 - vida) * ab; float e = mix(0.80, 1.0, ab); lp = VERTEX; vec3 v = gira(VERTEX * vec3(mix(0.85, 1.0, ab), 1.0, e), CUSTOM0, el); NORMAL = nrm(gira_n(NORMAL, CUSTOM0.x, el)); VERTEX = v; wp = (MODEL_MATRIX * vec4(v, 1.0)).xyz;
+}
+void fragment() {
+	if (!IN_SHADOW_PASS && vaza(wp, FRAGCOORD.xy)) discard;
+	vec3 N = FRONT_FACING ? NORMAL : -NORMAL; vec3 V = VIEW; float nv = clamp(dot(N, V), 0.0, 1.0); vec3 cor = cor_cristal(familia); float sv = clamp(cc.r, 0.0, 1.0); float ac = ab * (1.0 - cai); vec3 vo = nrm((vec4(-V, 0.0) * VIEW_MATRIX).xyz); vec3 p1 = lp + vo * 0.5; float f1 = texture(ruido_t, vec2(p1.x * 0.5 + p1.y, p1.z * 0.30) * 0.30 + rn).a, f2 = texture(ruido_t, vec2(p1.y - p1.x * 0.5, p1.z * 0.2) * 0.22 + rn * 3.0).r; float frat = smoothstep(0.60, 0.67, f1) * 0.6 + potz(1.0 - abs(f2 - 0.5) * 2.0, 12.0) * 0.8;
+	float x = abs(UV.x * 2.0 - 1.0); float fw = max(fwidth(UV.x), 1e-4); float are = smoothstep(1.0 - max(0.06, fw * 1.5), 1.0, x) * smoothstep(0.4, 0.08, fw); float fres = potz(1.0 - nv, 3.0); float frente = smoothstep(0.0, 0.2, abertura * 1.35 - sv * 0.75 - rn * 0.12 - 0.15); float falha = 1.0 - (1.0 - vida) * (0.45 + 0.55 * step(0.35, fract(sin(floor(relogio * 9.0) + rn * 40.0) * 437.0))); float corre = potz(0.5 + 0.5 * sin(sv * 8.0 - relogio * 2.4 + rn * 5.0), 5.0); float cv = frente * ac * falha; float crista = exp(-quad((sv - (abertura * 1.8 - 0.3)) / 0.10)) * step(0.02, abertura) * (1.0 - smoothstep(0.92, 1.0, abertura));
+	vec3 quente = mix(cor, vec3(1.0, 0.78, 0.46), 0.22 + 0.45 * potz(max(1.0 - sv, 0.0), 2.0)); EMISSION = quente * (0.14 + 0.75 * potz(1.0 - sv, 1.8) + 0.70 * frat + 0.8 * corre * frat + 0.75 * are) * cv * 1.05 + mix(cor, vec3(1.0), 0.5) * crista * 4.0 + cor * (0.05 + 0.12 * frat + 0.10 * are) * (1.0 - cv) * pulsa(rn); vec3 r = nrm((vec4(reflect(-V, N), 0.0) * VIEW_MATRIX).xyz); float cint = smoothstep(0.60, 0.92, texture(ruido_t, r.xz * 1.3 + r.y * 0.7 + cc.g * 3.0).r) * (0.2 + fres); float hd = distance(wp, heroi); EMISSION += vec3(1.0, 0.66, 0.34) * cint * 1.5 / (1.0 + hd * hd * 0.02) + cor * cint * 0.3;
+	vec3 opaco = mix(vec3(0.115, 0.110, 0.135), vec3(0.22, 0.21, 0.25), f2); ALBEDO = mix(opaco, cor * 0.25 + 0.10, ac); NORMAL = N; ROUGHNESS = mix(0.42, 0.10, ac); SPECULAR = 0.72; BACKLIGHT = cor * 0.7;
+	ALBEDO = clamp(ALBEDO, vec3(0.0), vec3(1.0)); EMISSION = clamp(EMISSION, vec3(0.0), vec3(60.0)); ROUGHNESS = clamp(ROUGHNESS, 0.08, 1.0); BACKLIGHT = clamp(BACKLIGHT, vec3(0.0), vec3(1.0)); // LIMPA: nada inválido, negativo ou estourado sai daqui
+}

@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://c0jteg3utxp2d"
+path="res://.godot/imported/guarda.glsl-78188c7ba47b256ced6e99414dbea4c4.res"
+
+[deps]
+
+source_file="res://shaders/guarda.glsl"
+dest_files=["res://.godot/imported/guarda.glsl-78188c7ba47b256ced6e99414dbea4c4.res"]
+
+[params]
+

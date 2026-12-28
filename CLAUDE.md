@@ -1,0 +1,59 @@
+# Lumeeiro: guia para o Claude Code
+Jogo em Godot 4.5.1, GDScript, Forward+ (só PC). Textos e nomes em português.
+
+## Mapa do código
+- `scripts/noite.gd` **toda a regra**, sem nada de tela: voo, combate, ondas, espreita, chefes, fuga, melhorias, salvar. 60 passos por segundo (`passo(entrada)`); o que aconteceu sai em `ev` como `[nome, posição, direção, valor]`.
+- `scripts/fase.gd` (class Fase extends Noite) a regra das cinco terras novas: brejo, campo, gruta, copa, cerne. Sementes de cada lugar, espreitas, bichos de chão, os cinco chefes, a entrega do lume e, no Cerne, a decisão (`ESCOLHA`) e os 14 s da última luz (`ULTIMA`). `Mapa.troca(m)` vem antes de criar.
+- `scripts/mapa_terras.gd` relevo, obstáculos, teias e sementes das terras novas; só `Mapa` fala com ele. `Mapa.mundo` diz onde estamos (0 é a mata).
+- `scripts/palco_terras.gd` o que tela, som e painel fazem de diferente nas terras novas. `scripts/chegada.gd` a cena de chegada em cada uma.
+- `scripts/terra_*.gd` e `scripts/clima_*.gd` cenário e luz de cada terra; têm a mesma interface de `mata.gd` e `clima.gd`. `Principal._monta_terra(m)` libera uma e monta outra.
+- `scripts/mapa.gd` relevo, obstáculos, colisão, sementes e caminho de voo (A*). Fonte da verdade do espaço: a arte é modelada por cima dele.
+- `scripts/robo.gd` joga sozinho. Serve de teste e anima o título.
+- `scripts/principal.gd` liga regra, modelos, câmera, telas e som. Interpola entre passos. `_eventos()` transforma `ev` em efeito, som e tremor.
+- **Cenas narradas**: `scripts/cena.gd` (class Cena) é a base: planos com tempo, legenda, voz, véu, barras, dois toques pulam. Filhas: `abertura.gd` (a colônia e a noite do Breu), `cena_meio.gd` (`resgate`, `rapto`, `muda`), `epilogo.gd` (o final, que troca de terra atrás do véu). Um plano é um método `_p_<nome>(s, k, dt)`; os textos estão em `data/noite.json` (`abertura`, `terras.gruta.cena`, `terras.copa.cena`, `mudas`, `epilogo`) como `[segundo, frase]`. Ensaiar uma só: `--robo --terra=3 --cena=resgate`, `--terra=4 --cena=rapto`, `--terra=N --cena=muda --muda=2`, `--terra=5 --cena=final`; `--plano=2,5` escolhe os planos; `--fotos=PASTA --cada=1.5 --passo=1.5` fotografa.
+- Depois do epílogo não há regra rodando (`n == null`): o próprio `Epilogo` fica vivo em `Principal._fundo` e mantém a estátua atrás do placar e dos créditos, até `_limpa()`.
+- **A decisão** (`_comeca_escolha`): a tela apaga um instante e os três vão para o meio do salão; `calado` no painel esconde tudo menos legenda e ação. `CameraVoo.recua` abre o quadro para o Breu caber.
+- **Evolução**: âmbar (`ambar`), ramos comprados (`arv`) e trocas de casca (`mudas`, 0 a 5) moram em `Noite`; `_recalcula()` é o único lugar que decide vida e lume máximos; preços e textos em `data/noite.json` (`evolucao`, `mudas`). `forma()` diz ao `HeroiModelo.forma()` como o corpo muda. A tela é `Interface.evolucao()`; quem abre é `Principal._abre_evolucao()`.
+- **Pisco**: `pisco_aqui()` diz se ele voa junto (depois da gruta, e no Cerne só com a gaiola quebrada). Atira, repete o clarão e levanta o herói uma vez a cada flor.
+- **Narração**: um narrador só. `_conta(texto)` mostra a legenda e toca `assets/vozes/<md5>.mp3` se existir; sem voz o jogo funciona igual. Roteiro inteiro com direção em `docs/ROTEIRO.md` (`python ferramentas/gerar_vozes.py --roteiro` refaz). Gravar: `--listar`, depois `--voz ID --amostra 6`, depois sem a amostra.
+- `scripts/camera_voo.gd` encurta com suavidade quando há tronco atrás e sobe se ficar encurralada. Os materiais `heroi_*` e `chefe_*` somem em pontilhado rente à câmera (`colado()`): sem isso o casco tapa a tela de preto. Medir com `--robo --medecam`.
+- `scripts/guarda_tela.gd` e `shaders/guarda.glsl` apagam pixels inválidos antes do brilho. Sem isso, um único NaN num material pisca a tela inteira de preto.
+- `scripts/camera_voo.gd`, `semente_modelo.gd`, `heroi_modelo.gd`, `bicho_modelo.gd`, `chefe_modelo.gd`, `efeitos.gd`, `mata.gd`, `clima.gd`, `mar_de_copas.gd` (fuga e amanhecer) desenho. `interface*.gd` telas. `som.gd` som.
+- `scripts/dados.gd` opções, teclas e salvamento (`user://lumeeiro.json`).
+- `data/noite.json` flores, ondas, melhorias, textos, dicas e falas.
+- `docs/CONTRATO.md` e `docs/CONTRATO2.md` e `docs/CONTRATO3.md` (expansões; o 3 tem a história do Breu) formato dos estados que a regra entrega aos modelos. `docs/GDD.md` o desenho do jogo.
+
+## Provar que funciona
+- Regra: `timeout 280 godot --headless -s testes/noite_teste.gd -- 1 1 0.8` (dificuldade 0 a 2, quantas noites, perícia 0 a 1). Tem de terminar em `RESULTADO: OK`.
+- Terras novas, só a regra: `timeout 280 godot --headless -s testes/fase_teste.gd -- terra=1 dif=1 per=0.8` (`chefe` começa na luta; `trilha` mostra onde o robô está). `testes/terras_teste.gd` confere os mapas e se há caminho até tudo; `testes/preso_teste.gd` confere que nunca faltam sementes.
+- Jornada: `godot --headless --fixed-fps 60 -- --robo --jornada --chegada --cenas --acelera=8` vai de terra em terra até `FIM DA JORNADA`. Uma terra só: `--robo --terra=3` (com `--chefe` começa na arena). Botões e salvamento: `res://testes/jornada_teste.tscn`.
+- Jogo inteiro sem tela: `timeout 280 godot --headless --max-fps 60 -- --robo --acelera=40`. Tem de imprimir `AMANHECEU` sem `SCRIPT ERROR`.
+- Fotos: `godot --resolution 1920x1080 -- --robo --fotos=PASTA --cada=10 --acelera=4`. `--etapa=4` começa com quatro flores acesas.
+- Fotos em máquina lenta, com o jogo correndo no tempo certo: `godot --fixed-fps 30 --resolution 1280x720 -- --robo --salta --fotos=PASTA --terra=3 --cada=3 --quantas=12 --fim=600` só desenha os quadros fotografados. `--chefe` começa na luta, `--chegada` na cena de chegada, `--so=bote,salto` fotografa só durante essas ações.
+- Som: `godot --headless res://testes/som_teste.tscn` confere se todo som pedido existe e se as trilhas emendam. Ouvir ninguém ouviu ainda.
+- Menus e teclas: `godot --headless --fixed-fps 60 res://testes/menus_teste.tscn` (e `res://testes/telas_logica.tscn`, este sem `--fixed-fps`). Passa por título, pausa, foto, opções, salvar, morrer e noite sem fim.
+- Atalhos de cena: `--luta=louva|lacraia|espreita` junto de `--etapa=N`; `--etapa=5 --altura=20` começa na fuga; `--limpo` esconde a interface; `--qualidade=0..2`.
+- Final do jogo: `--robo --terra=5 --etapa=9 --sobra=0.05` começa no Breu quase vencido, com a decisão logo depois (`--sobra` é a vida que resta a qualquer chefe). `--robo --cenas --terra=5 --cena=final` toca só o epílogo; `--plano=5,8` escolhe planos (a mata só existe com o 5 junto) e `--depois` segue até placar, créditos e título.
+- Pixels inválidos: `godot --resolution 960x540 res://testes/patrulha.tscn -- --quadros=640` passa por todos os personagens e conta; `--pecas` testa malha por malha; no jogo, `--robo --contar`.
+- Modelos isolados: `testes/atelie.tscn` (argumentos no topo de `atelie.gd`).
+
+## Regras da casa
+- Mudou a regra? Rode o teste da noite e o das terras nas três dificuldades.
+- Água só no brejo (o dono pediu pântano). Nada de enchente ou tragédia no tema. Não é quebra-cabeça.
+- Sem `if` de uma linha dentro de outro `if` de uma linha quando há `else`. Lambda de uma linha engole tudo depois do `;`.
+- Em shader, nada de `normalize()` cru nem `pow()` de base negativa: use `nrm()` e `potz()`, e mantenha a linha `LIMPA` no fim do `fragment()`.
+- Variável que vem de Dictionary precisa de tipo explícito (`var v: Vector3 = d.pos`).
+- Script chamado com `-s` não carrega autoloads (`Dados`, `Som`).
+- Textura nova de cenário entra com mipmaps e compressão de vídeo em alta qualidade (`compress/mode=2`, `high_quality=true`, `mipmaps/generate=true` no `.import`): sem isso o chão cintila de longe.
+- Shader que lê a profundidade não pode contar com MSAA 2X; a Copa usa 4X até na qualidade baixa por causa das nuvens.
+- Rode com `timeout`: erro em `_init` de SceneTree deixa o processo preso.
+- Chave de API só em variável de ambiente, nunca no projeto.
+
+## Oficina do cenário (opcional, Python com numpy e Pillow)
+As malhas de `assets/mata/*.res` saem de `ferramentas/mata_*`: `mata_exporta.gd` (relevo e obstáculos), depois `mata_formas.py`, `mata_plantas.py`, `mata_semeia.py`, e por fim `mata_assar.gd`. Se `Mapa` mudar de obstáculos, refaça nessa ordem, senão a colisão descola do visual.
+
+Depois de assar malhas, `ferramentas/solta_malhas.gd` regrava os `.res` sem a compressão interna (carrega mais rápido e o zip final fica menor).
+As terras novas saem de `ferramentas/terras/`, os chefes de `ferramentas/chefes/`, as trilhas e os sons de `ferramentas/audio_terras*.py`. Como cada parte foi feita e como refazer: `docs/oficina/`.
+
+## O que falta ver numa máquina de verdade
+Quadros por segundo em placa real (tudo foi testado em Vulkan por software), sensação do mouse e do controle, volume da mistura de som, tela cheia em mais de um monitor.

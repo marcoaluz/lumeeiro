@@ -1,0 +1,1562 @@
+{
+ "flores": [
+  {
+   "nome": "Flor-Lampião da Raiz",
+   "acorda": "A Flor da Raiz acordou"
+  },
+  {
+   "nome": "Flor-Lampião do Oriente",
+   "acorda": "A Flor do Oriente acordou"
+  },
+  {
+   "nome": "Flor-Lampião da Pedra",
+   "acorda": "A Flor da Pedra acordou"
+  },
+  {
+   "nome": "Flor-Lampião do Musgo",
+   "acorda": "A Flor do Musgo acordou"
+  },
+  {
+   "nome": "Flor-Lampião do Poente",
+   "acorda": "A Flor do Poente acordou"
+  }
+ ],
+ "ondas": [
+  [
+   [
+    "mutuca",
+    5
+   ],
+   [
+    "mutuca",
+    6,
+    "vespa",
+    2
+   ],
+   [
+    "mutuca",
+    6,
+    "vespa",
+    4
+   ]
+  ],
+  [
+   [
+    "mutuca",
+    7,
+    "vespa",
+    3
+   ],
+   [
+    "vespa",
+    5,
+    "bombardeiro",
+    2
+   ],
+   [
+    "mutuca",
+    7,
+    "vespa",
+    3,
+    "bombardeiro",
+    3
+   ]
+  ],
+  [
+   [
+    "mutuca",
+    8,
+    "bruxa",
+    2
+   ],
+   [
+    "vespa",
+    5,
+    "bombardeiro",
+    3,
+    "bruxa",
+    1
+   ],
+   [
+    "mutuca",
+    8,
+    "vespa",
+    5,
+    "bruxa",
+    3
+   ]
+  ],
+  [
+   [
+    "vespa",
+    8,
+    "bruxa",
+    2
+   ],
+   [
+    "bombardeiro",
+    5,
+    "mutuca",
+    8
+   ],
+   [
+    "vespa",
+    6,
+    "bombardeiro",
+    3,
+    "bruxa",
+    3,
+    "mutuca",
+    5
+   ]
+  ],
+  [
+   [
+    "mutuca",
+    10,
+    "vespa",
+    5
+   ],
+   [
+    "bombardeiro",
+    4,
+    "bruxa",
+    3,
+    "vespa",
+    4
+   ],
+   [
+    "mutuca",
+    7,
+    "vespa",
+    6,
+    "bombardeiro",
+    3,
+    "bruxa",
+    3
+   ]
+  ]
+ ],
+ "melhorias": [
+  {
+   "id": "chifre",
+   "nome": "Chifre temperado",
+   "desc": "A investida machuca 40% mais.",
+   "icone": "chifre"
+  },
+  {
+   "id": "asa",
+   "nome": "Asa de seda",
+   "desc": "Você voa 12% mais rápido.",
+   "icone": "asa"
+  },
+  {
+   "id": "lanterna",
+   "nome": "Lanterna funda",
+   "desc": "Cabe mais lume no peito.",
+   "icone": "lanterna"
+  },
+  {
+   "id": "carapaca",
+   "nome": "Carapaça dobrada",
+   "desc": "Mais vida, e cura agora.",
+   "icone": "carapaca"
+  },
+  {
+   "id": "nova",
+   "nome": "Clarão largo",
+   "desc": "O clarão alcança mais longe e custa menos.",
+   "icone": "nova"
+  },
+  {
+   "id": "faisca",
+   "nome": "Fagulha viva",
+   "desc": "Cada fagulha queima 30% mais.",
+   "icone": "faisca"
+  },
+  {
+   "id": "ima",
+   "nome": "Fome de luz",
+   "desc": "As gotas de luz vêm de longe e enchem mais.",
+   "icone": "ima"
+  },
+  {
+   "id": "vento",
+   "nome": "Barriga no chão",
+   "desc": "Voar rasante acende o lume mais depressa.",
+   "icone": "vento"
+  },
+  {
+   "id": "sombra",
+   "nome": "Amigo do breu",
+   "desc": "Apagado, o breu não machuca.",
+   "icone": "sombra"
+  },
+  {
+   "id": "brasa",
+   "nome": "Rastro de brasa",
+   "desc": "A investida explode onde acerta.",
+   "icone": "brasa"
+  }
+ ],
+ "mortes": [
+  "O breu é paciente. Você também.",
+  "A lanterna falhou. A brasa, não.",
+  "Cair faz parte de quem voa.",
+  "Ele caiu muitas vezes. Eu só conto as que ele levantou."
+ ],
+ "final": [
+  "Por um instante, o sol.",
+  "Aí o Breu puxou a noite de volta, como quem puxa um cobertor.",
+  "O Urutau era só o vigia. O rastro continuava, para fora da mata."
+ ],
+ "dicas": {
+  "voar": "[Mouse] olha, [WASD] voa. Você vai para onde olha.",
+  "voar_c": "Um [analógico] voa, o outro olha. Você vai para onde olha.",
+  "subir": "[Espaço] sobe, [Ctrl] desce.",
+  "semente": "Siga a luz: três sementes de lume acordam uma flor.",
+  "rasante": "Voe colado na casca e no musgo: você acelera e o lume sobe.",
+  "tiro": "Segure [Botão esquerdo] para atirar lume.",
+  "investir": "[Shift] ou [Botão direito]: investida de chifre. Atravessa golpes e quebra carapaças.",
+  "investir_c": "[Shift]: investida de chifre. Atravessa golpes e quebra carapaças.",
+  "nova": "Lume cheio? [E] solta um clarão em volta de você.",
+  "apagar": "Ele caça pela luz. [Q] apaga a lanterna.",
+  "acender": "Passou. [Q] acende de novo.",
+  "bombardeiro": "A carapaça dele é grossa: acerte por trás ou use a investida.",
+  "bruxa": "A bruxa bebe o seu lume de perto. Derrube-a primeiro.",
+  "olhos": "Apague-se, saia da frente e acerte os olhos.",
+  "carga": "Segure [Shift] depois da investida e solte: a investida carregada atravessa tudo.",
+  "carga_c": "Segure o botão da investida e solte: ela atravessa tudo.",
+  "ambar": "Âmbar! Aperte [Tab] para gastar no chifre, na casca, nas asas ou na lanterna.",
+  "ambar_c": "Âmbar! Abra a evolução no menu de pausa para gastar.",
+  "pepita": "Gotas de âmbar brilham pelo caminho. Voe até elas."
+ },
+ "falas": {
+  "canto": [
+   "Um lamento, no alto. Cinco notas descendo.",
+   "De novo aquele canto.",
+   "A mata inteira parou para escutar."
+  ],
+  "abre": "O toco abriu os olhos.",
+  "passou": [
+   "Foi embora. Por enquanto.",
+   "Ele ainda não sabe onde você está.",
+   "As asas dele não fazem barulho."
+  ],
+  "flor_caiu": "A flor se fechou de susto. Ela tenta de novo.",
+  "louva": [
+   "Louva-a-Deus Beato",
+   "Ela reza antes do bote. Espere, e acerte quando ela cansar."
+  ],
+  "lacraia": [
+   "A Lacraia do Tronco Oco",
+   "A casca aguenta tudo, menos quando ela para."
+  ],
+  "urutau": [
+   "Urutau",
+   "O vigia do Breu. Os olhos dele são a noite inteira."
+  ],
+  "chefe_morre": {
+   "louva": "O louva-a-deus se curvou.",
+   "lacraia": "O tronco oco ficou quieto."
+  },
+  "final": [
+   "A Árvore-Mãe",
+   "Cinco luzes acesas. Agora o vigia vem."
+  ],
+  "fuga": [
+   "Suba!",
+   "Lá em cima, atrás da copa, tem um dia esperando."
+  ],
+  "sem_fim": [
+   "Noite sem fim",
+   "Quantas ondas a sua luz aguenta?"
+  ],
+  "lacraia_mansa": [
+   "O Embuá do Tronco Oco",
+   "A casca aguenta tudo, menos quando ela para."
+  ]
+ },
+ "abertura": [
+  [
+   [
+    1.2,
+    "Esta mata já foi clara, mesmo de noite."
+   ]
+  ],
+  [
+   [
+    0.7,
+    "Ao pé da Árvore-Mãe vivia uma colônia de besouros."
+   ],
+   [
+    4.9,
+    "Os lumeeiros."
+   ],
+   [
+    7.4,
+    "Eles não faziam luz. Carregavam."
+   ]
+  ],
+  [
+   [
+    0.6,
+    "Quem fazia a luz eram os vaga-lumes."
+   ]
+  ],
+  [
+   [
+    0.8,
+    "Mas havia alguém preto como a noite, que brilhava quando a luz batia nele."
+   ],
+   [
+    7.4,
+    "E que não aguentava mais ser visto."
+   ]
+  ],
+  [
+   [
+    2.6,
+    "Breu."
+   ],
+   [
+    4.4,
+    "O Escorpião-Rei."
+   ]
+  ],
+  [
+   [
+    0.6,
+    "O pai dele foi o primeiro a voar."
+   ],
+   [
+    6.2,
+    "Numa noite só, a colônia inteira se apagou."
+   ]
+  ],
+  [
+   [
+    0.6,
+    "Depois foram as flores."
+   ],
+   [
+    4.0,
+    "Depois, os vaga-lumes."
+   ]
+  ],
+  [
+   [
+    1.0,
+    "E em cada pedaço de escuro, o Breu pôs uma fera de vigia."
+   ]
+  ],
+  [
+   [
+    0.7,
+    "Sobrou um."
+   ],
+   [
+    4.2,
+    "Lumeeiro, o besouro da lanterna. Você."
+   ]
+  ],
+  [
+   [
+    0.5,
+    "Ele não saiu para salvar a mata."
+   ],
+   [
+    4.4,
+    "Saiu para achar o Breu."
+   ]
+  ]
+ ],
+ "melhorias2": [
+  {
+   "id": "leque",
+   "nome": "Leque de fagulhas",
+   "desc": "De tempos em tempos, o tiro abre em três.",
+   "icone": "leque"
+  },
+  {
+   "id": "escudo",
+   "nome": "Élitro espelhado",
+   "desc": "Um golpe a menos. O escudo volta sozinho.",
+   "icone": "escudo"
+  },
+  {
+   "id": "companheira",
+   "nome": "Coragem do Pisco",
+   "desc": "O Pisco atira mais depressa.",
+   "icone": "companheira"
+  },
+  {
+   "id": "perfura",
+   "nome": "Fagulha longa",
+   "desc": "A fagulha atravessa um inimigo a mais.",
+   "icone": "perfura"
+  },
+  {
+   "id": "folego",
+   "nome": "Segundo fôlego",
+   "desc": "Duas investidas seguidas.",
+   "icone": "folego"
+  },
+  {
+   "id": "eco",
+   "nome": "Clarão que cura",
+   "desc": "Cada clarão devolve um pouco de vida.",
+   "icone": "eco"
+  }
+ ],
+ "terras": {
+  "brejo": {
+   "nome": "O Brejo",
+   "sub": "Onde a luz aprendeu a afundar",
+   "chefe_vida": 6800,
+   "flores": [
+    {
+     "nome": "Ninfeia da Bruma",
+     "acorda": "A Ninfeia da Bruma acordou"
+    },
+    {
+     "nome": "Ninfeia do Mangue",
+     "acorda": "A Ninfeia do Mangue acordou"
+    },
+    {
+     "nome": "Ninfeia da Lua Baixa",
+     "acorda": "A Ninfeia da Lua Baixa acordou"
+    }
+   ],
+   "ondas": [
+    [
+     [
+      "mutuca",
+      7,
+      "libelula",
+      3
+     ],
+     [
+      "barata",
+      4,
+      "mutuca",
+      6
+     ],
+     [
+      "libelula",
+      6,
+      "barata",
+      3,
+      "mutuca",
+      4
+     ]
+    ],
+    [
+     [
+      "libelula",
+      6,
+      "bruxa",
+      2
+     ],
+     [
+      "barata",
+      6,
+      "vespa",
+      4
+     ],
+     [
+      "libelula",
+      6,
+      "barata",
+      4,
+      "bruxa",
+      3
+     ]
+    ],
+    [
+     [
+      "mutuca",
+      12,
+      "libelula",
+      4
+     ],
+     [
+      "barata",
+      7,
+      "bruxa",
+      3
+     ],
+     [
+      "libelula",
+      7,
+      "barata",
+      6,
+      "bruxa",
+      3,
+      "vespa",
+      3
+     ]
+    ]
+   ],
+   "guardas": [
+    [
+     "mutuca",
+     "libelula"
+    ],
+    [
+     "barata",
+     "mutuca",
+     "libelula"
+    ],
+    [
+     "barata",
+     "libelula",
+     "bruxa"
+    ]
+   ],
+   "pega": [
+    "Alcance três fogos-fátuos",
+    "Faltam dois fogos-fátuos",
+    "Falta um fogo-fátuo"
+   ],
+   "leva": "Leve o fogo até a ",
+   "cheio": [
+    "Três fogos-fátuos",
+    "É o bastante para acordar uma ninfeia"
+   ],
+   "interage": "Segure para acordar a ninfeia",
+   "defenda": "Defenda a ninfeia",
+   "arena": [
+    "O olho do brejo",
+    "A água ficou quieta demais."
+   ],
+   "vai": "Voe até o olho do brejo",
+   "chefe": [
+    "Sapo-Boi",
+    "Quando o papo incha, o som derruba. Atravesse com a investida."
+   ],
+   "chefe_fase": [
+    "",
+    "Ele perdeu a paciência.",
+    "O brejo inteiro treme."
+   ],
+   "chefe_morre": "O rei do brejo voltou para o fundo.",
+   "perigo": "Bolhas embaixo de você: suba!",
+   "passou": [
+    "Ele voltou para o fundo.",
+    "Voe alto por cima da água parada."
+   ],
+   "lume": [
+    "Lume do Brejo",
+    "A luz verde que mora na água."
+   ],
+   "busca": "Pegue o lume do brejo",
+   "fim": [
+    "A bruma levantou, e a água lembrou do céu.",
+    "O rastro saía do outro lado, seco, para onde o sol não se põe."
+   ],
+   "chegada": [
+    [
+     0.8,
+     "Além da mata, a terra afunda."
+    ],
+    [
+     5.4,
+     "O Breu jogou a luz do brejo na água, para ela se afogar."
+    ],
+    [
+     12.4,
+     "E deixou um bicho gordo dormindo em cima."
+    ]
+   ],
+   "dicas": {
+    "semente": "Fogo-fátuo foge de quem chega devagar. Voe rasante ou use a investida.",
+    "agua": "Água parada esconde coisa. Se borbulhar, suba.",
+    "libelula": "Libélula avisa antes: ela recua. Saia da linha.",
+    "barata": "Barata-d'água cospe de longe e bote de perto. Chifre nela."
+   },
+   "conta": [
+    "Me contaram que ele perguntou ao brejo para onde o Breu tinha ido. O brejo não quis falar.",
+    "Na lama, marcas de oito patas. E o risco comprido de uma cauda.",
+    "Três luzes na água. O fundo se mexeu."
+   ]
+  },
+  "campo": {
+   "nome": "O Campo de Sol",
+   "sub": "Onde o dia não vai embora",
+   "chefe_vida": 9500,
+   "flores": [
+    {
+     "nome": "Girassol do Poente",
+     "acorda": "O Girassol do Poente acordou"
+    },
+    {
+     "nome": "Girassol do Morro",
+     "acorda": "O Girassol do Morro acordou"
+    },
+    {
+     "nome": "Girassol da Manhã",
+     "acorda": "O Girassol da Manhã acordou"
+    }
+   ],
+   "ondas": [
+    [
+     [
+      "abelha",
+      8
+     ],
+     [
+      "gafanhoto",
+      6,
+      "abelha",
+      4
+     ],
+     [
+      "vespa",
+      6,
+      "gafanhoto",
+      4,
+      "abelha",
+      4
+     ]
+    ],
+    [
+     [
+      "gafanhoto",
+      7,
+      "bombardeiro",
+      2
+     ],
+     [
+      "abelha",
+      12,
+      "vespa",
+      3
+     ],
+     [
+      "gafanhoto",
+      7,
+      "bombardeiro",
+      4,
+      "abelha",
+      6
+     ]
+    ],
+    [
+     [
+      "vespa",
+      8,
+      "abelha",
+      8
+     ],
+     [
+      "gafanhoto",
+      10,
+      "bombardeiro",
+      3
+     ],
+     [
+      "abelha",
+      11,
+      "gafanhoto",
+      7,
+      "bombardeiro",
+      4,
+      "vespa",
+      4
+     ]
+    ]
+   ],
+   "guardas": [
+    [
+     "abelha",
+     "abelha"
+    ],
+    [
+     "gafanhoto",
+     "abelha",
+     "abelha"
+    ],
+    [
+     "gafanhoto",
+     "vespa",
+     "bombardeiro"
+    ]
+   ],
+   "pega": [
+    "Siga três correntes de pólen",
+    "Faltam duas correntes",
+    "Falta uma corrente"
+   ],
+   "leva": "Leve o sol até o ",
+   "cheio": [
+    "Três gotas de sol",
+    "É o bastante para acordar um girassol"
+   ],
+   "interage": "Segure para acordar o girassol",
+   "defenda": "Defenda o girassol",
+   "arena": [
+    "A clareira quente",
+    "A terra aqui está revirada por baixo."
+   ],
+   "vai": "Voe até a clareira quente",
+   "chefe": [
+    "Teiú",
+    "Se ele deitar no sol, não deixe esquentar."
+   ],
+   "chefe_fase": [
+    "",
+    "A cauda soltou, e continua brava.",
+    "As escamas pegaram fogo."
+   ],
+   "chefe_morre": "O campo respirou, e o capim ficou em pé.",
+   "perigo": "Gavião! Entre no capim ou embaixo de uma flor.",
+   "passou": [
+    "O gavião perdeu você.",
+    "A sombra foi procurar outro."
+   ],
+   "lume": [
+    "Lume do Campo",
+    "Um pedaço de sol que cabe no peito."
+   ],
+   "busca": "Pegue o lume do campo",
+   "fim": [
+    "As flores viraram todas para o mesmo lado: o dele.",
+    "Faltava descer. Os vaga-lumes tinham fugido para baixo da terra."
+   ],
+   "chegada": [
+    [
+     0.8,
+     "Depois do brejo, o sol não se põe nunca."
+    ],
+    [
+     5.2,
+     "O Breu não pisa aqui. Tem luz demais."
+    ],
+    [
+     10.0,
+     "Mandou a fome no lugar dele. E ela mora embaixo da terra."
+    ]
+   ],
+   "dicas": {
+    "semente": "Toque na gota de sol e siga a corrente de pólen, sem perder o ritmo.",
+    "gaviao": "A sombra do gavião procura você. Esconda-se no capim ou embaixo de uma flor.",
+    "gafanhoto": "Gafanhoto agacha antes do pulo. Saia de lado.",
+    "abelha": "Abelha vem em grupo. O clarão resolve."
+   },
+   "conta": [
+    "Dizem que foi no campo que ele dormiu pela primeira vez. Sonhou com a casa cheia.",
+    "A irmã dele falava que girassol é vaga-lume que cansou de voar.",
+    "O chão esquentou. Alguém, lá embaixo, acordou com raiva."
+   ]
+  },
+  "gruta": {
+   "nome": "A Gruta das Teias",
+   "sub": "Onde os vaga-lumes se esconderam",
+   "chefe_vida": 11000,
+   "flores": [
+    {
+     "nome": "Flor de Cristal Violeta",
+     "acorda": "A Flor Violeta acordou"
+    },
+    {
+     "nome": "Flor de Cristal Azul",
+     "acorda": "A Flor Azul acordou"
+    },
+    {
+     "nome": "Flor de Cristal Âmbar",
+     "acorda": "A Flor Âmbar acordou"
+    }
+   ],
+   "ondas": [
+    [
+     [
+      "aranhinha",
+      7
+     ],
+     [
+      "aranhinha",
+      6,
+      "bruxa",
+      3
+     ],
+     [
+      "aranhinha",
+      7,
+      "bruxa",
+      3,
+      "mutuca",
+      6
+     ]
+    ],
+    [
+     [
+      "aranhinha",
+      8,
+      "bombardeiro",
+      3
+     ],
+     [
+      "bruxa",
+      6,
+      "aranhinha",
+      4
+     ],
+     [
+      "aranhinha",
+      8,
+      "bruxa",
+      4,
+      "bombardeiro",
+      3
+     ]
+    ],
+    [
+     [
+      "mutuca",
+      13,
+      "aranhinha",
+      4
+     ],
+     [
+      "aranhinha",
+      10,
+      "bruxa",
+      4
+     ],
+     [
+      "aranhinha",
+      10,
+      "bruxa",
+      4,
+      "bombardeiro",
+      4,
+      "vespa",
+      4
+     ]
+    ]
+   ],
+   "guardas": [
+    [
+     "aranhinha",
+     "aranhinha"
+    ],
+    [
+     "aranhinha",
+     "aranhinha",
+     "bruxa"
+    ],
+    [
+     "aranhinha",
+     "aranhinha",
+     "aranhinha",
+     "bombardeiro"
+    ]
+   ],
+   "pega": [
+    "Solte três luzes presas nas teias",
+    "Faltam duas luzes",
+    "Falta uma luz"
+   ],
+   "leva": "Leve a luz até a ",
+   "cheio": [
+    "Três luzes soltas",
+    "É o bastante para acordar um cristal"
+   ],
+   "interage": "Segure para acordar o cristal",
+   "defenda": "Defenda o cristal",
+   "arena": [
+    "O salão da Tecelã",
+    "Alguém pisca lá dentro."
+   ],
+   "vai": "Voe até o salão",
+   "chefe": [
+    "A Tecelã",
+    "Ela guarda o último vaga-lume no vidro. Quando dançar, acerte a lanterna."
+   ],
+   "chefe_fase": [
+    "",
+    "O vidro trincou.",
+    "Só restou a luz dela."
+   ],
+   "chefe_morre": "O vidro quebrou. Centenas de luzes subiram. Uma caiu.",
+   "perigo": "Ela sente o que se mexe. Pare no ar.",
+   "passou": [
+    "Ela subiu de volta.",
+    "Silêncio. Ela perdeu você."
+   ],
+   "lume": [
+    "O último vaga-lume",
+    "Ele ainda pisca."
+   ],
+   "busca": "Chegue perto dele",
+   "fim": [
+    "",
+    ""
+   ],
+   "chegada": [
+    [
+     0.8,
+     "As raízes da Árvore-Mãe descem até aqui."
+    ],
+    [
+     5.4,
+     "Foi aqui que os vaga-lumes se esconderam do Breu."
+    ],
+    [
+     11.6,
+     "Ele achou a porta. E mandou a Tecelã fechar."
+    ]
+   ],
+   "dicas": {
+    "semente": "Teia segura quem passa. Use a investida para rasgar e soltar a luz.",
+    "tecela": "Ela não enxerga: sente o ar mexer. Solte tudo e fique parado.",
+    "aranhinha": "Aranhinha pula ou cospe teia. Preso? Investida solta."
+   },
+   "conta": [
+    "Nas teias havia luzes presas. Só a luz. Os donos, não.",
+    "Ele procurava um vaga-lume vivo. Já tinha quase desistido.",
+    "No fundo do salão havia um vidro. Dentro do vidro, uma coisinha ainda piscava."
+   ],
+   "cena": [
+    [
+     1.0,
+     "Era pequeno, era torto, e estava com medo."
+    ],
+    [
+     6.4,
+     "O besouro podia ter seguido viagem. Vingança não espera."
+    ],
+    [
+     13.4,
+     "Mas ele abaixou a cabeça e encostou a lanterna na dele."
+    ],
+    [
+     21.0,
+     "O vaga-lume se chamava Pisco."
+    ],
+    [
+     26.6,
+     "Fazia muito tempo que duas luzes não andavam juntas."
+    ]
+   ]
+  },
+  "copa": {
+   "nome": "A Copa",
+   "sub": "Onde a Árvore-Mãe floresce",
+   "chefe_vida": 14500,
+   "flores": [
+    {
+     "nome": "Flor-da-Lua do Oeste",
+     "acorda": "A Flor-da-Lua do Oeste acordou"
+    },
+    {
+     "nome": "Flor-da-Lua do Alto",
+     "acorda": "A Flor-da-Lua do Alto acordou"
+    },
+    {
+     "nome": "Flor-da-Lua do Leste",
+     "acorda": "A Flor-da-Lua do Leste acordou"
+    }
+   ],
+   "ondas": [
+    [
+     [
+      "aleluia",
+      16
+     ],
+     [
+      "aleluia",
+      11,
+      "libelula",
+      4
+     ],
+     [
+      "bruxa",
+      4,
+      "aleluia",
+      11,
+      "vespa",
+      4
+     ]
+    ],
+    [
+     [
+      "libelula",
+      7,
+      "aleluia",
+      11
+     ],
+     [
+      "bruxa",
+      6,
+      "abelha",
+      7
+     ],
+     [
+      "libelula",
+      6,
+      "bruxa",
+      4,
+      "aleluia",
+      16
+     ]
+    ],
+    [
+     [
+      "vespa",
+      10,
+      "aleluia",
+      13
+     ],
+     [
+      "bruxa",
+      7,
+      "libelula",
+      6
+     ],
+     [
+      "bruxa",
+      6,
+      "libelula",
+      7,
+      "vespa",
+      6,
+      "aleluia",
+      16
+     ]
+    ]
+   ],
+   "guardas": [
+    [
+     "aleluia",
+     "aleluia",
+     "aleluia",
+     "aleluia",
+     "libelula"
+    ],
+    [
+     "bruxa",
+     "libelula",
+     "aleluia",
+     "aleluia"
+    ],
+    [
+     "bruxa",
+     "bruxa",
+     "libelula",
+     "vespa"
+    ]
+   ],
+   "pega": [
+    "Pegue três estrelas antes que caiam",
+    "Faltam duas estrelas",
+    "Falta uma estrela"
+   ],
+   "leva": "Leve as estrelas até a ",
+   "cheio": [
+    "Três estrelas",
+    "É o bastante para acordar uma flor-da-lua"
+   ],
+   "interage": "Segure para acordar a flor-da-lua",
+   "defenda": "Defenda a flor-da-lua",
+   "arena": [
+    "A coroa da Árvore-Mãe",
+    "Quatro luzes no peito e um vaga-lume do lado."
+   ],
+   "vai": "Voe até a coroa da Árvore-Mãe",
+   "chefe": [
+    "Mariposa Imperatriz",
+    "Ela bebe luz. Apague-se, e ela engasga."
+   ],
+   "chefe_fase": [
+    "",
+    "As asas acenderam com a sua luz.",
+    "A última noite abriu os olhos."
+   ],
+   "chefe_morre": "Ela só queria a luz. Virou luz.",
+   "perigo": "Raios! Saia dos círculos.",
+   "passou": [
+    "A tempestade passou por baixo."
+   ],
+   "lume": [
+    "A Flor-Mãe",
+    "Ela está esperando há muito tempo."
+   ],
+   "busca": "Leve as luzes à Flor-Mãe",
+   "fim": [
+    "",
+    ""
+   ],
+   "chegada": [
+    [
+     0.8,
+     "Daqui para cima, esta história eu sei de cor."
+    ],
+    [
+     6.0,
+     "A Árvore-Mãe só floresce com a luz de um vaga-lume. Só tinha sobrado um."
+    ],
+    [
+     14.0,
+     "E lá no alto morava quem bebia luz."
+    ]
+   ],
+   "dicas": {
+    "semente": "As estrelas caem perto de você. Pegue antes que toquem as nuvens.",
+    "raios": "Círculo no chão é raio chegando. Saia dele.",
+    "aleluia": "Aleluias vêm atrás da sua luz. O clarão varre todas.",
+    "bebe": "Ela está bebendo o seu lume. [Q] apaga a lanterna.",
+    "olhos": "Não olhe para as asas. Vire o rosto, ou acerte com o clarão."
+   },
+   "conta": [
+    "O Pisco tinha medo de altura. Ninguém perguntou.",
+    "O besouro ensinou o Pisco a brigar. O Pisco ensinou o besouro a parar para olhar.",
+    "Foi a primeira flor que ele acendeu sem pensar no Breu."
+   ],
+   "cena": [
+    [
+     1.2,
+     "A Flor-Mãe abriu um olho."
+    ],
+    [
+     5.6,
+     "E então a árvore tremeu por dentro."
+    ],
+    [
+     11.0,
+     "Ele estava embaixo deles o tempo todo."
+    ],
+    [
+     17.4,
+     "O Breu não queria o besouro. Queria o último vaga-lume do mundo."
+    ],
+    [
+     25.2,
+     "E levou o Pisco para dentro da árvore. Para o lugar onde tudo começou."
+    ]
+   ]
+  },
+  "cerne": {
+   "nome": "O Cerne",
+   "sub": "Onde a família dele morava",
+   "chefe_vida": 27000,
+   "flores": [
+    {
+     "nome": "Lanterna da Irmã",
+     "acorda": "A Lanterna da Irmã está acendendo"
+    },
+    {
+     "nome": "Lanterna da Mãe",
+     "acorda": "A Lanterna da Mãe está acendendo"
+    },
+    {
+     "nome": "Lanterna do Pai",
+     "acorda": "A Lanterna do Pai está acendendo"
+    }
+   ],
+   "ondas": [
+    [
+     [
+      "aranhinha",
+      7,
+      "bruxa",
+      3
+     ],
+     [
+      "vespa",
+      6,
+      "bombardeiro",
+      3
+     ]
+    ],
+    [
+     [
+      "barata",
+      6,
+      "bruxa",
+      4
+     ],
+     [
+      "aranhinha",
+      9,
+      "vespa",
+      5
+     ]
+    ],
+    [
+     [
+      "bombardeiro",
+      5,
+      "vespa",
+      6
+     ],
+     [
+      "bruxa",
+      6,
+      "aranhinha",
+      9,
+      "barata",
+      4
+     ]
+    ]
+   ],
+   "guardas": [
+    [
+     "aranhinha",
+     "aranhinha",
+     "bruxa"
+    ],
+    [
+     "barata",
+     "vespa",
+     "vespa"
+    ],
+    [
+     "bruxa",
+     "bombardeiro",
+     "vespa",
+     "vespa"
+    ]
+   ],
+   "pega": [
+    "Encontre uma brasa da colônia",
+    "Encontre uma brasa da colônia",
+    "Encontre uma brasa da colônia"
+   ],
+   "leva": "Leve a brasa até a ",
+   "cheio": [
+    "Uma brasa da colônia",
+    "Ainda está quente."
+   ],
+   "interage": "Segure para acender a lanterna",
+   "defenda": "Defenda a lanterna",
+   "arena": [
+    "O salão dos chifres",
+    "Tem alguém respirando no escuro."
+   ],
+   "vai": "Voe até o salão",
+   "chefe": [
+    "Breu, o Escorpião-Rei",
+    "A luz mostra onde ele está. Chegue perto, ou solte o clarão."
+   ],
+   "chefe_fase": [
+    "",
+    "Ele apagou o salão.",
+    "Ele vai comer as lanternas da sua casa."
+   ],
+   "chefe_morre": "",
+   "perigo": "",
+   "passou": [
+    ""
+   ],
+   "lume": [
+    "",
+    ""
+   ],
+   "busca": "",
+   "fim": [
+    "",
+    ""
+   ],
+   "conta": [
+    "A irmã dele contava vaga-lumes para dormir. Nunca passou de trinta.",
+    "A mãe deixava a lanterna acesa até o último voltar. Naquela noite, esperou acordada.",
+    "O pai foi o primeiro a voar contra o Breu. Não para ganhar. Para dar tempo."
+   ],
+   "chegada": [
+    [
+     0.8,
+     "No coração da Árvore-Mãe havia uma cidade."
+    ],
+    [
+     5.6,
+     "Ele conhecia cada porta. Nenhuma tinha luz."
+    ],
+    [
+     11.8,
+     "Tinha saído de casa por vingança. Voltava por outra coisa."
+    ]
+   ],
+   "devora": "Ele está comendo a %s: não deixe",
+   "refaz": [
+    "O Breu caiu.",
+    "Mas no escuro ele se refaz. Não acaba nunca."
+   ],
+   "escolha": {
+    "titulo": "O Pisco oferece toda a luz dele",
+    "sub": "Só ela acaba com o Breu. O besouro não volta dela.",
+    "aceita": "Segure para aceitar a luz",
+    "recusa": "Ainda não",
+    "fala": [
+     "O Pisco pousou no ombro dele e ofereceu tudo.",
+     "Era luz demais para caber num besouro. Os dois sabiam."
+    ],
+    "nao": [
+     "Ainda não, ele pensou. E voltou para a briga.",
+     "Mais uma vez, então.",
+     "Ele tentou de novo. Sempre foi teimoso."
+    ]
+   },
+   "ultima": [
+    "Última luz",
+    "Chegue perto do Breu e solte tudo"
+   ],
+   "sacrificio": [
+    [
+     1.2,
+     "O pai dele tinha voado para dar tempo."
+    ],
+    [
+     6.2,
+     "Ele voou para acabar com a noite."
+    ]
+   ],
+   "dicas": {
+    "semente": "As brasas da colônia ainda estão quentes em algum canto. Siga a marca.",
+    "escuro": "No escuro ele quase não sente os golpes. Ilumine: chegue perto ou solte o clarão.",
+    "ferrao": "Saia do círculo: se o ferrão cravar na madeira, ele fica preso.",
+    "apaga": "Ele vai apagar a sua lanterna. Atravesse a onda com a investida.",
+    "devora": "Ele cura comendo as lanternas. Voe até lá e solte o clarão nele."
+   }
+  }
+ },
+ "conta": [
+  "Me contaram que a primeira flor abriu devagar, como quem ainda não sabe se é de manhã.",
+  "Cada flor que ele acendia, o Breu enxergava de longe. Era um recado: estou indo.",
+  "Dizem que ele não falava. Só apontava o chifre e seguia o rastro.",
+  "A mata pisou mais leve. Ele, não.",
+  "Cinco flores. Lá em cima, o vigia abriu os olhos."
+ ],
+ "mudas": [
+  {
+   "id": "carga",
+   "nome": "Chifre do Pai",
+   "desc": "Continue segurando a investida e solte: ela atravessa tudo e estoura no fim.",
+   "tecla": "investir",
+   "fala": "Besouro troca de casca quando a velha não cabe mais. Por baixo, o chifre era igual ao do pai."
+  },
+  {
+   "id": "espinhos",
+   "nome": "Couraça de Espinho",
+   "desc": "Golpes doem menos, e quem te acerta de perto leva espinho.",
+   "tecla": "",
+   "fala": "Quem apanha sempre no mesmo lugar acaba criando casca ali."
+  },
+  {
+   "id": "lanca",
+   "nome": "Lança de Sol",
+   "desc": "Segure o tiro: a cada oito fagulhas sai uma lança que fura tudo no caminho.",
+   "tecla": "atirar",
+   "fala": "Ele tinha engolido tanto sol que a lanterna aprendeu a morder."
+  },
+  {
+   "id": "pisco",
+   "nome": "Pisco",
+   "desc": "Ele atira com você, repete o seu clarão e te levanta uma vez a cada flor.",
+   "tecla": "",
+   "fala": ""
+  },
+  {
+   "id": "sol",
+   "nome": "Armadura de Sol",
+   "desc": "Mais vida, mais luz, e o seu brilho alcança mais longe no escuro.",
+   "tecla": "",
+   "fala": "A última casca veio dourada. Ninguém volta igual de tão longe."
+  }
+ ],
+ "evolucao": {
+  "chifre": {
+   "nome": "Chifre",
+   "icone": "chifre",
+   "niveis": [
+    {
+     "custo": 50,
+     "nome": "Ponta nova",
+     "desc": "A investida machuca 25% mais."
+    },
+    {
+     "custo": 110,
+     "nome": "Dois galhos",
+     "desc": "Mais 25%, e a investida vai mais longe."
+    },
+    {
+     "custo": 190,
+     "nome": "Pescoço de touro",
+     "desc": "A investida volta 30% mais rápido."
+    },
+    {
+     "custo": 300,
+     "nome": "Chifre-rei",
+     "desc": "Mais 30%, e cada acerto estoura em volta."
+    }
+   ]
+  },
+  "casca": {
+   "nome": "Casca",
+   "icone": "carapaca",
+   "niveis": [
+    {
+     "custo": 50,
+     "nome": "Casca grossa",
+     "desc": "Mais 25 de vida."
+    },
+    {
+     "custo": 110,
+     "nome": "Placas dobradas",
+     "desc": "Todo golpe dói 12% menos."
+    },
+    {
+     "custo": 190,
+     "nome": "Peito de pedra",
+     "desc": "Mais 35 de vida."
+    },
+    {
+     "custo": 300,
+     "nome": "Casca viva",
+     "desc": "A vida volta sozinha, devagar."
+    }
+   ]
+  },
+  "asas": {
+   "nome": "Asas",
+   "icone": "asa",
+   "niveis": [
+    {
+     "custo": 50,
+     "nome": "Nervura firme",
+     "desc": "Você voa 8% mais rápido."
+    },
+    {
+     "custo": 110,
+     "nome": "Rasante",
+     "desc": "Voar colado acelera e acende mais."
+    },
+    {
+     "custo": 190,
+     "nome": "Asa de vento",
+     "desc": "Mais 10% de velocidade."
+    },
+    {
+     "custo": 300,
+     "nome": "Rastro cortante",
+     "desc": "A investida deixa um vento que corta."
+    }
+   ]
+  },
+  "lanterna": {
+   "nome": "Lanterna",
+   "icone": "lanterna",
+   "niveis": [
+    {
+     "custo": 50,
+     "nome": "Pavio longo",
+     "desc": "Cabe mais lume no peito."
+    },
+    {
+     "custo": 110,
+     "nome": "Brasa branca",
+     "desc": "As fagulhas queimam 20% mais."
+    },
+    {
+     "custo": 190,
+     "nome": "Pulso rápido",
+     "desc": "Você atira 18% mais depressa."
+    },
+    {
+     "custo": 300,
+     "nome": "Farol",
+     "desc": "O clarão alcança mais longe e custa menos."
+    }
+   ]
+  }
+ },
+ "epilogo": {
+  "clarao": [
+   [
+    4.6,
+    "O Breu passou a vida com medo de ser visto."
+   ],
+   [
+    9.4,
+    "Foi a última coisa que aconteceu com ele."
+   ]
+  ],
+  "colo": [
+   [
+    1.6,
+    "O besouro caiu devagar."
+   ],
+   [
+    5.6,
+    "Eu segurei a mão dele."
+   ],
+   [
+    10.0,
+    "Era pequeno demais para segurar um besouro. Segurei assim mesmo."
+   ],
+   [
+    17.4,
+    "Ele perguntou se tinha dado certo."
+   ],
+   [
+    21.6,
+    "Eu pisquei. Era só isso que eu sabia dizer."
+   ]
+  ],
+  "seiva": [
+   [
+    1.0,
+    "A luz não foi embora com ele. Subiu."
+   ]
+  ],
+  "manha": [
+   [
+    1.6,
+    "E a manhã veio, de verdade."
+   ],
+   [
+    6.4,
+    "Ninguém puxou de volta."
+   ]
+  ],
+  "mata": [
+   [
+    0.8,
+    "A mata floresceu. Depois o brejo, o campo, a gruta."
+   ],
+   [
+    7.0,
+    "As luzes que a Tecelã prendeu voltaram para casa. Já dá para chamar de reino."
+   ]
+  ],
+  "estatua": [
+   [
+    0.8,
+    "No meio dele, fizemos o besouro de âmbar."
+   ],
+   [
+    5.6,
+    "Âmbar guarda luz por milhões de anos. Eu perguntei."
+   ],
+   [
+    12.0,
+    "Toda noite, sou eu que acendo."
+   ]
+  ],
+  "ovo": [
+   [
+    0.8,
+    "Este ano, num oco esquecido da árvore, um ovo rachou."
+   ],
+   [
+    7.0,
+    "Ele não faz luz. Besouro não faz."
+   ],
+   [
+    11.6,
+    "Mas já pediu para carregar."
+   ]
+  ]
+ }
+}

@@ -1,0 +1,10 @@
+shader_type spatial;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+#include "terras_fx.gdshaderinc"
+// Enxame liberto: cada um acha o próprio caminho para cima. par = (tempo em s, abertura, altura, duração); INSTANCE_CUSTOM = sorteios
+instance uniform vec4 par = vec4(0.0, 6.0, 30.0, 7.0); varying flat vec4 v_c; varying float v_f;
+vec3 em(vec4 s, float t) { float k = clamp((t - s.w * 1.1) / (par.w - 1.1), 0.0, 1.0); float a = s.x * 6.28318 + t * (0.7 + 1.5 * s.y) * (s.z > 0.5 ? 1.0 : -1.0); float r = par.y * (0.10 + 0.95 * sqrt(s.y)) * (1.0 - exp(-k * 7.0)) * (1.0 + 0.8 * k); vec3 p = vec3(cos(a) * r, par.z * (potz(k, 1.55) * (0.55 + 0.75 * s.z)) + (s.w - 0.3) * par.y * 0.5 * (1.0 - exp(-k * 9.0)), sin(a) * r); return p + vec3(sin(t * 2.3 + s.x * 40.0), 0.8 * sin(t * 3.1 + s.y * 50.0), cos(t * 1.9 + s.z * 60.0)) * 0.55 * min(k * 12.0, 1.0); }
+void vertex() { v_c = INSTANCE_CUSTOM; float t = par.x; vec3 o = MODEL_MATRIX[3].xyz; vec3 p = o + em(v_c, t), q = o + em(v_c, max(t - 0.07, 0.0)); float k = clamp((t - v_c.w * 1.1) / (par.w - 1.1), 0.0, 1.0); float pi = 0.35 + 0.65 * smoothstep(-0.2, 0.6, sin(t * (2.6 + 2.2 * v_c.z) + v_c.x * 60.0)); v_f = smoothstep(0.0, 0.03, k) * smoothstep(1.0, 0.72, k) * pi; vec3 v = p - CAMERA_POSITION_WORLD; float d = length(v); float r = max(0.34 + 0.22 * v_c.y, d * 0.0075); vec3 mov = p - q; vec3 sx = INV_VIEW_MATRIX[0].xyz, sy = INV_VIEW_MATRIX[1].xyz; vec3 w = p + (sx * VERTEX.x + sy * VERTEX.y) * 2.0 * r - mov * max(-dot(nrm(mov), sx * VERTEX.x + sy * VERTEX.y), 0.0) * 1.6; POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(w, 1.0); }
+void fragment() { float r = length(UV * 2.0 - 1.0); float f = exp(-r * r * 46.0) * 5.0 + potz(max(1.0 - r, 0.0), 3.0) * 0.55; vec3 c = mix(vec3(1.0, 0.62, 0.16), vec3(0.72, 1.0, 0.28), v_c.z); ALBEDO = mix(c, vec3(1.0, 0.97, 0.80), exp(-r * r * 60.0)) * f * v_f;
+	ALBEDO = clamp(ALBEDO, vec3(0.0), vec3(60.0)); // LIMPA: nada inválido, negativo ou estourado sai daqui
+}
