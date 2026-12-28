@@ -24,9 +24,12 @@ func montar(q: int) -> void:
 	_q = q; var nomes := ["cabecas", "formas", "plantas", "semeadura", "relevo"]; for n: String in nomes: ResourceLoader.load_threaded_request(PASTA + n + ".res")
 	_relevo = ImageTexture.create_from_image(ResourceLoader.load_threaded_get(PASTA + "relevo.res").get_meta("relevo")); _materiais(); _chao(); var R := {}; for n: String in nomes.slice(0, 4): R[n] = ResourceLoader.load_threaded_get(PASTA + n + ".res")
 	var formas: Dictionary = R.formas.get_meta("malhas"); var cab: Dictionary = R.cabecas.get_meta("malhas"); var pl: Dictionary = (R.plantas.get_meta("malhas") as Dictionary).duplicate(); pl.merge(ResourceLoader.load("res://assets/mata/plantas.res").get_meta("malhas"))
-	for n: String in formas: var tp := n.get_slice("_", 0); var g := _peca(formas[n], mats[tp]); g.name = n; grandes.append([g, tp])
+	var novas: Array[Mesh] = []
+	for n: String in formas: # pedra com modelo próprio (ferramentas/pedra_meshy.gd) toma o lugar da de sempre; a colisão é a mesma
+		var tp := n.get_slice("_", 0); var nova := PASTA + n.replace("pedra_", "pedra_meshy_") + ".res"; var tem := tp == "pedra" and ResourceLoader.exists(nova); var g := _peca(load(nova) if tem else formas[n], mats[tp]); g.name = n; grandes.append([g, tp])
+		if tem: novas.append(g.mesh)
 	for o: Dictionary in Mapa.obstaculos(): if o.t == Mapa.TALO and o.has("chapeu"): _cabeca(o, cab)
-	for n: String in PLANTAS: _semeia(n, pl[n], R.semeadura.get_meta("mm_" + n), R.semeadura.get_meta("se_" + n))
+	for n: String in PLANTAS: _semeia(n, pl[n], _pousa(R.semeadura.get_meta("mm_" + n), novas) if n == "capim2" else R.semeadura.get_meta("mm_" + n), R.semeadura.get_meta("se_" + n))
 	for i in 3: _flor(i, pl["lampiao%d" % i])
 	qualidade(q); _uniformes()
 func _materiais() -> void:
@@ -62,6 +65,14 @@ func _placa(n: int) -> ArrayMesh:
 	for j in m: for i in m: var s := i == 0 or j == 0 or i == m - 1 or j == m - 1; v.append(Vector3(clampf((i - 1.0) / n, 0, 1) * 40.0 - 20.0, -2.5 if s else 0.0, clampf((j - 1.0) / n, 0, 1) * 40.0 - 20.0))
 	for j in m - 1: for i in m - 1: var a := j * m + i; ix.append_array([a, a + 1, a + m, a + 1, a + m + 1, a + m])
 	var ar := []; ar.resize(Mesh.ARRAY_MAX); ar[Mesh.ARRAY_VERTEX] = v; ar[Mesh.ARRAY_INDEX] = ix; var me := ArrayMesh.new(); me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ar); return me
+## o capim que sobe nas pedras foi semeado sobre a forma antiga: nas de modelo novo, cada tufo desce (ou sobe) até o topo de agora
+func _pousa(buf: PackedFloat32Array, novas: Array[Mesh]) -> PackedFloat32Array:
+	for m: Mesh in novas:
+		var gr: Array = m.get_meta("grade"); var de: Vector2 = gr[0]; var pas: float = gr[1]; var lado: int = gr[2]; var topo: PackedFloat32Array = m.get_meta("topo"); var ate := pas * (lado - 1)
+		for i in range(0, buf.size(), 16):
+			var x := buf[i + 3] - de.x; var z := buf[i + 11] - de.y; if x < 0.0 or z < 0.0 or x > ate or z > ate: continue
+			var h := topo[roundi(z / pas) * lado + roundi(x / pas)]; if h > -900.0 and buf[i + 7] > Mapa.altura(buf[i + 3], buf[i + 11]) + 0.25: buf[i + 7] = h - 0.08
+	return buf
 func _semeia(n: String, malha: Mesh, buf: PackedFloat32Array, st: PackedFloat32Array) -> void:
 	var alc: float = PLANTAS[n][0]; var mat := _mat_planta(n, PLANTAS[n][1], alc)
 	for s in st.size() / 10:
