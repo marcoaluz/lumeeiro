@@ -1,6 +1,6 @@
 extends Node
 ## Quanto custa cada peça do desenho: congela um quadro do jogo, desliga uma coisa por vez e mede os milissegundos da placa. Perto de 1 minuto.
-## godot res://testes/medir_gasto.tscn -- --robo --terra=0 --q=2 [--onda] [--voa=6] [--so=nome;nome] [--saida=PASTA]
+## godot res://testes/medir_gasto.tscn -- --robo --terra=0 --q=2 [--onda] [--voa=6] [--so=nome;nome] [--saida=PASTA] [--luzes]
 var p: Node; var a := {}; var soma := 0.0; var k := 0; var grava := false
 func _ready() -> void:
 	for s in OS.get_cmdline_user_args(): a[s.get_slice("=", 0).trim_prefix("--")] = s.get_slice("=", 1) if "=" in s else "1"
@@ -45,6 +45,10 @@ func _ready() -> void:
 		for l: Light3D in antes: l.shadow_enabled = antes[l]
 		c.amb.glow_enabled = true; p.ui.visible = true; for m: String in ["_ar", "_brilhos", "_feixes", "_folhas"]: var x: Variant = c.get(m); if x != null: x.visible = true
 		c.qualidade(q); p.mata.qualidade(q)
+	if a.has("luzes"): # quanto custa a sombra de cada luz que está acesa agora
+		for l: Light3D in antes:
+			if not antes[l] or not l.is_visible_in_tree() or l is DirectionalLight3D: continue
+			l.shadow_enabled = false; var v := await _mede(); print("LUZ %-60s alcance %5.1f a %5.1f da câmera | sombra custa %4.1f ms" % [p.get_path_to(l), l.omni_range if l is OmniLight3D else l.spot_range, l.global_position.distance_to(get_viewport().get_camera_3d().global_position), base - v]); l.shadow_enabled = true
 	print("MEDIDO"); get_tree().quit()
 func _espera(s: float) -> void: await get_tree().create_timer(s, true, false, true).timeout
 func _mede() -> float:
