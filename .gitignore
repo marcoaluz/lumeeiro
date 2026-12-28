@@ -4,3 +4,4 @@ construido/
 .env
 *.env
 .env.*
+__pycache__/

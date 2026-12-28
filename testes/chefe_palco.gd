@@ -1,5 +1,5 @@
 extends Node3D
-## Palco de fotos dos chefes. Args: --saida=/pasta --luz=noite|estudio --cenas=nome:tipo:acao:k:az:el:dist:alvo_y[:opções];... opções (separadas por +): ab=abertura, seq (passa da ação anterior), t<seg> tempo simulado, alt<metros>, f<fov>, ar<graus> vira olhar
+## Palco de fotos dos chefes. Args: --saida=/pasta --luz=noite|estudio --cenas=nome:tipo:acao:k:az:el:dist:alvo_y[:opções];... opções (separadas por +): ab=abertura, seq (passa da ação anterior), t<seg> tempo simulado, alt<metros>, f<fov>, ar<graus> vira olhar, cab câmera na cabeça
 var a := {}
 func _ready() -> void:
 	for s in OS.get_cmdline_user_args(): if s.begins_with("--"): a[s.get_slice("=", 0)] = s.substr(s.find("=") + 1)
@@ -27,6 +27,7 @@ func _ready() -> void:
 			if f[2] == "anda" and tp == "louva": p = base + d2 * 5.0 * (float(i) / pas - 1.0) * 2.0; p.y = Mapa.altura(p.x, p.z); est_.pos = p; m.look_at_from_position(p, p + d2)
 			if real: clima.mostrar({"h": {"pos": heroi.position, "vel": Vector3.ZERO, "vel_local": Vector3.ZERO, "mira": -d2, "lume": 0.8, "vida": 1.0, "aceso": true, "brilho": 1.0, "investida": 0.0, "atirando": false, "nova": 0.0, "rasante": 0.0, "veloz": 0.0, "morto": 0.0, "t": est_.t}, "cam": cam.global_transform, "t": est_.t, "ameaca": 0.0, "prog": 0.2}, 1 / 60.0)
 			var u := Time.get_ticks_usec(); m.mostrar(est_, 1 / 60.0); us += Time.get_ticks_usec() - u
+		if "cab" in op: var pc: Vector3 = est_.pts[0] if tp == "lacraia" else p + Vector3.UP * 7.6; var dc: Vector3 = ((est_.pts[0] - est_.pts[3]) * Vector3(1, 0, 1)).normalized() if tp == "lacraia" else d2; o = pc + Vector3.UP * float(f[7]); cam.look_at_from_position(o + (dc.rotated(Vector3.UP, az) * cos(el) + Vector3.UP * sin(el)) * float(f[6]), o) # cab: a câmera gira em volta da cabeça
 		var tq := Time.get_ticks_msec(); await get_tree().process_frame
 		await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png("%s/%s.png" % [a["--saida"], f[0]]); print("%.1f s " % ((Time.get_ticks_msec() - tq) / 1000.0), "foto %s  cpu %.0f us/quadro  objetos %d  prim %d" % [f[0], float(us) / pas, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 	get_tree().quit()

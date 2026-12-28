@@ -458,7 +458,9 @@ func _louva(c: Dictionary) -> void:
 		"anda":
 			_vira(c, 2.6); if dh > 8: c.pos += c.dir * (9.0 + f * 2.0) * DT
 			if c.k >= 1 or dh < 7.5:
-				var r := _rg.randf(); if dh < 12.5 and d.y < 11 and r < 0.68: _c_acao("golpe", 1.25 * pr); _e("louva_golpe", c.pos)
+				var r := _rg.randf()
+				if f >= 2 and dh < 13.0 and d.y < 9.0 and _de_frente(c, d) < 0.1: _gira(c, pr) # as costas dele não são lugar seguro
+				elif dh < 12.5 and d.y < 11 and r < 0.68: _c_acao("golpe", 1.25 * pr); _e("louva_golpe", c.pos)
 				elif f >= 2 and r < 0.28: _c_acao("some", 1.3); _e("louva_some", c.pos + Vector3.UP * 4)
 				elif f >= 2 and r > 0.82 and bichos.size() < 4: _c_acao("asas", 1.7); _e("louva_asas", c.pos + Vector3.UP * 6)
 				else: c["de"] = c.pos; c["para"] = _na_arena(h.pos + h.vel * 0.5); _c_acao("salto", 1.35 * pr); _e("louva_salto", c.pos)
@@ -466,8 +468,15 @@ func _louva(c: Dictionary) -> void:
 			if c.k < 0.42: _vira(c, 3.4)
 			if c.k > 0.47 and c.k < 0.62 and not c.fez: if dh < 11.5 and d.y > -2 and d.y < 10.5 and Vector2(d.x, d.z).normalized().dot(Vector2(c.dir.x, c.dir.z)) > 0.45: c.fez = true; machuca(26, c.pos + Vector3.UP * 4, 20)
 			if c.k >= 1:
-				c.conta += 1; if c.conta % (2 if f < 3 else 3) != 0 and dh < 15: _c_acao("golpe", 0.95 * pr); _e("louva_golpe", c.pos)
+				c.conta += 1
+				if f >= 2 and dh < 13.0 and _de_frente(c, d) < 0.1: _gira(c, pr)
+				elif c.conta % (2 if f < 3 else 3) != 0 and dh < 15: _c_acao("golpe", 0.95 * pr); _e("louva_golpe", c.pos)
 				else: _c_acao("atordoado", 2.1); c.abertura = true
+		"gira": # abre as patas, encolhe e varre a volta inteira; escapa quem sobe ou se afasta
+			if c.k > 0.42 and c.k < 0.74:
+				c.dir = (c.gira0 as Vector3).rotated(Vector3.UP, TAU * smoothstep(0.42, 0.72, c.k)).normalized(); if not c.has("girou"): c["girou"] = true; _e("louva_salto", c.pos)
+				if not c.fez and dh < 12.0 and d.y > -2 and d.y < 8.0 and _de_frente(c, d) > 0.5: c.fez = true; machuca(22, c.pos + Vector3.UP * 4, 26)
+			if c.k >= 1: c.erase("girou"); _c_acao("atordoado", 2.1); c.abertura = true
 		"salto":
 			c.pos = (c.de as Vector3).lerp(c.para, smoothstep(0.18, 0.86, c.k)); c.pos.y = Mapa.altura(c.pos.x, c.pos.z) + sin(PI * clampf((c.k - 0.18) / 0.68, 0, 1)) * 15.0
 			if c.k > 0.86 and not c.fez: c.fez = true; _e("golpe_chao", c.pos, Vector3.UP, 1.5); if dh < 9.5 and d.y < 6.5: machuca(23, c.pos, 22)
@@ -481,6 +490,8 @@ func _louva(c: Dictionary) -> void:
 		"atordoado": if c.k >= 1: c.abertura = false; _c_acao("anda", 0.9)
 	if c.acao == "surge" and c.get("bote", false) and c.k >= 0.95: c.bote = false; _c_acao("golpe", 0.95 * pr); _e("louva_golpe", c.pos)
 	if c.acao != "salto": c.pos.y = lerpf(c.pos.y, Mapa.altura(c.pos.x, c.pos.z), 0.3)
+func _de_frente(c: Dictionary, d: Vector3) -> float: return Vector2(d.x, d.z).normalized().dot(Vector2(c.dir.x, c.dir.z))
+func _gira(c: Dictionary, pr: float) -> void: _c_acao("gira", 1.7 * pr); c["gira0"] = c.dir; _e("louva_golpe", c.pos)
 func _na_arena(p: Vector3) -> Vector3:
 	var f := Mapa.FLORES[flor]; var q := Vector2(p.x, p.z) - f; q = q.limit_length(23.0); if q.length() < 6: q = q.normalized() * 6.0
 	return chao(f + q)
@@ -493,7 +504,8 @@ func _lacraia(c: Dictionary) -> void:
 			else: vel *= 1.45; alvo = h.pos; alvo.y = minf(alvo.y, Mapa.altura(alvo.x, alvo.z) + 13.0)
 			if c.k >= 1:
 				c.conta += 1
-				if c.conta % 2 == 1: _c_acao("cospe", 3.4); _e("lacraia_cospe", cab)
+				if f >= 2 and c.conta % 3 == 2: _c_acao("bote", [2.3, 2.0, 1.75][dific]); c["de"] = cab; _e("lacraia_cospe", cab)
+				elif c.conta % 2 == 1: _c_acao("cospe", 3.4); _e("lacraia_cospe", cab)
 				else:
 					_c_acao("enrola", 3.0)
 					if bichos.size() < 5:
@@ -503,20 +515,31 @@ func _lacraia(c: Dictionary) -> void:
 				for s in 3: var tv := clampf(d.length() / 26.0, 0.4, 1.6); tiros.append({"id": _novo(), "tipo": "gosma", "pos": cab + Vector3.UP, "vel": (h.pos + h.vel * tv * 0.7 + Vector3(_rg.randf_range(-3, 3), 0, _rg.randf_range(-3, 3)) * s - cab) / tv + Vector3.UP * 7.5 * tv, "t": 5.0, "dano": 13.0})
 				_e("brasa", cab, d.normalized())
 			c["n"] = n; if c.k >= 1: c.abertura = false; c.n = 0; _c_acao("corre", 5.5)
+		"bote": # ergue o pescoço, abre as pinças, escolhe o ponto e se atira; errou, fica com elas cravadas no chão
+			vel = 0.0
+			if c.k < 0.45:
+				cab.y = lerpf(cab.y, Mapa.altura(cab.x, cab.z) + 7.5, 0.07); var dl := Vector3(d.x, 0, d.z); if dl.length() > 0.5: c.dir = (c.dir as Vector3).lerp(dl.normalized(), 0.08).normalized() if (c.dir as Vector3).dot(dl.normalized()) > -0.9 else dl.normalized()
+				if c.k < 0.38: c["de"] = cab; var q := Vector2(h.pos.x, h.pos.z) - fl; q = q.limit_length(34.0); var pa := Vector3(fl.x + q.x, h.pos.y, fl.y + q.y); pa = cab + (pa - cab).limit_length(32.0); pa.y = maxf(pa.y, Mapa.altura(pa.x, pa.z) + 1.2); c["para"] = pa
+				else: c.de = cab
+			elif c.k < 0.62:
+				var x := smoothstep(0.45, 0.60, c.k); cab = (c.de as Vector3).lerp(c.para, x); cab.y = maxf(cab.y, Mapa.altura(cab.x, cab.z) + 1.2); var v: Vector3 = (c.para as Vector3) - c.de; if v.length() > 0.5: c.dir = v.normalized()
+				if not c.fez and cab.distance_to(h.pos) < 3.2: c.fez = true; machuca(25, cab, 24)
+			else: cab.y = lerpf(cab.y, Mapa.altura(cab.x, cab.z) + 1.3, 0.12); if not c.abertura: c.abertura = true; _e("golpe_chao", cab, Vector3.UP, 1.2)
+			if c.k >= 1: _c_acao("atordoado", 1.7); c.abertura = true
 		"enrola": var a: float = c.t * 2.6; alvo = chao(fl + Vector2(cos(a), sin(a)) * lerpf(11.0, 6.0, c.k), 1.4); vel = 24.0; if c.k >= 1: _c_acao("atordoado", 2.2); c.abertura = true
 		"atordoado": vel = 0; if c.k >= 1: c.abertura = false; _c_acao("corre", 5.0)
 	if vel > 0:
 		var q := Vector2(alvo.x, alvo.z) - fl; if q.length() > 34: q = q.normalized() * 34; alvo = Vector3(fl.x + q.x, alvo.y, fl.y + q.y)
 		var quer := (alvo - cab).normalized(); var vd: Vector3 = c.dir; vd = vd.slerp(quer, 1.0 - exp(-DT * (3.0 if c.acao == "corre" and c.modo == 1 else 4.5))).normalized() if vd.dot(quer) > -0.97 else vd.rotated(Vector3.UP, 0.1); c.dir = vd; cab += vd * vel * DT; var ch := Mapa.altura(cab.x, cab.z); cab.y = clampf(cab.y, ch + 1.2, ch + 15.0) if c.acao != "surge" else maxf(cab.y, ch - 3 + c.k * 5)
 	elif c.acao == "cospe": cab.y = lerpf(cab.y, Mapa.altura(cab.x, cab.z) + 7.5, 0.05)
-	else: cab.y = lerpf(cab.y, Mapa.altura(cab.x, cab.z) + 1.4, 0.08)
+	elif c.acao != "bote": cab.y = lerpf(cab.y, Mapa.altura(cab.x, cab.z) + 1.4, 0.08)
 	c.pts[0] = cab
 	for i in range(1, 26):
 		var p: Vector3 = c.pts[i]; var a: Vector3 = c.pts[i - 1]; var v := p - a; var l := v.length(); if l > 1.55: p = a + v / l * 1.55
 		var ch := Mapa.altura(p.x, p.z) + 1.3; if p.y > ch: p.y = maxf(ch, p.y - 9.0 * DT)
 		if p.y < ch and c.acao != "surge": p.y = lerpf(p.y, ch, 0.15)
 		c.pts[i] = p
-		if c.acao not in ["atordoado", "surge"] and p.distance_to(h.pos) < 2.15: machuca(13, p, 14)
+		if c.acao not in ["atordoado", "surge"] and not (c.acao == "bote" and c.abertura) and p.distance_to(h.pos) < 2.15: machuca(13, p, 14)
 	if cab.distance_to(h.pos) < 2.6 and c.acao == "corre": machuca(20, cab, 20)
 	c.pos = cab
 

@@ -485,7 +485,7 @@ func _hud(_a: float, dt: float) -> void:
 		m.tipo = "inimigo"; m.k = b.vida / b.vida_max; if b.acao == "prepara" and not b.get("na_flor", false): m.tipo = "perigo"; m.k = b.k
 		if not m.fora and m.tipo == "inimigo" and m.k > 0.99: continue
 		mk.append(m)
-	if not nova_ and n.chefe != null and n.chefe.acao in ["golpe", "salto", "mergulha"]: var m := _tela(n.chefe.pos + Vector3.UP * 4); m.tipo = "perigo"; m.k = clampf(n.chefe.k / {"golpe": 0.5, "salto": 0.86, "mergulha": 1.0}[n.chefe.acao], 0, 1); mk.append(m)
+	if not nova_ and n.chefe != null and n.chefe.acao in ["golpe", "gira", "bote", "salto", "mergulha"]: var m := _tela(n.chefe.pos + Vector3.UP * 4); m.tipo = "perigo"; m.k = clampf(n.chefe.k / {"golpe": 0.5, "gira": 0.45, "bote": 0.45, "salto": 0.86, "mergulha": 1.0}[n.chefe.acao], 0, 1); mk.append(m)
 	if not nova_ and n.u.get("acao", "") in ["mergulha", "grita"]: var m := _tela(n.u.pos); m.tipo = "perigo"; m.k = n.u.k if n.u.acao == "mergulha" else 0.1; mk.append(m)
 	var ch: Variant = null; if n.chefe != null and n.chefe.acao != "morre" and not n.etapa in [E.FUGA, E.ESCOLHA, E.ULTIMA]: ch = {"nome": _nome_chefe(n.chefe.tipo)[0], "vida": maxf(0, n.chefe.vida / n.chefe.vida_max)}
 	var tam := get_viewport().get_visible_rect().size; var it: String = pn[1]; if not nova_ and (n.pode_acender() or n.inter > 0): it = "Segure para acordar a flor"

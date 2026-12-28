@@ -8,27 +8,29 @@ const ARMADO := [Vector3(0.52, -0.10, -0.40), Vector3(0.40, 0.92, 0.05), Vector3
 const BOTE := [Vector3(0.12, -0.42, -0.90), Vector3(-0.06, -0.10, -1.0), Vector3(-0.05, 0.12, -1.0)]
 const FECHA := [Vector3(0.12, -0.42, -0.90), Vector3(-0.10, -0.04, -1.0), Vector3(-0.12, -0.75, 0.35)]
 const EXIBE := [Vector3(0.92, 0.05, -0.36), Vector3(0.62, 0.78, -0.10), Vector3(0.45, 0.35, -0.82)]
+const VARRE := [Vector3(0.80, -0.20, -0.56), Vector3(0.86, 0.02, -0.50), Vector3(0.90, -0.10, -0.42)]
 const MOLE := [Vector3(0.35, -0.92, -0.20), Vector3(0.30, -0.30, -0.90), Vector3(0.10, -0.80, -0.55)]
-var esq := Skeleton3D.new(); var corpo := MeshInstance3D.new(); var asas: Array[MeshInstance3D] = []; var m_asa: Array[ShaderMaterial] = []; var m: ShaderMaterial; var ant: Array[MeshInstance3D] = []; var m_ant: Array[ShaderMaterial] = []; var luz := OmniLight3D.new()
+var esq := Skeleton3D.new(); var corpo := MeshInstance3D.new(); var pelo := MeshInstance3D.new(); var m_pelo: ShaderMaterial; var asas: Array[MeshInstance3D] = []; var m_asa: Array[ShaderMaterial] = []; var m: ShaderMaterial; var ant: Array[MeshInstance3D] = []; var m_ant: Array[ShaderMaterial] = []; var luz := OmniLight3D.new()
 var ix := {}; var L := PackedFloat32Array(); var pose := PackedFloat32Array(); var de := PackedFloat32Array(); var alvo := PackedFloat32Array(); var garras: Array = []; var gde: Array = []; var mist := 1.0; var acao := ""; var t := 0.0; var pri := true; var tranco := 0.0
 var pes: Array = []; var cab_yaw := 0.0; var cab_pit := 0.0; var cab_rol := 0.0; var a_yaw := 0.0; var a_pit := 0.0; var a_rol := 0.0; var t_sac := 0.0; var pos_ant := Vector3.ZERO; var vel := Vector3.ZERO; var sorte := RandomNumberGenerator.new()
 static func preparar() -> void:
-	if _cache.is_empty(): _cache = {"m": load(MALHA), "g": load("res://assets/texturas/chefe_casca_n.png"), "c": load("res://assets/texturas/chefe_casca.png"), "l": load("res://assets/malhas/chefe_lacraia.res")}
+	if _cache.is_empty(): _cache = {"m": load(MALHA), "g": load("res://assets/texturas/chefe_casca_n.png"), "c": load("res://assets/texturas/chefe_casca.png"), "l": load("res://assets/malhas/chefe_lacraia.res"), "pelicula": load("res://assets/texturas/heroi_pelicula.png"), "reflexo": load("res://assets/texturas/heroi_reflexo.png"), "poros": load("res://assets/texturas/heroi_poros_n.png")}
 static func _so(n: String, fonte: String, osso: bool) -> ArrayMesh:
 	var k := "s_" + n; if _cache.has(k): return _cache[k]
-	var o: ArrayMesh = _cache[fonte]; var r := ArrayMesh.new()
+	var o: ArrayMesh = _cache[fonte]; var r := ArrayMesh.new(); var ms: Dictionary = o.get_meta("malhas", {}); if ms.has(n): _cache[k] = ms[n]; return ms[n]
 	for s in o.get_surface_count():
 		if o.surface_get_name(s) != n: continue
 		var ar := o.surface_get_arrays(s)
 		if not osso: ar[Mesh.ARRAY_BONES] = null; ar[Mesh.ARRAY_WEIGHTS] = null
-		r.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ar, [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+		r.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ar, [], {}, o.surface_get_format(s) & (0xFFF << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)) # mantém o formato de CUSTOM0 a 2
 	_cache[k] = r; return r
 func montar() -> void:
 	preparar(); var malha: ArrayMesh = _cache.m; var d: Dictionary = malha.get_meta("dados"); L = PackedFloat32Array(d.comp); sorte.seed = 3
 	for o: Array in d.ossos:
 		var i := esq.add_bone(o[0]); ix[o[0]] = i; var p := Vector3(o[2][0], o[2][1], o[2][2]); if o[1] >= 0: esq.set_bone_parent(i, int(o[1])); var q: Array = d.ossos[int(o[1])][2]; p -= Vector3(q[0], q[1], q[2])
 		esq.set_bone_rest(i, Transform3D(Basis.IDENTITY, p))
-	esq.reset_bone_poses(); add_child(esq); corpo.mesh = _so("casca", "m", true); corpo.skin = esq.create_skin_from_rest_transforms(); esq.add_child(corpo); corpo.skeleton = NodePath(".."); corpo.extra_cull_margin = 8.0; m = ChefeModelo.material("chefe_louva", {"grao_n": _cache.g, "casca": _cache.c}); corpo.material_override = m
+	esq.reset_bone_poses(); add_child(esq); corpo.mesh = _so("casca", "m", true); corpo.skin = esq.create_skin_from_rest_transforms(); esq.add_child(corpo); corpo.skeleton = NodePath(".."); corpo.extra_cull_margin = 8.0; m = ChefeModelo.material("chefe_louva", {"casca": _cache.c, "pelicula": _cache.pelicula, "reflexo": _cache.reflexo, "poros": _cache.poros}); corpo.material_override = m
+	pelo.mesh = _so("pelo", "m", true); pelo.skin = corpo.skin; esq.add_child(pelo); pelo.skeleton = NodePath(".."); pelo.extra_cull_margin = 8.0; pelo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m_pelo = ChefeModelo.material("chefe_aranha_pelo", {"raiz": Vector3(0.10, 0.055, 0.03), "contorno": Vector3(0.10, 0.12, 0.12), "contra": 0.7, "mole": 0.6}); pelo.material_override = m_pelo
 	for i in 4: var w := MeshInstance3D.new(); w.mesh = _so("asa%d" % (i / 2), "m", false); var k := ChefeModelo.material("chefe_asa", {"lado": 1.0 if i % 2 == 0 else -1.0, "casca": _cache.c}); w.material_override = k; w.custom_aabb = AABB(Vector3(-9, -9, -9), Vector3(18, 18, 18)); esq.add_child(w); asas.append(w); m_asa.append(k)
 	for i in 2: var a := MeshInstance3D.new(); a.mesh = _so("antena", "l", false); var k := ChefeModelo.material("chefe_antena", {"lado": 1.0 if i == 0 else -1.0, "comp": 5.2, "abre": 0.75, "ergue": 0.75, "cor": Color(0.45, 0.55, 0.6)}); a.material_override = k; a.custom_aabb = AABB(Vector3(-7, -4, -7), Vector3(14, 12, 9)); a.scale = Vector3(0.5, 0.5, 1); esq.add_child(a); ant.append(a); m_ant.append(k)
 	luz.light_color = Color(1.0, 0.5, 0.16); luz.omni_range = 10.0; luz.light_energy = 0.0; luz.light_volumetric_fog_energy = 0.3; add_child(luz); pose.resize(NP); de.resize(NP); alvo.resize(NP); garras = GUARDA.duplicate(); gde = GUARDA.duplicate()
@@ -38,7 +40,7 @@ func evento(n: String) -> void:
 func mostrar(c: Dictionary, dt: float) -> void:
 	t = c.get("t", t + dt); dt = minf(dt, 0.1); var a: String = c.acao; var k: float = clampf(c.k, 0, 1)
 	if a != acao: de = pose.duplicate(); gde = garras.duplicate(); mist = 1.0 if pri else 0.0; acao = a
-	mist = minf(1.0, mist + dt / float({"golpe": 0.16, "salto": 0.18, "asas": 0.35, "atordoado": 0.35}.get(a, 0.45))); if pri: pos_ant = global_position
+	mist = minf(1.0, mist + dt / float({"golpe": 0.16, "gira": 0.2, "salto": 0.18, "asas": 0.35, "atordoado": 0.35}.get(a, 0.45))); if pri: pos_ant = global_position
 	vel = vel.lerp((global_position - pos_ant) / maxf(dt, 0.001), 1.0 - exp(-dt * 10.0)); pos_ant = global_position; tranco = maxf(0.0, tranco - dt * 4.0)
 	var resp := sin(t * 1.6); alvo.fill(0.0); alvo[ALT] = resp * 0.08; alvo[PRO] = 0.05 * sin(t * 1.1); alvo[ABD] = 0.05 * resp; var g: Array = GUARDA; var gk := 0.0; var g2: Array = GUARDA; var balanco := sin(t * 2.4) * 0.09
 	match a:
@@ -51,6 +53,7 @@ func mostrar(c: Dictionary, dt: float) -> void:
 			elif k < 0.64: g = BOTE; g2 = FECHA; gk = fecha
 			else: g = FECHA; g2 = GUARDA; gk = volta
 		"salto": var ag := smoothstep(0.0, 0.18, k) * (1.0 - smoothstep(0.18, 0.28, k)); var ar := smoothstep(0.2, 0.32, k) * (1.0 - smoothstep(0.80, 0.95, k)); alvo[ALT] = -1.7 * ag - 1.0 * smoothstep(0.86, 0.94, k) * (1.0 - smoothstep(0.94, 1.0, k)); alvo[PIT] = -0.28 * ar; alvo[ABR] = 0.80 * ar; alvo[VIB] = ar; alvo[PRO] = 0.2 * ar; g2 = EXIBE; gk = 0.45 * ar
+		"gira": var arma := smoothstep(0.0, 0.36, k); var vai := smoothstep(0.42, 0.50, k); var volta := smoothstep(0.76, 1.0, k); alvo[ALT] = lerpf(-1.3 * arma, -0.7, vai) * (1.0 - volta); alvo[PRO] = lerpf(-0.30 * arma, 0.50, vai) * (1.0 - volta); alvo[ABD] = 0.5 * arma * (1.0 - volta); alvo[ABR] = lerpf(0.12 * arma, 0.45, vai) * (1.0 - volta); alvo[VIB] = vai * (1.0 - volta); alvo[FIO] = arma * (1.0 - volta) * (0.8 + 0.2 * sin(t * 30.0)); alvo[TRE] = 0.5 * arma * (1.0 - vai); g = GUARDA if k < 0.42 else (EXIBE if k < 0.76 else VARRE); g2 = EXIBE if k < 0.42 else (VARRE if k < 0.76 else GUARDA); gk = arma if k < 0.42 else (vai if k < 0.76 else volta)
 		"asas": var s := smoothstep(0.0, 0.25, k) if k > 0.0 else 1.0; s *= 1.0 - smoothstep(0.90, 1.0, k); alvo[ABR] = s; alvo[VIB] = s; alvo[PRO] = -0.38 * s + 0.05 * sin(t * 2.1); alvo[ALT] = 0.55 * s; alvo[ABD] = 0.55 * s; alvo[FIO] = 0.35 * s; g2 = EXIBE; gk = s; alvo[FRE] = sin(t * 1.9) * 0.25 * s
 		"some": alvo[SOM] = k; alvo[ALT] = -1.1 * smoothstep(0.0, 0.6, k); alvo[FRE] = balanco * 2.0; alvo[ABD] = 0.2 * k
 		"surge": alvo[SOM] = 1.0 - k; alvo[ALT] = -1.1 * (1.0 - k); alvo[FRE] = balanco * 2.0; g2 = ARMADO; gk = 0.5 * k
@@ -93,5 +96,6 @@ func _ossos(a: String, dt: float) -> void:
 func _aparencia(a: String) -> void:
 	var p := pose; var tz := esq.get_bone_global_pose(ix.torax); var hd := esq.get_bone_global_pose(ix.cabeca)
 	for i in 4: asas[i].transform = tz * Transform3D(Basis(Vector3.RIGHT, (-0.10 if i < 2 else -0.04) - p[ABD] * 0.1), Vector3((0.28 if i % 2 == 0 else -0.28), 0.62 if i < 2 else 0.50, 0.05 if i < 2 else 0.45)); m_asa[i].set_shader_parameter("abre", p[ABR]); m_asa[i].set_shader_parameter("vibra", 0.25 + p[VIB]); m_asa[i].set_shader_parameter("tempo", t); m_asa[i].set_shader_parameter("some", p[SOM])
-	for i in 2: ant[i].transform = hd * Transform3D(Basis.from_scale(Vector3(0.5, 0.5, 1.0)), Vector3(0.20 if i == 0 else -0.20, 0.55, -0.30)); m_ant[i].set_shader_parameter("tempo", t); m_ant[i].set_shader_parameter("nervo", 1.6 if a in ["golpe", "asas"] else 0.7); ant[i].visible = p[SOM] < 0.8
+	for i in 2: ant[i].transform = hd * Transform3D(Basis.from_scale(Vector3(0.5, 0.5, 1.0)), Vector3(0.20 if i == 0 else -0.20, 0.55, -0.30)); m_ant[i].set_shader_parameter("tempo", t); m_ant[i].set_shader_parameter("nervo", 1.6 if a in ["golpe", "gira", "asas"] else 0.7); ant[i].visible = p[SOM] < 0.8
+	m_pelo.set_shader_parameter("tempo", t); m_pelo.set_shader_parameter("some", p[SOM]); pelo.visible = p[SOM] < 0.95
 	m.set_shader_parameter("tempo", t); m.set_shader_parameter("some", p[SOM]); m.set_shader_parameter("fraco", p[FRA]); m.set_shader_parameter("fio", p[FIO]); m.set_shader_parameter("olho", 1.0 - 0.7 * p[CAI]); var br := p[FRA] * 1.8 + p[FIO] * 0.9; luz.visible = br > 0.03; luz.light_energy = br; luz.position = esq.get_bone_global_pose(ix.pro).origin + Vector3(0, 0.4, -1.4)

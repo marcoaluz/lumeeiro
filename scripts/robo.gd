@@ -34,7 +34,7 @@ static func _joga(n: Noite, pericia: float) -> Dictionary:
 		if h.lume < 25: m += Vector3.DOWN * 0.7  # rasante para acender
 		i.mover = _livre(n, m.normalized()); i.nova = h.lume > 62 and (n.bichos.filter(func(b: Dictionary) -> bool: return b.pos.distance_to(h.pos) < 12).size() >= 3 or (alvo.tipo == "chefe" and l < 12))
 		var perigo: bool = alvo.acao in ["prepara"] and alvo.get("k", 0.0) > 0.8 and l < 20
-		if alvo.tipo == "chefe" and not n is Fase: var c: Dictionary = n.chefe; perigo = (c.acao == "golpe" and c.k > 0.36 and c.k < 0.5 and l < 15) or (c.acao == "salto" and c.k > 0.72 and c.k < 0.9 and c.pos.distance_to(h.pos) < 14) or (c.acao == "mergulha" and c.k > 0.74 and c.k < 0.95) or (c.tipo == "lacraia" and l < 5 and not c.abertura)
+		if alvo.tipo == "chefe" and not n is Fase: var c: Dictionary = n.chefe; perigo = (c.acao == "golpe" and c.k > 0.36 and c.k < 0.5 and l < 15) or (c.acao == "gira" and c.k > 0.36 and c.k < 0.7 and l < 15) or (c.acao == "bote" and c.k > 0.38 and c.k < 0.6 and l < 34) or (c.acao == "salto" and c.k > 0.72 and c.k < 0.9 and c.pos.distance_to(h.pos) < 14) or (c.acao == "mergulha" and c.k > 0.74 and c.k < 0.95) or (c.tipo == "lacraia" and l < 5 and not c.abertura)
 		if h.inv_cd <= 0:
 			if perigo and pericia > 0.4: i.investir = true; i.mover = (tang - d.normalized() * 0.4 + Vector3.UP * 0.3).normalized()
 			elif (alvo.tipo == "bombardeiro" or alvo.tipo == "chefe" and n.chefe.abertura or alvo.acao == "atordoado") and l < 11: i.investir = true; i.mover = d.normalized()

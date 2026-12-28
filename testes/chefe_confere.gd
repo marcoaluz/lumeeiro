@@ -1,6 +1,6 @@
 extends SceneTree
 ## Prova de fogo sem vídeo: cria os três chefes, passa por todas as ações com trocas bruscas, mede CPU e confere que nada vira NaN. godot --headless -s res://testes/chefe_confere.gd
-const AC := {"urutau": ["tronco", "olha", "grita", "voa", "mergulha", "persegue", "pousa", "atordoado", "olha", "voa", "morre"], "louva": ["anda", "golpe", "salto", "asas", "some", "surge", "atordoado", "anda", "morre"], "lacraia": ["corre", "enrola", "cospe", "atordoado", "corre", "morre"]}
+const AC := {"urutau": ["tronco", "olha", "grita", "voa", "mergulha", "persegue", "pousa", "atordoado", "olha", "voa", "morre"], "louva": ["anda", "golpe", "gira", "salto", "asas", "some", "surge", "atordoado", "anda", "morre"], "lacraia": ["corre", "enrola", "cospe", "bote", "atordoado", "corre", "morre"]}
 func _process(_d: float) -> bool: _roda(); return true
 func _roda() -> void:
 	ChefeModelo.preparar(); var ruim := 0

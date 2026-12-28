@@ -5,16 +5,17 @@ static var _cache := {}
 var manso := false; var gomos := MultiMeshInstance3D.new(); var pernas := MultiMeshInstance3D.new(); var cabeca := MeshInstance3D.new(); var cauda := MeshInstance3D.new(); var forc: Array[MeshInstance3D] = []; var ant: Array[MeshInstance3D] = []; var luz := OmniLight3D.new(); var m_g: ShaderMaterial; var m_c: ShaderMaterial; var m_f: ShaderMaterial; var m_p: ShaderMaterial; var m_a: Array[ShaderMaterial] = []
 var t := 0.0; var acao := ""; var ergue := 0.0; var abre := 0.0; var veneno := 0.0; var brasa := 0.4; var treme := 0.0; var murcha := 0.0; var tranco := 0.0; var andou := 0.0; var meio := Vector3.INF; var chao := PackedFloat32Array(); var quadro := 0; var ps := PackedVector3Array(); var vel := 0.0
 static func preparar() -> void:
-	if _cache.is_empty(): _cache = {"m": load(MALHA), "g": load(GRAO)}
+	if _cache.is_empty(): _cache = {"m": load(MALHA), "g": load(GRAO), "couraca": {"pelicula": load("res://assets/texturas/heroi_pelicula.png"), "reflexo": load("res://assets/texturas/heroi_reflexo.png"), "poros": load("res://assets/texturas/heroi_poros_n.png")}}
 static func _sup(n: String) -> ArrayMesh:
 	var k := "s_" + n; if _cache.has(k): return _cache[k]
-	var m: ArrayMesh = _cache.m; var r := ArrayMesh.new()
+	var m: ArrayMesh = _cache.m; var r := ArrayMesh.new(); var ms: Dictionary = m.get_meta("malhas", {}); if ms.has(n): _cache[k] = ms[n]; return ms[n]
 	for s in m.get_surface_count(): if m.surface_get_name(s) == n: r.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, m.surface_get_arrays(s), [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 	_cache[k] = r; return r
 func _lote(no: MultiMeshInstance3D, malha: ArrayMesh, n: int, mat: Material) -> void:
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = true; mm.mesh = malha; mm.instance_count = n; no.multimesh = mm; no.material_override = mat; no.top_level = true; no.custom_aabb = AABB(Vector3(-60, -30, -60), Vector3(120, 80, 120)); add_child(no)
 func montar() -> void:
 	preparar(); manso = bool(ChefeModelo.opcao("aracno", false)); var s := "_m" if manso else ""; m_g = ChefeModelo.material("chefe_quitina", {"grao_n": _cache.g, "em_lote": 1.0}); m_c = ChefeModelo.material("chefe_quitina", {"grao_n": _cache.g}); m_f = ChefeModelo.material("chefe_quitina", {"grao_n": _cache.g}); m_p = ChefeModelo.material("chefe_perna", {"madeira": 1.0 if manso else 0.0, "osso": Vector3(0.75, 0.8, 0.55) if manso else Vector3(1.5, 1.6, 0.95)})
+	for mc: ShaderMaterial in [m_g, m_c, m_f, m_p]: for x: String in _cache.couraca: mc.set_shader_parameter(x, _cache.couraca[x])
 	_lote(gomos, _sup("gomo" + s), N - 2, m_g); _lote(pernas, _sup("perna" + s), (N - 2) * 2, m_p)
 	for x: Array in [[cabeca, "cabeca"], [cauda, "cauda"]]: x[0].mesh = _sup(x[1] + s); x[0].material_override = m_c; x[0].top_level = true; add_child(x[0])
 	for i in 2:
@@ -31,10 +32,11 @@ func mostrar(c: Dictionary, dt: float) -> void:
 		"corre": al = [0.0, 0.28 + 0.12 * sin(t * 7.0), 0.15, 0.45, 0.0]
 		"enrola": al = [0.35, 0.6, 0.3, 0.75 + 0.25 * sin(t * 10.0), 0.15]
 		"cospe": var s := smoothstep(0.0, 0.38, k) * (1.0 - smoothstep(0.72, 1.0, k)); var j := smoothstep(0.42, 0.47, k) * (1.0 - smoothstep(0.60, 0.75, k)); al = [s, lerpf(0.35, 1.0, j) * s, smoothstep(0.05, 0.42, k) * (1.0 - smoothstep(0.55, 0.7, k)), 0.6, 0.35 * smoothstep(0.2, 0.42, k) * (1.0 - j)]
+		"bote": var s := smoothstep(0.0, 0.30, k) * (1.0 - smoothstep(0.43, 0.50, k)); var f := 1.0 - smoothstep(0.57, 0.62, k); al = [s, smoothstep(0.05, 0.35, k) * f * 1.25, smoothstep(0.05, 0.40, k) * f, 0.7 + 0.8 * s, 0.3 * s]
 		"atordoado": al = [0.10, 0.75, 0.0, 1.1, 1.0]
 		"morre": al = [0.25 * (1.0 - k), 0.5, 0.0, 1.0, 1.0 - k]
 	if ab: al[3] = maxf(al[3], 2.0 + 0.6 * sin(t * 8.0))
-	var q := 1.0 if pri else 1.0 - exp(-dt * (16.0 if a == "cospe" else 7.0)); ergue = lerpf(ergue, al[0], q); abre = lerpf(abre, al[1], q); veneno = lerpf(veneno, al[2], q); brasa = lerpf(brasa, al[3], q); treme = lerpf(treme, al[4], q); murcha = lerpf(murcha, k if a == "morre" else (0.25 if a == "atordoado" else 0.0), q); tranco = maxf(0.0, tranco - dt * 4.0); quadro += 1
+	var q := 1.0 if pri else 1.0 - exp(-dt * (24.0 if a == "bote" else 16.0 if a == "cospe" else 7.0)); ergue = lerpf(ergue, al[0], q); abre = lerpf(abre, al[1], q); veneno = lerpf(veneno, al[2], q); brasa = lerpf(brasa, al[3], q); treme = lerpf(treme, al[4], q); murcha = lerpf(murcha, k if a == "morre" else (0.25 if a == "atordoado" else 0.0), q); tranco = maxf(0.0, tranco - dt * 4.0); quadro += 1
 	# pontos: frente erguida em pescoço de cisne se o jogo ainda não ergueu
 	var h0 := Mapa.altura(c.pts[0].x, c.pts[0].z)
 	for i in N: ps[i] = c.pts[i]
@@ -64,7 +66,7 @@ func mostrar(c: Dictionary, dt: float) -> void:
 			if treme > 0.01: pe += b.z * sin(t * 30.0 + ii * 2.3) * 0.25 * treme
 			var tl := Transform3D(b, q2); var loc := tl.affine_inverse() * pe; ax.set_instance_transform((i - 1) * 2 + l, tl); ax.set_instance_custom_data((i - 1) * 2 + l, Color(loc.x, loc.y, loc.z, fogo))
 	var alvo: Vector3 = c.get("alvo", ps[0]); var bc := bs[0]; var da := (alvo - ps[0]).normalized()
-	if a == "cospe" and da.dot(-bc.z) > -0.3: bc = bc.slerp(Basis.looking_at(da, Vector3.UP), 0.8 * ergue)
+	if (a == "cospe" or a == "bote" and k < 0.6) and da.dot(-bc.z) > -0.3: bc = bc.slerp(Basis.looking_at(da, Vector3.UP), 0.8 * ergue)
 	elif ergue > 0.2: bc = bc.rotated(bc.x, -0.5 * ergue)
 	cabeca.global_transform = Transform3D(bc.orthonormalized(), ps[0]); cauda.global_transform = Transform3D(bs[N - 1].rotated(bs[N - 1].y, 0.12 * sin(t * 2.7)), ps[N - 1])
 	for i in forc.size(): var sg := 1.0 if i == 0 else -1.0; forc[i].transform = Transform3D(Basis.from_scale(Vector3(sg, 1, 1)) * Basis(Vector3.UP, -0.75 * abre + 0.10) * Basis(Vector3.RIGHT, -0.12 * abre), Vector3(sg * 0.98, -0.46, -0.55))

@@ -29,7 +29,7 @@ func _ready() -> void:
 			var sm: Material = (par[1] as GeometryInstance3D).material_override; if sm == null and par[1] is MeshInstance3D: sm = (par[1] as MeshInstance3D).get_active_material(0)
 			if GuardaTela.ruins + GuardaTela.negativos + GuardaTela.estouros > r0 + n0 + e0: print("PECA ", par[0].name, "/", par[1].name, " ", (sm as ShaderMaterial).shader.resource_path.get_file() if sm is ShaderMaterial else str(sm), " invalidos ", GuardaTela.ruins - r0, " negativos ", GuardaTela.negativos - n0, " estouros ", GuardaTela.estouros - e0)
 		get_tree().quit(); return
-	var acoes := {"louva": ["anda", "golpe", "salto", "asas", "some", "surge", "atordoado", "morre"], "lacraia": ["corre", "enrola", "cospe", "atordoado", "morre"], "urutau": ["tronco", "olha", "grita", "mergulha", "voa", "pousa", "persegue", "atordoado", "morre"]}
+	var acoes := {"louva": ["anda", "golpe", "gira", "salto", "asas", "some", "surge", "atordoado", "morre"], "lacraia": ["corre", "enrola", "cospe", "bote", "atordoado", "morre"], "urutau": ["tronco", "olha", "grita", "mergulha", "voa", "pousa", "persegue", "atordoado", "morre"]}
 	var ant := 0; var ant_e := 0; var tot := {}; var N := int(a.get("--quadros", "600")); var t := 0.0; var efs := ["investida", "tiro", "nova", "impacto", "impacto_casca", "dano", "cura", "morte_mutuca", "morte_vespa", "morte_bombardeiro", "morte_bruxa", "brasa_explode", "golpe_chao", "poeira", "flor_acende", "melhoria", "renasce"]
 	for i in N:
 		var dt := 1 / 30.0; t += dt; var cena := i / 40 % 8; var alvo := Vector3.ZERO; var quem := "heroi"; var dist := rg.randf_range(0.35, 6.0)
