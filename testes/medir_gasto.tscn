@@ -1,0 +1,4 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Script" path="res://testes/medir_gasto.gd" id="1"]
+[node name="Gasto" type="Node"]
+script = ExtResource("1")
