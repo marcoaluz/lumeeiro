@@ -63,7 +63,7 @@ func melhorias(opcoes_dadas: Array) -> void:
 	_abre_tela("melhorias", {"op": opcoes_dadas}); _escolhida = -1; _faz_cartas(opcoes_dadas); _foca(mini(1, opcoes_dadas.size() - 1), true)
 ## d: {ambar, viagem, muda: {nome, desc, tecla} ou {}, ramos: [{id, nome, icone, nivel, paga, prox: {nome, desc, custo} ou {}}]}
 func evolucao(d: Dictionary) -> void:
-	_abre_tela("evolucao", d); _hud.legenda("", 0.0); _escolhida = -1; _faz_cartas(d.ramos); var f := 4
+	_abre_tela("evolucao", d); _hud.legenda("", 0.0); _escolhida = -1; _faz_cartas(d.ramos); _guarda_foco = 0; var f := 4
 	for i in 4: if d.ramos[i].paga and f == 4: f = i
 	_foca(f, true)
 func evolucao_nova(d: Dictionary) -> void: _args = d; _pulso = 1.0
@@ -148,9 +148,10 @@ func _dispoe() -> void:
 			var n: int = _args.op.size(); var passo := minf(470 * e, (s.x - 120) / maxf(n, 1)); var cy := s.y * 0.43; var h := 460 * e
 			for i in n: var cx := s.x / 2 + (i - (n - 1) / 2.0) * passo; _item(Rect2(cx - passo / 2 + 8, cy - h / 2 - 20, passo - 16, h + 330 * e), _acao.bind("carta", i), Vector2(cx + 118 * e, cy - h * 0.50), {"c": Vector2(cx, cy), "h": h, "p": passo})
 		"evolucao":
-			var passo := minf(420 * e, (s.x - 100) / 4.0); var cy := s.y * 0.405; var h := 330 * e
-			for i in 4: var cx := s.x / 2 + (i - 1.5) * passo; _item(Rect2(cx - passo / 2 + 6, cy - h / 2 - 30, passo - 12, h + 350 * e), _acao.bind("compra", i), Vector2(cx + 88 * e, cy - h * 0.50), {"c": Vector2(cx, cy), "h": h, "p": passo})
-			var tx := "Seguir viagem" if _args.get("viagem", false) else "Voltar ao voo"; var w := A.TITULO.get_string_size(tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x; _item(Rect2(s.x / 2 - w / 2 - 60, s.y - 128, w + 120, 84), _acao.bind("fecha_evolucao"), Vector2(s.x / 2 - w / 2 - 34, s.y - 86), {"t": tx, "x": s.x / 2 - w / 2, "y": s.y - 86.0, "corpo": 46})
+			var passo := minf(420 * e, (s.x - 100) / 4.0); var cy := s.y * 0.338; var h := 290 * e
+			for i in 4: var cx := s.x / 2 + (i - 1.5) * passo; _item(Rect2(cx - passo / 2 + 6, cy - h / 2 - 30, passo - 12, h + 296 * e), _acao.bind("compra", i), Vector2(cx + 88 * e, cy - h * 0.50), {"c": Vector2(cx, cy), "h": h, "p": passo})
+			var tx := "Seguir viagem" if _args.get("viagem", false) else "Voltar ao voo"; var w := A.TITULO.get_string_size(tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x; _item(Rect2(s.x / 2 - w / 2 - 60, s.y - 108, w + 120, 84), _acao.bind("fecha_evolucao"), Vector2(s.x / 2 - w / 2 - 34, s.y - 66), {"t": tx, "x": s.x / 2 - w / 2, "y": s.y - 66.0, "corpo": 46})
+			if _args.ramos[0].has("estilo"): for i in 4: var cx := s.x / 2 + (i - 1.5) * passo; var ye := s.y - 270 * e; _item(Rect2(cx - passo / 2 + 10, ye, passo - 20, 168 * e), _acao.bind("estilo", i), Vector2(cx, ye + 6), {"y": ye, "cx": cx, "p": passo})
 		"foto":
 			var l: Array = [["Full HD", 1920], ["4K", 3840], ["8K", 7680], ["Fechar", 0]]; var w := 0.0; var ls: Array = []
 			for i: Array in l: var u := A.TITULO.get_string_size(i[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x; ls.append(u); w += u
@@ -202,6 +203,7 @@ func _acao(q: String, i := -1) -> void:
 		"voltar": _solta(voltar.emit, "volta")
 		"carta": _escolhida = i; _solta(escolheu.emit.bind(i), "aceita", 0.42)
 		"compra": _solta(comprou.emit.bind(_args.ramos[i].id), "muda", 0.03)
+		"estilo": _solta(comprou.emit.bind("estilo:" + String(_args.ramos[i].id)), "muda", 0.03)
 		"fecha_evolucao": _solta(fechou_evolucao.emit, "volta")
 		"foto_0": _solta(voltar.emit, "volta")
 		"foto_1920", "foto_3840", "foto_7680": _salva_t = 0.0; _solta(tirar_foto.emit.bind(int(q.substr(5))))
@@ -233,8 +235,11 @@ var _guarda_foco := 1
 func _direcao(d: Vector2i) -> void:
 	if _itens.is_empty() or _tela == "historia": return
 	if _tela == "evolucao":
-		if d.y != 0: _foca(4 if d.y > 0 else (_guarda_foco if _foco == 4 else _foco))
-		elif _foco < 4: _guarda_foco = wrapi(_foco + d.x, 0, 4); _foca(_guarda_foco)
+		var tem := _itens.size() > 8; var lin := 0 if _foco < 4 else (2 if _foco == 4 else 1) # cartas, estilos, sair
+		if d.y != 0: lin = clampi(lin + d.y, 0, 2); if lin == 1 and not tem: lin = clampi(lin + d.y, 0, 2)
+		elif lin != 2: _guarda_foco = wrapi(_guarda_foco + d.x, 0, 4)
+		if d.y != 0 and _foco != 4: _guarda_foco = _foco % 5
+		_foca([_guarda_foco, 5 + _guarda_foco, 4][lin])
 		return
 	var deitado := _tela in ["melhorias", "foto"]
 	if deitado:
@@ -446,7 +451,7 @@ func _desenha_cartas(s: Vector2, e: float) -> void:
 		var tc := str(i + 1) if _controle == 0 else "aceitar"
 		if _controle == 0 or f > 0.5: A.tecla(_folha, tc, Vector2(it.c.x - A.largura_tecla(tc, 26, _controle) / 2, y + 14 * e + maior + 40), 26, _controle, Color(A.MARFIM, v * lerpf(0.7, 1.0, f)), f > 0.5)
 func _desenha_evolucao(s: Vector2, e: float) -> void:
-	var M := A.MARFIM; var topo: float = s.y * 0.405 - 165 * e; var mu: Dictionary = _args.get("muda", {}); var gr := int(58 * maxf(e, 0.8))
+	var M := A.MARFIM; var topo: float = s.y * 0.338 - 145 * e; var mu: Dictionary = _args.get("muda", {}); var gr := int(58 * maxf(e, 0.8))
 	if mu.is_empty(): _esc_txt("Âmbar vira casca", A.TITULO, gr, Vector2(s.x / 2, topo - 74 * e), 0.5, M)
 	else: _esc_txt(mu.nome, A.TITULO, gr, Vector2(s.x / 2, topo - 150 * e), 0.5, M); _bloco(mu.desc, A.TEXTO, 30, Vector2(s.x / 2, topo - 138 * e), 0.5, Color(A.AMBAR.lerp(M, 0.45), 0.98), s.x - 260)
 	# o bolso
@@ -460,7 +465,18 @@ func _desenha_evolucao(s: Vector2, e: float) -> void:
 		if cheio: _bloco("Este já chegou ao fim.", A.TEXTO, 26, Vector2(it.c.x, y), 0.5, Color(M, v * 0.75), it.p - 50); continue
 		_bloco(r.prox.nome, A.FORTE, 28, Vector2(it.c.x, y), 0.5, Color(M, v), it.p - 40); y += 38; y += _bloco(r.prox.desc, A.TEXTO, 26, Vector2(it.c.x, y), 0.5, Color(M, v * lerpf(0.84, 1.0, f)), it.p - 50) + 26
 		var cu := str(int(r.prox.custo)); var w := _w(cu, A.TITULO, 38); var cc := (A.AMBAR.lerp(M, 0.25) if r.paga else Color(A.BRASA.lightened(0.18), 1.0)); cc.a = v * (1.0 if r.paga else 0.75); A.gota(_folha, Vector2(it.c.x - w / 2 - 14, y + 2), 28, v * (1.0 if r.paga else 0.4)); _folha.draw_string(A.TITULO, Vector2(it.c.x - w / 2 + 10, y + 15), cu, HORIZONTAL_ALIGNMENT_LEFT, -1, 38, cc)
+	if _itens.size() > 8: _desenha_estilos(e)
 	if _itens.size() > 4: var it: Dictionary = _itens[4]; _folha.draw_string(A.TITULO, Vector2(it.x, it.y + 16), it.t, HORIZONTAL_ALIGNMENT_LEFT, -1, 46, Color(M.lerp(A.AMBAR, it.f * 0.5), lerpf(0.8, 1.0, it.f)))
+## a escolha do estilo, embaixo de cada ramo: fechada até o segundo nível, livre depois, uma acesa de cada vez
+func _desenha_estilos(e: float) -> void:
+	var M := A.MARFIM
+	for i in range(5, _itens.size()):
+		var it: Dictionary = _itens[i]; var r: Dictionary = _args.ramos[i - 5]; var es: Dictionary = r.estilo; var meu: bool = r.meu; var y: float = it.y; var f: float = it.f; var a := 1.0 if meu else (lerpf(0.72, 1.0, f) if r.livre else 0.40); var c := A.AMBAR.lerp(M, 0.15) if meu else M.lerp(A.AMBAR, 0.35 * f)
+		_folha.draw_line(Vector2(it.cx - it.p * 0.36, y), Vector2(it.cx + it.p * 0.36, y), Color(c, 0.75 * a if meu else 0.28 * a), 3.0 if meu else 1.5, true); y += 38 * e
+		_esc_txt(es.nome, A.TITULO, int(36 * maxf(e, 0.85)), Vector2(it.cx, y), 0.5, Color(c, a)); y += 16 * e
+		var t: String = es.desc if r.livre else "Abre no segundo nível deste ramo."
+		if meu and int(r.nivel) >= 4: t = es.mestre
+		_bloco(t, A.TEXTO, 23, Vector2(it.cx, y), 0.5, Color(M, 0.92 * a), it.p - 44)
 func _desenha_final(s: Vector2, x: float, e: float) -> void:
 	var T := Color(0.045, 0.105, 0.090); var y := s.y * 0.36; _folha.draw_string(A.TITULO, Vector2(x - 6, y), "Amanheceu", HORIZONTAL_ALIGNMENT_LEFT, -1, int(168 * e), T); y += 64 * e
 	y += _bloco("Ele carregou a luz até o fim. A mata inteira está acesa.", A.TEXTO, 36, Vector2(x, y), 0, T, 900) + 34 * e; var m := int(_args.get("mortes", 0)); var d := int(_args.get("derrotados", 0)); var q := int(_args.get("melhor_sequencia", 0)); var ls: Array = [["lanterna", "A jornada durou %s." % _tempo(float(_args.get("tempo", 0.0)))], ["asa", "Você não caiu nenhuma vez." if m == 0 else ("Você caiu uma vez e levantou." if m == 1 else "Você caiu %d vezes e levantou em todas." % m)], ["chifre", "Derrotou %d inimigos." % d if d != 1 else "Derrotou um inimigo."], ["faisca", "Sua melhor sequência foi de %d." % q]]

@@ -7,7 +7,7 @@ float potz(float a, float b) { return b == 2.0 ? a * a : pow(max(a, 0.0), b); } 
 #include "heroi_comum.gdshaderinc"
 #include "heroi_luz.gdshaderinc"
 uniform float racha = 0.0; uniform float dano = 0.0; uniform float luz = 1.0; uniform float nova = 0.0; uniform bool elitro = false; uniform float escala_poros = 2.5;
-uniform sampler2D gravura : filter_linear_mipmap_anisotropic, repeat_enable; uniform int risco = 0; uniform float sol = 0.0; uniform float base_ouro = 0.0; uniform float fresca = 0.0; uniform float fio = 0.0; uniform float corta_chifre = 0.0; uniform float banho = 0.0;
+uniform sampler2D gravura : filter_linear_mipmap_anisotropic, repeat_enable; uniform int risco = 0; uniform float sol = 0.0; uniform float base_ouro = 0.0; uniform float fresca = 0.0; uniform float fio = 0.0; uniform float corta_chifre = 0.0; uniform float banho = 0.0; uniform vec3 tinta = vec3(1.0); uniform float tinta_k = 0.0; // cor do estilo de luta
 varying vec3 v_p; varying vec3 v_n;
 #ifdef FORMA
 // peça da evolução: CUSTOM0.xyz leva de volta à forma de nascença (escondida na casca), CUSTOM0.w é a hora de crescer, CUSTOM1.xyz a normal de lá
@@ -37,6 +37,7 @@ void fragment() {
 	if (racha > 0.01) { vec4 c = tri(racha_tex, q * 0.42, w); float s = smoothstep(c.g - 0.05, c.g + 0.12, racha * 1.05); float g = 1.0 - smoothstep(0.03, 0.13 + 0.10 * s, c.r); float fi = (1.0 - smoothstep(0.05, 0.22, c.b)) * smoothstep(0.55, 1.0, racha); float r = max(g, fi * 0.7) * s; ao *= 1.0 - 0.85 * r; couro = mix(couro, 1.0, r); brasa = smoothstep(0.55, 1.0, r) * (0.25 + 0.75 * luz) * (1.0 - couro * 0.0); t -= 0.10 * s * smoothstep(0.5, 0.2, c.r); }
 	mat3 m = mat3(VIEW_MATRIX) * mat3(MODEL_MATRIX); NORMAL = nrm(m * nr); vec3 nl = nrm(m * n); float c = clamp(dot(nrm(mix(NORMAL, nl, 0.82)), VIEW), 0.0, 1.0);
 	vec3 f = cor_pelicula(c, t); vec3 cou = mix(vec3(0.020, 0.014, 0.011), vec3(0.15, 0.062, 0.020), dentro); float ouro = smoothstep(0.58, 0.85, COLOR.a) * 0.35; f = mix(f, vec3(0.95, 0.60, 0.30), ouro * (1.0 - couro));
+	if (tinta_k > 0.001) { float lz = dot(f, vec3(0.3, 0.5, 0.2)); f = mix(f, tinta * (lz * 1.9 + 0.06) + vec3(lz) * 0.10, 0.92 * tinta_k * (1.0 - couro)); }
 	float ouro_l = 0.0, ouro_o = 0.0, eb = 0.0, metal = 0.0; // metal: quanto deste ponto é ouro
 	#ifdef FORMA
 	float mo = clamp(max(sol, base_ouro), 0.0, 1.0); metal = mo * 0.94 * (1.0 - couro);
@@ -59,6 +60,6 @@ void fragment() {
 	EMISSION += vec3(1.0, 0.42, 0.07) * banho * luz * (0.03 + 0.30 * potz(1.0 - c, 2.2)) * ao;
 	#endif
 	if (fresca > 0.001) EMISSION += vec3(1.0, 0.62, 0.26) * fresca * (0.10 + 0.9 * potz(1.0 - c, 2.0));
-	EMISSION = clareia(EMISSION, v_p * escala_poros * 0.42, w, c);
+	EMISSION += tinta * tinta_k * 0.10 * potz(1.0 - c, 2.2) * (1.0 - couro) * ao; EMISSION = clareia(EMISSION, v_p * escala_poros * 0.42, w, c);
 	ALBEDO = clamp(ALBEDO, vec3(0.0), vec3(1.0)); EMISSION = clamp(EMISSION, vec3(0.0), vec3(60.0)); ROUGHNESS = clamp(ROUGHNESS, 0.08, 1.0); // LIMPA: nada inválido, negativo ou estourado sai daqui
 }

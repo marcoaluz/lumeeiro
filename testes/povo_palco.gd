@@ -23,7 +23,8 @@ func _ready() -> void:
 	print("pixels inválidos ", GuardaTela.ruins, " estouros ", GuardaTela.estouros, " negativos ", GuardaTela.negativos); get_tree().quit()
 func _forma(x: String) -> Dictionary:
 	var v := x.split("/"); var f := {"ja": true}; var n := ["chifre", "casca", "asa", "lanterna", "ouro"]
-	for i in 5: f[n[i]] = float(v[mini(i, v.size() - 1)])
+	for i in 5: f[n[i]] = float(v[mini(i, mini(4, v.size() - 1))])
+	if v.size() > 5: f["estilo"] = v[5]; f["mestre"] = 1.0 # 1/1/1/1/0/ariete
 	return f
 func _heroi(pose: String, extra: String) -> Array:
 	var h := {"pos": Vector3.ZERO, "vel": Vector3(0, 0, -14), "vel_local": Vector3(0, 0, -14), "mira": Vector3(0, 0, -1), "lume": 0.85, "vida": 1.0, "aceso": true, "brilho": 1.0, "investida": 0.0, "atirando": false, "nova": 0.0, "rasante": 0.0, "veloz": 0.3, "morto": 0.0, "t": 1.0}; var p := pose.get_slice("=", 0); var v := float(pose.get_slice("=", 1)) if "=" in pose else 1.0

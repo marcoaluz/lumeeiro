@@ -38,7 +38,7 @@ func monta(n: String) -> void:
 		"aviso_meio": voa(d, 6); ui.aviso("Onda 2 de 3", "Eles vêm pelo alto", 4.0); voa(d, 9)
 		"evolucao", "evolucao_viagem", "evolucao_fim":
 			var J: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/noite.json")); var nv: Array = {"evolucao": [1, 0, 2, 0], "evolucao_viagem": [2, 1, 1, 0], "evolucao_fim": [4, 4, 3, 4]}[n]; var l: Array = []; var k := 0; var bolso := 128
-			for r: String in J.evolucao: var e: Dictionary = J.evolucao[r]; var x: Dictionary = e.niveis[nv[k]] if nv[k] < 4 else {}; l.append({"id": r, "nome": e.nome, "icone": e.icone, "nivel": nv[k], "prox": x, "paga": not x.is_empty() and int(x.custo) <= bolso}); k += 1
+			for r: String in J.evolucao: var e: Dictionary = J.evolucao[r]; var x: Dictionary = e.niveis[nv[k]] if nv[k] < 4 else {}; l.append({"id": r, "nome": e.nome, "icone": e.icone, "nivel": nv[k], "prox": x, "paga": not x.is_empty() and int(x.custo) <= bolso, "estilo": J.estilos[r], "livre": nv[k] >= 2, "meu": k == {"evolucao": 2, "evolucao_viagem": -1, "evolucao_fim": 0}[n]}); k += 1
 			ui.evolucao({"ambar": bolso, "viagem": n == "evolucao_viagem", "muda": J.mudas[0] if n == "evolucao_viagem" else {}, "ramos": l}); anda(50)
 		"escolha":
 			var J: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/noite.json")); var E: Dictionary = J.terras.cerne.escolha; d.interagir = "[F] %s     [Q] %s" % [E.aceita, E.recusa]; d.interagir_k = 0.4; d.erase("mira"); voa(d, 6); ui.aviso(E.titulo, E.sub, 6.0); voa(d, 24); ui.legenda(E.fala[1], 6.0); voa(d, 10)

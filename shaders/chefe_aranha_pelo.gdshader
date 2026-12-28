@@ -2,13 +2,14 @@ shader_type spatial;
 render_mode cull_disabled, shadows_disabled;
 #include "chefe_aranha_comum.gdshaderinc"
 // Pelo em lâminas viradas para a câmera (Tecelã e Mariposa). TANGENT = direção do fio; UV = (raiz..ponta, sorteio); UV2 = (largura com sinal, comprimento).
+instance uniform vec2 perto = vec2(0.0); instance uniform vec2 longe = vec2(0.0); // distância em que os fios brotam (x..y) e em que afinam até sumir (x..y); zero desliga
 uniform float tempo = 0.0; uniform float pisca = 0.0; uniform float some = 0.0; uniform float murcha = 0.0; uniform vec3 sopro = vec3(0.0); uniform float eletrico = 0.0; uniform vec3 raiz = vec3(0.006, 0.008, 0.018); uniform float brilho_fio = 0.35; uniform float contra = 0.9; uniform float mole = 1.0; uniform vec3 calor = vec3(0.0); uniform float cor_forca = 1.0; uniform vec3 contorno = vec3(0.05, 0.07, 0.12); // luz fria na beira, para a silhueta se ler no escuro
 varying float v_t; varying vec3 v_d; varying float v_c;
 void vertex() {
 	v_t = UV.x; v_c = UV.y; vec3 d = nrm(TANGENT); float comp = UV2.y, t = UV.x; vec3 p = VERTEX;
 	p += (sopro + vec3(sin(tempo * 2.1 + UV.y * 40.0), sin(tempo * 1.7 + UV.y * 71.0), cos(tempo * 1.9 + UV.y * 53.0)) * 0.05 * mole) * comp * t * t; p += NORMAL * eletrico * comp * t * 0.55;
 	vec3 cam = (inverse(MODEL_MATRIX) * vec4(CAMERA_POSITION_WORLD, 1.0)).xyz; vec3 v = cam - p; float dist = length(v); vec3 lado = nrm(cross(d, v)); float px = dist * 1.2 / max(abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y, 1.0);
-	float lar = max(abs(UV2.x) * 0.5 * (1.0 - 0.45 * t), px) * (1.0 - smoothstep(0.80, 1.0, t)); VERTEX = p + lado * lar * sign(UV2.x); v_d = (MODELVIEW_MATRIX * vec4(d, 0.0)).xyz; NORMAL = nrm(NORMAL + nrm(v) * 0.25);
+	float lar = max(abs(UV2.x) * 0.5 * (1.0 - 0.45 * t), px) * (1.0 - smoothstep(0.80, 1.0, t)); if (longe.y > 0.0) lar *= 1.0 - smoothstep(longe.x, longe.y, dist); if (perto.y > 0.0) lar *= smoothstep(perto.x, perto.y, dist); VERTEX = p + lado * lar * sign(UV2.x); v_d = (MODELVIEW_MATRIX * vec4(d, 0.0)).xyz; NORMAL = nrm(NORMAL + nrm(v) * 0.25);
 }
 void fragment() {
 	if (!IN_SHADOW_PASS && colado(VERTEX, FRAGCOORD.xy)) discard;

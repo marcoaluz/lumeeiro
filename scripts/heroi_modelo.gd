@@ -19,10 +19,11 @@ const POSES := {
 	"deita": [[Vector3(0.75, 0, 0.30), Vector3(1.35, 0, -0.45), Vector3(0.55, 0, 0)], [Vector3(0.20, 0, 0.50), Vector3(0.45, 0, -1.25), Vector3(0.45, 0, 0)], [Vector3(-0.75, 0, 0.45), Vector3(0.40, 0, -0.95), Vector3(0.50, 0, 0)]],
 	"morre": [[Vector3(1.25, 0, -0.10), Vector3(1.75, 0, -0.5), Vector3(0.8, 0, 0)], [Vector3(0.35, 0, 0.55), Vector3(0.35, 0, -1.75), Vector3(0.5, 0, 0)], [Vector3(-0.45, 0, 0.60), Vector3(0.6, 0, -1.65), Vector3(0.5, 0, 0)]]}
 # ---------- evolução ----------
-var _fm := {"chifre": 0.0, "casca": 0.0, "asa": 0.0, "lanterna": 0.0, "ouro": 0.0}; var _alvo := _fm.duplicate(); var _mt: ShaderMaterial; var _mk: ShaderMaterial; var _ma: ShaderMaterial; var _ma2: ShaderMaterial; var _mfch: ShaderMaterial; var _mfca: ShaderMaterial; var _mffi: ShaderMaterial; var _mfso: ShaderMaterial
+var _fm := {"chifre": 0.0, "casca": 0.0, "asa": 0.0, "lanterna": 0.0, "ouro": 0.0}; var _alvo := _fm.duplicate(); var _estilo := ""; var _mestre := 0.0; var _es := {"ariete": 0.0, "muralha": 0.0, "vendaval": 0.0, "farol": 0.0}; var _mt: ShaderMaterial; var _mk: ShaderMaterial; var _ma: ShaderMaterial; var _ma2: ShaderMaterial; var _mfch: ShaderMaterial; var _mfca: ShaderMaterial; var _mffi: ShaderMaterial; var _mfso: ShaderMaterial
 var _pf := {"chifre": [], "casca": [], "asa": [], "lanterna": [], "ouro": []}; var _cascas: Array[ShaderMaterial] = []; var _todos: Array[ShaderMaterial] = []; var _posto := {}; var _casco: Array = []; var _voo := 9.0; var _mudou := 0.0; var _clarao: MeshInstance3D; var _deita := 0.0; var _queima := 0.0
 ## muda a aparência aos poucos; o que não vier fica como está. "ja": true troca na hora (ao carregar um jogo salvo)
 func forma(f: Dictionary) -> void:
+	if f.has("estilo"): _estilo = String(f.estilo); _mestre = float(f.get("mestre", 0.0))
 	for k: String in _alvo:
 		if f.has(k): _alvo[k] = clampf(float(f[k]), 0.0, 1.0)
 	if f.get("ja", false) or _ultima == Vector3.INF:
@@ -36,7 +37,16 @@ func _evolui(dt: float, muda: float) -> void:
 	if muda <= 0.0 or muda >= 0.5: # na troca, a forma nova só aparece quando a casca velha estoura
 		var vel := 9.0 if muda >= 0.5 else 2.2
 		for k: String in _fm: _fm[k] = _alvo[k] if absf(_alvo[k] - _fm[k]) < 0.002 else HeroiOficina.soma(_fm[k], _alvo[k], dt, vel)
-	var f := _fm
+		for k: String in _es: _es[k] = HeroiOficina.soma(_es[k], (0.72 + 0.28 * _mestre) if k == _estilo else 0.0, dt, vel)
+	var f := _fm.duplicate(); var a: float = _es.ariete; var u: float = _es.muralha; var v: float = _es.vendaval; var l: float = _es.farol
+	f.chifre = maxf(f.chifre, minf(1.0, a * 1.2)); f.casca = maxf(f.casca, minf(1.0, u * 1.2)); f.asa = maxf(f.asa, minf(1.0, v * 1.2)); f.lanterna = maxf(f.lanterna, minf(1.0, l * 1.2))
+	var soma := a + u + v + l; var cor := Vector3(1.0, 0.13, 0.05) * a + Vector3(0.42, 0.50, 0.20) * u + Vector3(0.16, 0.42, 1.0) * v + Vector3(1.0, 0.50, 0.10) * l
+	if absf(float(_posto.get("es", -1.0)) - (a + u * 10.0 + v * 100.0 + l * 1000.0)) > 0.002:
+		_posto["es"] = a + u * 10.0 + v * 100.0 + l * 1000.0
+		for m: ShaderMaterial in _cascas: m.set_shader_parameter("tinta", cor / maxf(soma, 0.01)); m.set_shader_parameter("tinta_k", minf(1.0, soma))
+		corpo.scale = Vector3(1.0 + 0.13 * u - 0.08 * v, 1.0 + 0.10 * u - 0.05 * v, 1.0 + 0.03 * u + 0.05 * v) * 1.3
+		for i: MeshInstance3D in _pf.chifre: var s := 1.0 + 0.42 * a; i.scale = Vector3.ONE * s; i.position = Vector3(0, 0.108, -0.312) * (1.0 - s) # cresce a partir da testa
+		for i: MeshInstance3D in _pf.asa: i.scale = Vector3.ONE * (1.0 + 0.30 * v)
 	for k: String in _pf:
 		for i: MeshInstance3D in _pf[k]: i.visible = f[k] > 0.004
 	_poe("ch", [_mfch], &"cresce", f.chifre); _poe("ca", [_mfca], &"cresce", f.casca); _poe("fi", [_mffi], &"cresce", f.lanterna); _poe("so", [_mfso], &"cresce", f.ouro); _poe("corta", [_mk], &"corta_chifre", 1.0 if f.chifre > 0.004 else 0.0); _poe("fio", [_mfch], &"fio", f.chifre)

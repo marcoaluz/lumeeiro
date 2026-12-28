@@ -9,6 +9,7 @@ func _init() -> void:
 		confere("gira, longe, dif %d" % dif, luta(dados, dif, "louva", "gira", Vector3(0, 3, 16), Vector3.ZERO), false)
 		confere("bote, parado, dif %d" % dif, luta(dados, dif, "lacraia", "bote", Vector3(0, 4, 18), Vector3.ZERO), true)
 		confere("bote, de lado, dif %d" % dif, luta(dados, dif, "lacraia", "bote", Vector3(0, 4, 18), Vector3(14, 0, 0)), false)
+	for x: Array in [["", "chifre"], ["ariete", "chifre"], ["muralha", "casca"], ["vendaval", "asas"], ["farol", "lanterna"]]: _estilo(dados, x[0], x[1])
 	print("RESULTADO: ", "OK" if ruins == 0 else "FALHOU"); quit(mini(1, ruins))
 func confere(nome: String, r: Array, quer: bool) -> void:
 	var ok: bool = r[0] == quer and r[1] and r[2]; ruins += int(not ok); print("%-32s %s | acertou %s, abriu a guarda %s, voltou a lutar %s" % [nome, "ok" if ok else "RUIM", r[0], r[1], r[2]])
@@ -24,3 +25,16 @@ func luta(dados: Dictionary, dif: int, tipo: String, golpe: String, onde: Vector
 		if c.abertura: abriu = true
 		if abriu and not c.abertura: return [acertou, true, c.acao in ["anda", "corre"]]
 	return [acertou, abriu, false]
+## desviar com a investida na hora: o chefe abre a guarda, e cada estilo faz o que promete
+func _estilo(dados: Dictionary, e: String, ramo: String) -> void:
+	var n := Noite.new(dados, 1, 1); n.ambar = 9999; var r := []; r.append(not n.escolhe_estilo(ramo)); for i in 4: n.compra(ramo)
+	if e != "": r.append(n.escolhe_estilo(ramo) and n.estilo == e and n.mestre(e))
+	var g := n.guardar(); var o := Noite.new(dados, 1, 1); o.evolui_de(g); r.append(o.estilo == e and is_equal_approx(o.h.vida_max, n.h.vida_max)); n.acesas[0] = true; n.flor = 0; n._comeca_chefe("lacraia"); var c: Dictionary = n.chefe; c.acao = "corre"; n.h.vida = n.h.vida_max * 0.5; n.h.pos = (c.pos as Vector3) + Vector3(0, 6, 9)
+	var fechada := n._sente(); n.h.imune = 0.3; n.h.esq = 0.3; var v: float = n.h.vida; n.machuca(30, c.pos); r.append(n._guarda_aberta() and n._sente() > fechada * 3.0 and n.h.foco > 0.0 and n.h.vida >= v)
+	n.h.esq = 0.0; n.h.imune = 0.3; c["brecha"] = 0.0; n.h.esq_cd = 0.0; n.machuca(30, c.pos); r.append(not n._guarda_aberta()) # imune por ter apanhado não é esquiva
+	match e:
+		"ariete": n.h.inv_cd = 0.8; var a := n._chifre(); n._embala(); r.append(n._chifre() > a and n.h.inv_cd < 0.3)
+		"muralha": r.append(n.h.vida > v)
+		"vendaval": r.append(n.freio > 1.0)
+		"farol": c["brecha"] = 0.0; n._brecha(1.5); r.append(n._guarda_aberta())
+	var ok := not false in r; ruins += int(not ok); print("estilo %-10s %s %s" % [e if e != "" else "nenhum", "ok" if ok else "RUIM", r])

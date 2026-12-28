@@ -26,10 +26,11 @@ func montar() -> void:
 	esq.reset_bone_poses(); add_child(esq); var pl := esq.create_skin_from_rest_transforms()
 	m_pele = ChefeModelo.material("chefe_mariposa_pele"); m_pelo = ChefeModelo.material("chefe_aranha_pelo", {"raiz": Vector3(0.085, 0.066, 0.062), "contra": 1.1, "brilho_fio": 0.5, "mole": 1.6}); m_olho = ChefeModelo.material("chefe_aranha_olho"); m_coroa = ChefeModelo.material("chefe_mariposa_pele", {"coroa": 1.0}); m_tromba = ChefeModelo.material("chefe_mariposa_tromba")
 	var al: float = [32.0, 60.0, 90.0][clampi(int(ChefeModelo.opcao("qualidade", 1)), 0, 2)]
+	var pelo_a: MeshInstance3D
 	for n: String in ["pele", "pelo", "pelo_l", "olho"]:
 		var g := _peca(MeshInstance3D.new(), n, {"pele": m_pele, "pelo": m_pelo, "pelo_l": m_pelo, "olho": m_olho}[n], n == "pele"); g.skin = pl; g.skeleton = NodePath(".."); g.custom_aabb = AABB(Vector3(-9, -9, -12), Vector3(18, 18, 24))
-		if n == "pelo": g.visibility_range_end = al
-		elif n == "pelo_l": g.visibility_range_begin = al; g.visibility_range_end = 260.0
+		if n == "pelo": pelo_a = g
+		elif n == "pelo_l": ChefeModelo.dois_pelos(pelo_a, g, al, 260.0)
 	for i in 4:
 		var tr := i / 2; var k: String = ["a", "t"][tr]; var ret: Array = d["ret_" + k]; var mt := ChefeModelo.material("chefe_mariposa_asa", {"lado": 1.0 if i % 2 == 0 else -1.0, "tras": float(tr), "ret": Vector4(ret[0], ret[1], ret[2], ret[3]), "cor_tex": _cache[k], "dado": _cache[k + "d"], "ruido": _cache.r, "ocelo": OCE, "raiz_a": RA, "raiz_t": RT}); var g := _peca(MeshInstance3D.new(), "asa_" + k, mt, true); g.custom_aabb = AABB(Vector3(-26, -26, -26), Vector3(52, 52, 52)); asas.append(g); m_asa.append(mt)
 	for i in 2: var mt := ChefeModelo.material("chefe_mariposa_antena", {"lado": 1.0 if i == 0 else -1.0}); var g := _peca(MeshInstance3D.new(), "antena", mt, false); g.custom_aabb = AABB(Vector3(-11, -11, -11), Vector3(22, 22, 22)); ant.append(g); m_ant.append(mt)

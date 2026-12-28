@@ -49,7 +49,7 @@ func montar() -> void:
 	for i in d.chifres.size(): var b: int = ix["chifre%02d" % i]; chi.append(b); chi_pai.append(esq.get_bone_parent(b))
 	cinza = (d.cinza as Array).duplicate(); cinza.sort_custom(func(x: Array, y: Array) -> bool: return float(x[4]) < float(y[4]))
 	m_casca = ChefeModelo.material("chefe_breu_casca", {"rel": _cache.rel, "velho": _cache.velho, "reflexo": _cache.reflexo}); m_olho = ChefeModelo.material("chefe_breu_olho"); m_coroa = ChefeModelo.material("chefe_breu_coroa", {"pelicula": _cache.pelicula, "velho": _cache.velho, "reflexo": _cache.reflexo}); m_pelo = ChefeModelo.material("chefe_breu_pelo")
-	_peca("casca", m_casca); _peca("olho", m_olho, false); _peca("coroa", m_coroa); var pl := _peca("pelo", m_pelo, false); pl.visibility_range_end = [26.0, 48.0, 75.0][clampi(int(ChefeModelo.opcao("qualidade", 1)), 0, 2)]
+	_peca("casca", m_casca); _peca("olho", m_olho, false); _peca("coroa", m_coroa); var pl := _peca("pelo", m_pelo, false); var al: float = [26.0, 48.0, 75.0][clampi(int(ChefeModelo.opcao("qualidade", 1)), 0, 2)]; pl.visibility_range_end = al + 6.0; pl.set_instance_shader_parameter("longe", Vector2(al * 0.7, al))
 	m_nevoa = ChefeModelo.material("chefe_breu_po", {"velho": _cache.velho}); m_po = ChefeModelo.material("chefe_breu_po", {"velho": _cache.velho}); m_po.render_priority = 1; m_suga = ChefeModelo.material("chefe_breu_suga"); m_anel = ChefeModelo.material("chefe_breu_anel", {"velho": _cache.velho})
 	_monte(nevoa, m_nevoa, 110, true); _monte(po, m_po, 1100, true); _monte(suga, m_suga, 190, false); suga.visible = false
 	for i in 190: suga.multimesh.set_instance_transform(i, Transform3D.IDENTITY); suga.multimesh.set_instance_custom_data(i, Color(rg.randf(), rg.randf(), rg.randf(), rg.randf()))

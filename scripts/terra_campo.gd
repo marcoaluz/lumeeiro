@@ -126,4 +126,4 @@ func qualidade(n: int) -> void:
 		if p[0] > 0: g.visibility_range_end = alc + s[2]; (g.material_override as ShaderMaterial).set_shader_parameter("some", alc)
 		if s[1] == "capim_longe": var de: float = PLANTAS.capim0[0] * ALCANCE[_q]; g.visibility_range_begin = maxf(0.0, de * 0.70 - s[2]); (g.material_override as ShaderMaterial).set_shader_parameter("de", de)
 	for g: Array in grandes: (g[0] as MeshInstance3D).lod_bias = [0.45, 0.8, 1.2][_q]
-	for f: Dictionary in flores: (f.luz as OmniLight3D).shadow_enabled = _q > 0
+	for f: Dictionary in flores: (f.luz as OmniLight3D).shadow_enabled = _q == 2

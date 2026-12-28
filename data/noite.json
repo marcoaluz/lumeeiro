@@ -229,7 +229,10 @@
   "carga_c": "Segure o botão da investida e solte: ela atravessa tudo.",
   "ambar": "Âmbar! Aperte [Tab] para gastar no chifre, na casca, nas asas ou na lanterna.",
   "ambar_c": "Âmbar! Abra a evolução no menu de pausa para gastar.",
-  "pepita": "Gotas de âmbar brilham pelo caminho. Voe até elas."
+  "pepita": "Gotas de âmbar brilham pelo caminho. Voe até elas.",
+  "esquiva": "Invista bem na hora do golpe: o chefe abre a guarda, e aí você bate.",
+  "estilo": "Já dá para escolher um estilo de luta. Aperte [Tab].",
+  "estilo_c": "Já dá para escolher um estilo de luta, na evolução do menu de pausa."
  },
  "falas": {
   "canto": [
@@ -1558,5 +1561,31 @@
     "Mas já pediu para carregar."
    ]
   ]
+ },
+ "estilos": {
+  "chifre": {
+   "id": "ariete",
+   "nome": "Aríete",
+   "desc": "Chifrada certeira devolve a investida e bate cada vez mais forte. As fagulhas enfraquecem.",
+   "mestre": "A terceira chifrada seguida fura a guarda do chefe."
+  },
+  "casca": {
+   "id": "muralha",
+   "nome": "Muralha",
+   "desc": "Mais vida. Desviar na hora devolve o golpe e abre o chefe por mais tempo. Voa mais devagar.",
+   "mestre": "Cada golpe devolvido também cura."
+  },
+  "asas": {
+   "id": "vendaval",
+   "nome": "Vendaval",
+   "desc": "Duas investidas seguidas. Desviar na hora deixa tudo lento em volta. Menos vida.",
+   "mestre": "A lentidão dura mais."
+  },
+  "lanterna": {
+   "id": "farol",
+   "nome": "Farol",
+   "desc": "A fagulha queima mais de longe, e a cada cinco sai uma lança. O chifre enfraquece.",
+   "mestre": "O clarão abre a guarda do chefe."
+  }
  }
 }

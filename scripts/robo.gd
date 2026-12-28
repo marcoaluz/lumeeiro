@@ -35,6 +35,7 @@ static func _joga(n: Noite, pericia: float) -> Dictionary:
 		i.mover = _livre(n, m.normalized()); i.nova = h.lume > 62 and (n.bichos.filter(func(b: Dictionary) -> bool: return b.pos.distance_to(h.pos) < 12).size() >= 3 or (alvo.tipo == "chefe" and l < 12))
 		var perigo: bool = alvo.acao in ["prepara"] and alvo.get("k", 0.0) > 0.8 and l < 20
 		if alvo.tipo == "chefe" and not n is Fase: var c: Dictionary = n.chefe; perigo = (c.acao == "golpe" and c.k > 0.36 and c.k < 0.5 and l < 15) or (c.acao == "gira" and c.k > 0.36 and c.k < 0.7 and l < 15) or (c.acao == "bote" and c.k > 0.38 and c.k < 0.6 and l < 34) or (c.acao == "salto" and c.k > 0.72 and c.k < 0.9 and c.pos.distance_to(h.pos) < 14) or (c.acao == "mergulha" and c.k > 0.74 and c.k < 0.95) or (c.tipo == "lacraia" and l < 5 and not c.abertura)
+		if alvo.tipo == "chefe" and _distraido(n, pericia): perigo = false
 		if h.inv_cd <= 0:
 			if perigo and pericia > 0.4: i.investir = true; i.mover = (tang - d.normalized() * 0.4 + Vector3.UP * 0.3).normalized()
 			elif (alvo.tipo == "bombardeiro" or alvo.tipo == "chefe" and n.chefe.abertura or alvo.acao == "atordoado") and l < 11: i.investir = true; i.mover = d.normalized()
@@ -54,6 +55,9 @@ static func _joga(n: Noite, pericia: float) -> Dictionary:
 	var rota: PackedVector3Array = m.rota
 	while m.k < rota.size() - 1 and h.pos.distance_to(rota[m.k]) < 3.4: m.k += 1
 	var d: Vector3 = (rota[m.k] if m.k < rota.size() else o) - h.pos; i.mover = d.normalized() * minf(1.0, d.length() * 0.4); i.mira = d.normalized() if d.length() > 0.5 else h.mira; return i
+## gente erra: parte dos golpes do chefe ele nem percebe, tanto mais quanto menor a perícia (o mesmo golpe dá sempre a mesma resposta)
+static func _distraido(n: Noite, pericia: float) -> bool:
+	return n.chefe != null and fmod(absf(sin(roundf((float(n.h.t) - float(n.chefe.t)) * 4.0) * 12.9898)) * 437.585, 1.0) > pericia + 0.12
 static func _aberto(p: Vector3) -> Vector3:
 	var melhor := Vector3.UP; var ml := 0.0
 	for k in 16:
@@ -121,6 +125,7 @@ static func _terras(n: Fase, i: Dictionary, pericia: float) -> bool:
 			if bebendo and pericia > 0.45 and (c.roubo > 0.12 or h.lume < 45.0): i.apagar = h.aceso; i.mover = lado; i.mira = h.mira; return true
 			if c.acao == "olhos": i.mira = (fora + lado * 0.6).normalized(); i.mover = (lado + fora * 0.8).normalized(); i.nova = h.lume > 60 and d.length() < 14; i.apagar = not h.aceso; return pericia > 0.3
 	for q: Dictionary in n.nuvens: if (q.pos as Vector3).distance_to(p) < 5.5: foge = true; fora = (p - (q.pos as Vector3)).normalized()
+	if _distraido(n, pericia): da = Vector3.ZERO; foge = false
 	if da != Vector3.ZERO and h.inv_cd <= 0 and pericia > 0.4: i.investir = true; i.mover = da; i.mira = h.mira; return true
 	if foge: i.mover = _livre(n, (fora + Vector3.UP * 0.25).normalized()); i.mira = -fora if not n.alvos_chefe().is_empty() else h.mira; i.atirar = not n.alvos_chefe().is_empty() and h.lume > 8; i.apagar = not h.aceso; return true
 	return false

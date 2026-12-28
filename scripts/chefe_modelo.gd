@@ -20,3 +20,7 @@ static func material(sh: String, par := {}) -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = load("res://shaders/%s.gdshader" % sh)
 	for k: String in par: m.set_shader_parameter(k, par[k])
 	return m
+## pelo cheio de perto e ralo de longe, sem corte: um afina enquanto o outro engrossa na mesma faixa
+static func dois_pelos(cheio: MeshInstance3D, ralo: MeshInstance3D, al: float, fim: float) -> void:
+	cheio.set_instance_shader_parameter("longe", Vector2(al * 0.72, al)); cheio.visibility_range_end = al + 6.0
+	ralo.set_instance_shader_parameter("perto", Vector2(al * 0.60, al * 0.85)); ralo.set_instance_shader_parameter("longe", Vector2(fim * 0.75, fim)); ralo.visibility_range_begin = maxf(0.0, al * 0.60 - 6.0); ralo.visibility_range_end = fim + 6.0

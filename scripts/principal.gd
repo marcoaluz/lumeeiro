@@ -95,7 +95,7 @@ func _vai_para(m: int, faz: Callable, apresenta := false) -> void:
 	while not mudo and Time.get_ticks_msec() - t0 < 3400: await get_tree().process_frame
 	faz.call(); _fecha_capa(0.0 if mudo else 1.2)
 ## o que segue com o jogador de uma terra para a outra
-func _passaporte(m: int) -> Dictionary: return {"fase": m, "nova": true, "melh": n.melh.duplicate(), "tempo": n.tempo, "mortes": n.mortes, "derrotados": n.derrotados, "melhor": n.melhor_seq, "dific": n.dific, "ambar": n.ambar, "arv": n.arv.duplicate(), "mudas": maxi(n.mudas, m)}
+func _passaporte(m: int) -> Dictionary: return {"fase": m, "nova": true, "melh": n.melh.duplicate(), "tempo": n.tempo, "mortes": n.mortes, "derrotados": n.derrotados, "melhor": n.melhor_seq, "dific": n.dific, "ambar": n.ambar, "arv": n.arv.duplicate(), "mudas": maxi(n.mudas, m), "estilo": n.estilo}
 func _passaporte_padrao(m: int) -> Dictionary:
 	var g: Dictionary = Dados.jogo.passaportes; if g.has(str(m)):
 		var s := (g[str(m)] as Dictionary).duplicate(true); if not s.has("mudas"): s["mudas"] = m; s["ambar"] = 380 * m # jornada guardada por uma versão antiga: o âmbar que ela teria juntado
@@ -131,9 +131,13 @@ func _abre_evolucao(depois: Callable, viagem := false) -> void:
 	if _args.has("robo"): n.compra_auto(); _atualiza_forma(); _fecha_evolucao.call_deferred()
 func _dados_evolucao(viagem: bool) -> Dictionary:
 	var l: Array = []
-	for r: String in n.arv: var e: Dictionary = dados.evolucao[r]; var nv := n.ramo(r); l.append({"id": r, "nome": e.nome, "icone": e.icone, "nivel": nv, "prox": e.niveis[nv] if nv < e.niveis.size() else {}, "paga": n.custo(r) >= 0 and n.custo(r) <= n.ambar})
+	for r: String in n.arv: var e: Dictionary = dados.evolucao[r]; var nv := n.ramo(r); l.append({"id": r, "nome": e.nome, "icone": e.icone, "nivel": nv, "prox": e.niveis[nv] if nv < e.niveis.size() else {}, "paga": n.custo(r) >= 0 and n.custo(r) <= n.ambar, "estilo": dados.estilos[r], "meu": n.estilo == Noite.ESTILOS[r], "livre": nv >= 2})
 	return {"ambar": n.ambar, "ramos": l, "viagem": viagem, "muda": _muda_nova if viagem else {}}
 func _comprou(r: String) -> void:
+	if r.begins_with("estilo:"):
+		if n.escolhe_estilo(r.trim_prefix("estilo:")): _atualiza_forma(); heroi.evento("melhoria"); Som.tocar("melhoria")
+		else: Som.tocar("ambar_falta")
+		ui.evolucao_nova(_dados_evolucao(ui.evolucao_viagem())); return
 	if n.compra(r): Som.tocar("ambar_gasta"); _atualiza_forma(); heroi.evento("melhoria")
 	else: Som.tocar("ambar_falta")
 	ui.evolucao_nova(_dados_evolucao(ui.evolucao_viagem()))
@@ -180,13 +184,13 @@ func _liga() -> void:
 	Input.joy_connection_changed.connect(func(qual: int, ligado: bool) -> void: if not ligado and qual == Dados.pad: Dados.pad = -1; if modo == Modo.JOGO and not _args.has("robo"): _pausa()) # pilha acabou no meio da luta
 	get_window().focus_exited.connect(func() -> void: if modo == Modo.JOGO and not _args.has("robo"): _pausa())
 func _aplica_opcoes(primeira := false) -> void:
-	var o: Dictionary = Dados.opcoes; _nitidez(clampf(o.escala, 0.5, 1.0)); _vis["teto"] = clampf(o.escala, 0.5, 1.0); _vis["ruim"] = 0.0
+	var o: Dictionary = Dados.opcoes; _nitidez(_nitidez_boa()); _vis["teto"] = clampf(o.escala, 0.5, 1.0); _vis["ruim"] = -3.0
 	if DisplayServer.get_name() != "headless" and not _args.has("fotos"):
 		var m := DisplayServer.window_get_mode(); var cheia: bool = o.tela_cheia
 		if cheia and m != DisplayServer.WINDOW_MODE_FULLSCREEN: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 		elif not cheia and m == DisplayServer.WINDOW_MODE_FULLSCREEN: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if o.sincronia else DisplayServer.VSYNC_DISABLED); Engine.max_fps = int(o.limite)
-	if clima != null and mata != null and _vis.get("q", -1) != int(o.qualidade): _vis.q = int(o.qualidade); clima.qualidade(o.qualidade); mata.qualidade(o.qualidade); _nitidez(clampf(o.escala, 0.5, 1.0)); if fx != null: fx.qualidade(o.qualidade)
+	if clima != null and mata != null and _vis.get("q", -1) != int(o.qualidade): _vis.q = int(o.qualidade); clima.qualidade(o.qualidade); mata.qualidade(o.qualidade); _nitidez(_nitidez_boa()); if fx != null: fx.qualidade(o.qualidade)
 	if clima != null: clima.brilho_tela = clampf(float(o.brilho), 0.5, 2.0)
 	if n != null and not primeira: n.dific = int(o.dificuldade) if modo != Modo.TITULO else n.dific
 	Som.volumes()
@@ -194,12 +198,15 @@ func _aplica_opcoes(primeira := false) -> void:
 func _nitidez(v: float) -> void:
 	if is_equal_approx(float(_vis.get("esc", -1.0)), v): return
 	var vp := get_viewport(); _vis["esc"] = v; vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR if v > 0.99 else Viewport.SCALING_3D_MODE_FSR; vp.scaling_3d_scale = v
-## placa sofrendo por 3 s seguidos? baixa a resolução interna um degrau, no máximo três; se nem assim, baixa a qualidade. O jogador continua mandando no teto pelas opções
+## placa sofrendo por 3 s seguidos? baixa a resolução interna em degraus pequenos; se nem assim, baixa a qualidade, mas nunca no meio de uma luta (as plantas mudam de lugar). O jogador continua mandando no teto pelas opções
+## a nitidez que já se mostrou boa nesta placa: sem lembrar, cada terra começaria pesada e a imagem mudaria de novo diante do jogador
+func _nitidez_boa() -> float:
+	var teto := clampf(Dados.opcoes.escala, 0.5, 1.0); var s: Array = _vis.get("sabe", []); return float(s[2]) if s.size() == 3 and s[0] == int(Dados.opcoes.qualidade) and is_equal_approx(s[1], teto) else teto
 func _folego(dt: float) -> void:
 	if not _args.is_empty() or DisplayServer.get_name() == "headless" or modo != Modo.JOGO or not get_window().has_focus(): return
-	var q := Engine.get_frames_per_second(); var pouco := 45.0 if int(Dados.opcoes.limite) != 30 else 26.0; _vis["ruim"] = float(_vis.get("ruim", 0.0)) + dt if q > 1 and q < pouco else maxf(0.0, float(_vis.get("ruim", 0.0)) - dt * 0.5)
-	if _vis.ruim > 3.0 and float(_vis.esc) > float(_vis.teto) - 0.35 and float(_vis.esc) > 0.52: _nitidez(maxf(0.5, float(_vis.esc) - 0.12)); _vis["ruim"] = -4.0
-	elif _vis.ruim > 4.0 and int(Dados.opcoes.qualidade) > 0: Dados.opcoes.qualidade = int(Dados.opcoes.qualidade) - 1; Dados.gravar(Dados.caminho_opcoes, Dados.opcoes); _aplica_opcoes(); _vis["ruim"] = -6.0; ui.dica("Qualidade ajustada para sua placa. Dá para mudar em Opções, Imagem.", 5.0)
+	var q := Engine.get_frames_per_second(); var hz := DisplayServer.screen_get_refresh_rate(); var pouco := minf(56.0, (hz if hz > 20.0 else 60.0) * 0.93) if int(Dados.opcoes.limite) != 30 else 26.0; _vis["ruim"] = float(_vis.get("ruim", 0.0)) + dt if q > 1 and q < pouco else maxf(0.0, float(_vis.get("ruim", 0.0)) - dt * 0.5)
+	if _vis.ruim > 1.5 and float(_vis.esc) > float(_vis.teto) - 0.35 and float(_vis.esc) > 0.52: _nitidez(maxf(0.5, float(_vis.esc) - 0.06)); _vis["sabe"] = [int(Dados.opcoes.qualidade), float(_vis.teto), float(_vis.esc)]; _vis["ruim"] = -1.0
+	elif _vis.ruim > 4.0 and int(Dados.opcoes.qualidade) > 0 and n.bichos.is_empty() and n.chefe == null and n.u.is_empty(): Dados.opcoes.qualidade = int(Dados.opcoes.qualidade) - 1; Dados.gravar(Dados.caminho_opcoes, Dados.opcoes); _aplica_opcoes(); _vis["ruim"] = -6.0; ui.dica("Qualidade ajustada para sua placa. Dá para mudar em Opções, Imagem.", 5.0)
 func _rato(preso: bool) -> void:
 	if _args.has("robo"): return
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if preso else Input.MOUSE_MODE_VISIBLE
@@ -416,19 +423,23 @@ func _mostra_pisco(p: Vector3, dt: float) -> void:
 	elif n.etapa == Noite.Etapa.ULTIMA: br = lerpf(0.5, 0.08, clampf((n as Fase).ult / 4.0, 0, 1)); hum = "triste"
 	if Vector2(d.x, d.z).length() < 0.05: d = Vector3.FORWARD
 	_pisco.global_transform = Transform3D(Basis.looking_at(Vector3(d.x, clampf(d.y, -0.5, 0.5), d.z).normalized()), q); _pisco.mostrar({"pos": q, "vel": v, "dir": d, "brilho": br, "humor": hum, "t": n.h.t}, dt)
+const NASCE := 0.55; const SAI := 0.35; var _idade := {}; var _saindo: Array = [] # ninguém brota pronto nem some num quadro só
 const COR_BICHO := {"mutuca": Color(1.0, 0.30, 0.12), "vespa": Color(1.0, 0.62, 0.12), "bombardeiro": Color(1.0, 0.42, 0.10), "bruxa": Color(0.66, 0.50, 1.0), "libelula": Color(0.35, 0.95, 1.0), "barata": Color(1.0, 0.55, 0.25), "gafanhoto": Color(0.75, 1.0, 0.35), "abelha": Color(1.0, 0.78, 0.25), "aranhinha": Color(0.75, 0.55, 1.0), "aleluia": Color(1.0, 0.85, 0.55)}
 func _mostra_bichos(a: float, dt: float) -> void:
 	var vivos := {}; var nh := 0
 	for b in n.bichos:
 		vivos[b.id] = true; var m: BichoModelo = _bichos.get(b.id)
 		if m == null: m = _reserva[b.tipo].pop_back() if not _reserva[b.tipo].is_empty() else null; if m == null: m = BichoModelo.criar(b.tipo); add_child(m)
-		if not _bichos.has(b.id): m.visible = true; _bichos[b.id] = m
+		if not _bichos.has(b.id): m.visible = true; _bichos[b.id] = m; _idade[b.id] = 0.0; if not _demo: fx.solta("poeira", b.pos, Vector3.UP, 0.6)
+		_idade[b.id] = minf(1.0, float(_idade[b.id]) + dt / NASCE); var cr := maxf(0.04, smoothstep(0.0, 1.0, _idade[b.id]))
 		var pa: Vector3 = b.get("pp", b.pos); var p: Vector3 = b.pos if pa.distance_to(b.pos) > 4 else pa.lerp(b.pos, a); if n is Fase: p.y += _terras.assenta(b, p)
-		var d: Vector3 = b.dir; var up := Vector3.UP if absf(d.y) < 0.97 else Vector3.BACK; m.global_transform = Transform3D(Basis.looking_at(d, up).scaled_local(Vector3.ONE * float(b.escala)), p)
+		var d: Vector3 = b.dir; var up := Vector3.UP if absf(d.y) < 0.97 else Vector3.BACK; m.global_transform = Transform3D(Basis.looking_at(d, up).scaled_local(Vector3.ONE * float(b.escala) * cr), p)
 		m.mostrar({"id": b.id, "tipo": b.tipo, "pos": p, "vel": b.vel, "dir": d, "vida": b.vida / b.vida_max, "acao": b.acao, "k": clampf(b.k, 0, 1), "elite": b.elite, "escala": b.escala, "alvo": b.alvo, "t": b.t}, dt)
-		if b.acao != "morre" and nh < 48: var c: Color = COR_BICHO[b.tipo]; c.a = 0.30 + (0.9 * clampf(b.k, 0, 1) if b.acao == "prepara" else 0.0); _halos.set_instance_transform(nh, Transform3D(Basis.from_scale(Vector3.ONE * float(b.escala)), p)); _halos.set_instance_color(nh, c); nh += 1
+		if b.acao != "morre" and nh < 48: var c: Color = COR_BICHO[b.tipo]; c.a = 0.30 + (0.9 * clampf(b.k, 0, 1) if b.acao == "prepara" else 0.0); _halos.set_instance_transform(nh, Transform3D(Basis.from_scale(Vector3.ONE * float(b.escala) * cr), p)); _halos.set_instance_color(nh, c); nh += 1
 	_halos.visible_instance_count = nh
-	for id: int in _bichos.keys(): if not vivos.has(id): _bichos[id].queue_free(); _bichos.erase(id)
+	for id: int in _bichos.keys(): if not vivos.has(id): _saindo.append([_bichos[id], 1.0, (_bichos[id] as Node3D).transform]); _bichos.erase(id); _idade.erase(id)
+	for s: Array in _saindo: s[1] -= dt / SAI; (s[0] as Node3D).transform = (s[2] as Transform3D).scaled_local(Vector3.ONE * maxf(0.03, float(s[1]))); if s[1] <= 0.0: (s[0] as Node).queue_free()
+	_saindo = _saindo.filter(func(s: Array) -> bool: return s[1] > 0.0)
 	Som.enxame(n.bichos.filter(func(b: Dictionary) -> bool: return b.acao != "morre"))
 func _mostra_chefe(a: float, dt: float) -> void:
 	var c: Dictionary = n.chefe if n.chefe != null else {}; if c.is_empty() and not n.u.is_empty() and _chefes.has(n.u.tipo): c = n.u
@@ -441,7 +452,8 @@ func _mostra_chefe(a: float, dt: float) -> void:
 		elif c.acao == "voa": e.vel = c.dir * 26.0 + Vector3.UP * 17.0
 	if n.etapa == Noite.Etapa.AMANHECE: # a luz o desfaz
 		m.visible = n.sol < 0.25; p -= Vector3.UP * n.sol * 120.0
-	if c.acao == "some": m.visible = c.k < 0.98
+	if c.acao == "some" and c.tipo != "louva": m.visible = c.k < 0.98 # o louva-a-deus camuflado continua lá, quase transparente
+	e["abertura"] = bool(c.get("abertura", false)) or float(c.get("brecha", 0.0)) > 0.0
 	if not (c.pts if c.has("pts") else []).is_empty() and _ant_pts.size() == c.pts.size():
 		var pts: Array = []; for i in c.pts.size(): pts.append((_ant_pts[i] as Vector3).lerp(c.pts[i], a))
 		e.pts = pts
@@ -487,7 +499,7 @@ func _hud(_a: float, dt: float) -> void:
 		mk.append(m)
 	if not nova_ and n.chefe != null and n.chefe.acao in ["golpe", "gira", "bote", "salto", "mergulha"]: var m := _tela(n.chefe.pos + Vector3.UP * 4); m.tipo = "perigo"; m.k = clampf(n.chefe.k / {"golpe": 0.5, "gira": 0.45, "bote": 0.45, "salto": 0.86, "mergulha": 1.0}[n.chefe.acao], 0, 1); mk.append(m)
 	if not nova_ and n.u.get("acao", "") in ["mergulha", "grita"]: var m := _tela(n.u.pos); m.tipo = "perigo"; m.k = n.u.k if n.u.acao == "mergulha" else 0.1; mk.append(m)
-	var ch: Variant = null; if n.chefe != null and n.chefe.acao != "morre" and not n.etapa in [E.FUGA, E.ESCOLHA, E.ULTIMA]: ch = {"nome": _nome_chefe(n.chefe.tipo)[0], "vida": maxf(0, n.chefe.vida / n.chefe.vida_max)}
+	var ch: Variant = null; if n.chefe != null and n.chefe.acao != "morre" and not n.etapa in [E.FUGA, E.ESCOLHA, E.ULTIMA]: ch = {"nome": _nome_chefe(n.chefe.tipo)[0], "vida": maxf(0, n.chefe.vida / n.chefe.vida_max), "aberta": n._guarda_aberta()}
 	var tam := get_viewport().get_visible_rect().size; var it: String = pn[1]; if not nova_ and (n.pode_acender() or n.inter > 0): it = "Segure para acordar a flor"
 	var d := {"vida": h.vida / h.vida_max, "vida_max": h.vida_max / 20.0, "lume": h.lume / h.lume_max, "aceso": h.aceso, "investida_pronta": 1.0 - h.inv_cd / h.inv_cd_max, "carga": h.carga, "ambar": n.ambar, "pode_evoluir": n.pode_comprar() and not n.etapa in [E.ESCOLHA, E.ULTIMA], "calado": n.etapa == E.ESCOLHA, "nova_pronta": (1.0 - h.nova_cd / 2.6) if h.lume >= n.custo_nova() else minf(0.98, h.lume / n.custo_nova()), "rasante": h.rasante, "sequencia": n.seq, "ameaca": n.ameaca if not (n is Fase and n.chefe != null and n.exposto < 0.02 and n.chefe.acao != "olhos") else 0.0, "exposto": n.exposto, "sem_aviso": n.etapa == E.FUGA, "escondido": n.escondido, "onda": n.onda if n.etapa == E.ONDAS else 0, "ondas": 0 if n.sem_fim else (3 if not n is Fase else (_T().ondas[mini(n.nf - 1, n.n_acesas())] as Array).size()), "restam": n.bichos.size() + n._pend.size() if n.etapa == E.ONDAS else 0, "flor": clampf(n.flor_vida / 100.0, 0, 1) if n.etapa == E.ONDAS and not n.sem_fim else -1.0, "chefe": ch, "marcadores": mk, "mira": tam * Vector2(0.5, 0.44), "mira_quente": n.quente(), "objetivo": ob, "interagir": it, "interagir_k": pn[2] if nova_ else n.inter}
 	ui.quadro(d, dt)
@@ -569,6 +581,8 @@ func _aulas(dt: float) -> void:
 	if n.pode_comprar() and n.bichos.is_empty() and n.chefe == null: _diz("ambar", 7.0)
 	if n.etapa == Noite.Etapa.VOO and n.bichos.is_empty() and h.t > 24.0: _diz("pepita", 5.0)
 	if n.mudas >= 1 and not n.bichos.is_empty(): _diz("carga", 7.0)
+	if n.chefe != null and n.chefe.acao != "surge": _diz("esquiva", 6.5)
+	if n.estilo == "" and n.bichos.is_empty() and n.chefe == null and n.arv.values().max() >= 2: _diz("estilo", 7.0)
 	if not n.bichos.is_empty():
 		_diz("tiro", 4.0); if n.derrotados > 2: _diz("investir", 6.0)
 		if n.derrotados > 14 and h.lume > 55: _diz("nova", 5.0)
@@ -619,6 +633,8 @@ func _eventos() -> void:
 			"carga_cheia": fx.solta("cura", p); cam.treme(0.12)
 			"investida_forte": fx.solta("investida", p, d, 2.0); fx.solta("impacto_casca", p, d, 1.4); heroi.evento("investida"); toca.call("chifre_solta", p); cam.soco(0.9); cam.treme(0.35)
 			"forte_fim": fx.solta("brasa_explode", p, d, 1.7); fx.solta("nova", p, d, 0.55); toca.call("brasa_explode", p); cam.treme(0.55); clima.clarao(p, Color(1, 0.6, 0.25), 0.8); _parada(0.07)
+			"esquiva": fx.solta("nova", p, d, 0.42); heroi.evento("cura"); toca.call("chifre_carrega", p); cam.soco(0.6); if not _args.has("acelera"): _ritmo = 0.3; _alvo_ritmo = 0.3; _lento = 0.26
+			"brecha": fx.solta("impacto_casca", p, Vector3.UP, 2.4); toca.call("impacto_casca", p); clima.clarao(p, Color(1, 0.72, 0.36), 0.7)
 			"espinhos": fx.solta("impacto_casca", p, Vector3.UP, 2.0); fx.solta("nova", p, d, 0.45); toca.call("espinhos", p)
 			"lanca": fx.solta("tiro", p, d); fx.solta("investida", p, d, 0.5); heroi.evento("tiro"); toca.call("raio_luz", p); if not mudo: cam.soco(-0.12)
 			"corte": fx.solta("poeira", p, d, 0.25)

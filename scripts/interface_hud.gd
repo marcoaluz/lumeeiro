@@ -15,7 +15,7 @@ var _seq := 0; var _seq_v := 0.0; var _seq_pulo := 0.0
 var _abre := 0.0; var _olho_v := 0.0; var _olhar := Vector2.ZERO; var _frio := 0.0; var _lembretes := 0; var _lembrando := false; var _lemb_v := 0.0
 var _onda_ref := Vector2i(-1, -1); var _t_onda := 0.0; var _onda_v := 0.0; var _flor_v := 0.0; var _flor := 1.0; var _flor_ref := 1.0; var _flor_dor := 0.0; var _onda_txt := ""; var _resta_txt := ""
 var _obj := ""; var _t_obj := 0.0; var _obj_v := 0.0
-var _chefe_v := 0.0; var _chefe_nome := ""; var _chefe_vida := 1.0; var _chefe_rastro := 1.0
+var _guarda := 0.0; var _chefe_v := 0.0; var _chefe_nome := ""; var _chefe_vida := 1.0; var _chefe_rastro := 1.0
 var _golpes: Array = [] # [dir, idade, semente]
 var _int := ""; var _int_v := 0.0; var _int_k := 0.0
 var _av := {}; var _fila: Array = []; var _leg := {}; var _dica := {}
@@ -122,6 +122,7 @@ func passo(dt: float, ver_tudo: bool, ver_avisos: bool) -> void:
 	var fl: float = _d.get("flor", -1.0); _t_onda -= dt; _flor_v = move_toward(_flor_v, 1.0 if fl >= 0 else 0.0, dt * 3.0); _onda_v = move_toward(_onda_v, 1.0 if _t_onda > 0 and int(_d.get("onda", 0)) > 0 else 0.0, dt * 3.0); _flor_dor = move_toward(_flor_dor, 0, dt * 1.8)
 	_t_obj -= dt; _obj_v = move_toward(_obj_v, 1.0 if _t_obj > 0 else 0.0, dt * 2.6)
 	var ch: Variant = _d.get("chefe", null); _chefe_v = move_toward(_chefe_v, 1.0 if ch is Dictionary else 0.0, dt * 1.8)
+	_guarda = move_toward(_guarda, 1.0 if ch is Dictionary and ch.get("aberta", false) else 0.0, dt * 7.0)
 	if ch is Dictionary: _chefe_vida = lerpf(_chefe_vida, clampf(ch.get("vida", 1.0), 0, 1), 1.0 - exp(-dt * 14)); _chefe_rastro = maxf(_chefe_vida, move_toward(_chefe_rastro, _chefe_vida, dt * 0.14))
 	_int_v = move_toward(_int_v, 1.0 if String(_d.get("interagir", "")) != "" else 0.0, dt * 6.0); _mira_q = move_toward(_mira_q, 1.0 if _d.get("mira_quente", false) else 0.0, dt * 9.0)
 	_t_amb -= dt; _amb_v = move_toward(_amb_v, 1.0 if _t_amb > 0.0 else (0.55 if _d.get("pode_evoluir", false) else 0.0), dt * 3.0); _amb_pulo = move_toward(_amb_pulo, 0.0, dt * 4.0); _amb_mostra = move_toward(_amb_mostra, float(maxi(_amb, 0)), dt * maxf(20.0, absf(_amb - _amb_mostra) * 4.0))
@@ -220,7 +221,8 @@ func _chefe_linha() -> void:
 	if v < 0.01: return
 	var y := lerpf(70, 300 if _abre > 0.3 else 246, _olho_v) ; var m := size.x / 2; var L := minf(430, size.x * 0.3) * (0.6 + 0.4 * smoothstep(0.0, 1.0, v)); A.sombra(_pinta, Rect2(m - L * 0.7, y - 30, L * 1.4, 66), 0.55 * v); _txt(_chefe_nome, A.TITULO, 42, Vector2(m, y + 6), 0.5, Color(A.MARFIM, v))
 	# a vida é uma antena: afina nas pontas e recua para o meio
-	var yl := y + 34; _antena(m, yl, L, 1.0, Color(0.02, 0.05, 0.045, 0.72 * v), 3.4); _antena(m, yl, L, _chefe_rastro, Color(A.MARFIM, 0.55 * v), 0.0); _antena(m, yl, L, _chefe_vida, Color(A.BRASA.lightened(0.06), v), 0.0)
+	var yl := y + 34; _antena(m, yl, L, 1.0, Color(0.02, 0.05, 0.045, 0.72 * v), 3.4); _antena(m, yl, L, _chefe_rastro, Color(A.MARFIM, 0.55 * v), 0.0); _antena(m, yl, L, _chefe_vida, Color(A.BRASA.lightened(0.06).lerp(A.AMBAR.lightened(0.25), _guarda), v), 0.0)
+	if _guarda > 0.02: _txt("Guarda aberta", A.TITULO, 30, Vector2(m, yl + 44), 0.5, Color(A.AMBAR.lerp(A.MARFIM, 0.3), v * _guarda))
 	for i in range(-5, 6): var x := m + L * i / 6.0; _pinta.draw_line(Vector2(x, yl - 8), Vector2(x, yl + 8), Color(0.02, 0.05, 0.045, 0.8 * v), 2, true)
 func _antena(m: float, y: float, L: float, k: float, c: Color, folga: float) -> void:
 	if k <= 0.003: return

@@ -33,6 +33,20 @@ Dois toques pulam qualquer uma.
 | Asas | +8% de velocidade | rasante mais forte | +10% de velocidade | a investida deixa um vento que corta |
 | Lanterna | mais lume | fagulhas +20% | atira 18% mais rápido | clarão maior e mais barato |
 
+**Estilos** (um aceso de cada vez, de graça, livre a partir do segundo nível do ramo; no quarto nível vira mestre). Cada um muda como se joga e o corpo dele.
+
+| Estilo | Ramo | Como se joga | Mestre | Corpo |
+|---|---|---|---|---|
+| Aríete | Chifre | chifrada certeira devolve a investida e bate cada vez mais forte; fagulha fraca | a terceira chifrada seguida fura a guarda | chifre enorme, casca vermelha |
+| Muralha | Casca | mais vida, desviar na hora devolve o golpe; voa mais devagar | cada golpe devolvido também cura | placas de espinho, verde de bronze |
+| Vendaval | Asas | duas investidas seguidas, desviar na hora deixa tudo lento; menos vida | a lentidão dura mais | asas grandes, corpo fino e azul |
+| Farol | Lanterna | fagulha que queima de longe e lança a cada cinco; chifre fraco | o clarão abre a guarda do chefe | dourado |
+
+## Os chefes: esperar, desviar, abrir, bater
+De guarda fechada o chefe quase não sente (a barra dele fica vermelha). Há dois jeitos de abrir: esperar o golpe grande que o deixa atordoado, ou atravessar um ataque com a investida no instante certo (**esquiva**: dá lume, dano maior por 2,5 s e abre a guarda por um momento). Guarda aberta: barra âmbar e o aviso "Guarda aberta". Cada chefe bate mais forte, prepara mais depressa e abre por menos tempo que o anterior.
+
+Eles continuam animais. A armadura de cada um é a do próprio corpo: casca, couraça, escama, pelo.
+
 ## A noite, do começo ao fim
 1. **Voo.** Três sementes de lume ficam escondidas perto de cada flor: dentro de toras ocas, sob raízes, no alto de cogumelos. Cada uma tem guardas.
 2. **Flor.** Com três sementes, segure para acordar a flor. Ela abre em três ondas de inimigos.

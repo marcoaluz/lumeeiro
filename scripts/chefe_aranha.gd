@@ -50,7 +50,7 @@ func montar() -> void:
 	else:
 		_peca("pele", m_pele, true); var ol := _peca("olho", m_olho, true); ol.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for n: String in ["pelo", "pelo_l"]: var g := _peca(n, m_pelo, true); g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; pelos.append(g)
-		var al: float = [30.0, 55.0, 80.0][clampi(int(ChefeModelo.opcao("qualidade", 1)), 0, 2)]; pelos[0].visibility_range_end = al; pelos[1].visibility_range_begin = al; pelos[1].visibility_range_end = 190.0
+		var al: float = [30.0, 55.0, 80.0][clampi(int(ChefeModelo.opcao("qualidade", 1)), 0, 2)]; ChefeModelo.dois_pelos(pelos[0], pelos[1], al, 190.0)
 	for x: Array in [[vidro, "vidro", m_vidro], [gaiola, "gaiola", m_gaiola]]: x[0].mesh = _cache.m[x[1]]; x[0].material_override = x[2]; x[0].name = x[1]; x[0].custom_aabb = AABB(Vector3(-9, -9, -9), Vector3(18, 18, 18)); esq.add_child(x[0])
 	fio.mesh = fita(28); fio.material_override = m_fio; fio.top_level = true; fio.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; fio.visible = false; add_child(fio)
 	var q := QuadMesh.new(); var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = true; mm.mesh = q; mm.instance_count = NE

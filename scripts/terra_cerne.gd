@@ -148,7 +148,7 @@ func qualidade(n: int) -> void:
 		var g: MultiMeshInstance3D = s[0]; var p: Array = PLANTAS[s[1]]; var alc: float = p[0] * ALCANCE[_q]; var fixo: bool = p[0] == 0 or p[1] in ["obra", "balanca", "piche"]; g.multimesh.visible_instance_count = -1 if _q == 2 or fixo else maxi(1, int(g.multimesh.instance_count * DENSIDADE[_q])); g.cast_shadow = on if p[2] > 0 and _q >= 3 - p[2] else off; g.lod_bias = [0.6, 1.0, 1.4][_q]
 		if p[0] > 0: g.visibility_range_end = alc + s[2]; if p[1] != "casca": (g.material_override as ShaderMaterial).set_shader_parameter("some", alc)
 	for g: Array in grandes: (g[0] as MeshInstance3D).lod_bias = [0.5, 0.9, 1.3][_q]
-	for f: Dictionary in flores: (f.luz as OmniLight3D).shadow_enabled = _q > 0
+	for f: Dictionary in flores: (f.luz as OmniLight3D).shadow_enabled = _q == 2
 	for i in luares.size(): (luares[i][0] as SpotLight3D).shadow_enabled = _q == 2 or (_q == 1 and i == 0); (luares[i][2] as OmniLight3D).visible = _q > 0
 	if _gaiola_luz: _gaiola_luz.shadow_enabled = _q > 0
 	if _faiscas: _faiscas.multimesh.visible_instance_count = [1400, 3000, 5200][_q]
