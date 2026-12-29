@@ -19,8 +19,9 @@ const POSES := {
 	"deita": [[Vector3(0.75, 0, 0.30), Vector3(1.35, 0, -0.45), Vector3(0.55, 0, 0)], [Vector3(0.20, 0, 0.50), Vector3(0.45, 0, -1.25), Vector3(0.45, 0, 0)], [Vector3(-0.75, 0, 0.45), Vector3(0.40, 0, -0.95), Vector3(0.50, 0, 0)]],
 	"morre": [[Vector3(1.25, 0, -0.10), Vector3(1.75, 0, -0.5), Vector3(0.8, 0, 0)], [Vector3(0.35, 0, 0.55), Vector3(0.35, 0, -1.75), Vector3(0.5, 0, 0)], [Vector3(-0.45, 0, 0.60), Vector3(0.6, 0, -1.65), Vector3(0.5, 0, 0)]]}
 # ---------- evolução ----------
-var _fm := {"chifre": 0.0, "casca": 0.0, "asa": 0.0, "lanterna": 0.0, "ouro": 0.0}; var _alvo := _fm.duplicate(); var _estilo := ""; var _mestre := 0.0; var _es := {"ariete": 0.0, "muralha": 0.0, "vendaval": 0.0, "farol": 0.0}; var _mt: ShaderMaterial; var _mk: ShaderMaterial; var _ma: ShaderMaterial; var _ma2: ShaderMaterial; var _mfch: ShaderMaterial; var _mfca: ShaderMaterial; var _mffi: ShaderMaterial; var _mfso: ShaderMaterial
-var _pf := {"chifre": [], "casca": [], "asa": [], "lanterna": [], "ouro": []}; var _cascas: Array[ShaderMaterial] = []; var _todos: Array[ShaderMaterial] = []; var _posto := {}; var _casco: Array = []; var _voo := 9.0; var _mudou := 0.0; var _clarao: MeshInstance3D; var _deita := 0.0; var _queima := 0.0
+var _fm := {"chifre": 0.0, "casca": 0.0, "asa": 0.0, "lanterna": 0.0, "ouro": 0.0, "rei": 0.0}; var _alvo := _fm.duplicate(); var _estilo := ""; var _mestre := 0.0; var _es := {"ariete": 0.0, "muralha": 0.0, "vendaval": 0.0, "farol": 0.0}; var _mt: ShaderMaterial; var _mk: ShaderMaterial; var _ma: ShaderMaterial; var _ma2: ShaderMaterial; var _mfch: ShaderMaterial; var _mfca: ShaderMaterial; var _mffi: ShaderMaterial; var _mfso: ShaderMaterial
+var _pf := {"chifre": [], "casca": [], "asa": [], "lanterna": [], "ouro": [], "rei": []}; var _cascas: Array[ShaderMaterial] = []; var _todos: Array[ShaderMaterial] = []; var _posto := {}; var _casco: Array = []; var _voo := 9.0; var _mudou := 0.0; var _clarao: MeshInstance3D; var _mcoroa: ShaderMaterial; var _sol: MeshInstance3D; var _deita := 0.0; var _queima := 0.0
+## rei 0..1: o Besouro Rei, só no fim do jogo. O corpo inteiro vira ouro, a coroa nasce, o manto e o pelo douram.
 ## muda a aparência aos poucos; o que não vier fica como está. "ja": true troca na hora (ao carregar um jogo salvo)
 func forma(f: Dictionary) -> void:
 	if f.has("estilo"): _estilo = String(f.estilo); _mestre = float(f.get("mestre", 0.0))
@@ -48,9 +49,16 @@ func _evolui(dt: float, muda: float) -> void:
 		for i: MeshInstance3D in _pf.chifre: var s := 1.0 + 0.42 * a; i.scale = Vector3.ONE * s; i.position = Vector3(0, 0.108, -0.312) * (1.0 - s) # cresce a partir da testa
 		for i: MeshInstance3D in _pf.asa: i.scale = Vector3.ONE * (1.0 + 0.30 * v)
 	for k: String in _pf:
-		for i: MeshInstance3D in _pf[k]: i.visible = f[k] > 0.004
+		for i: MeshInstance3D in _pf[k]: i.visible = f[k] > (0.36 if k == "rei" else 0.004)
 	_poe("ch", [_mfch], &"cresce", f.chifre); _poe("ca", [_mfca], &"cresce", f.casca); _poe("fi", [_mffi], &"cresce", f.lanterna); _poe("so", [_mfso], &"cresce", f.ouro); _poe("corta", [_mk], &"corta_chifre", 1.0 if f.chifre > 0.004 else 0.0); _poe("fio", [_mfch], &"fio", f.chifre)
-	_poe("ouro", _cascas, &"sol", f.ouro); _poe("lant", [_ml], &"forma", f.lanterna); _poe("asa", [_ma, _ma2], &"forma", f.asa); abdome.scale = Vector3(1.0 + 0.17 * f.lanterna, 1.0 + 0.17 * f.lanterna, 1.0 + 0.20 * f.lanterna)
+	_poe("ouro", _cascas, &"sol", maxf(f.ouro, f.rei)); _doura(f.rei); _poe("lant", [_ml], &"forma", f.lanterna); _poe("asa", [_ma, _ma2], &"forma", f.asa); abdome.scale = Vector3(1.0 + 0.17 * f.lanterna, 1.0 + 0.17 * f.lanterna, 1.0 + 0.20 * f.lanterna)
+func _doura(v: float) -> void:
+	if float(_posto.get("rei", 0.0)) == v: return
+	_poe("rei", _cascas, &"rei", v); _poe("coroa", [_mcoroa], &"cresce", smoothstep(0.35, 1.0, v)); 
+	var panos: Array[ShaderMaterial] = [_mg]; for q: Dictionary in _pano: panos.append((q.m as MeshInstance3D).material_override)
+	for m: ShaderMaterial in panos: m.set_shader_parameter("cor_a", Color(0.80, 0.75, 0.62).lerp(Color(0.72, 0.47, 0.16), v)); m.set_shader_parameter("cor_b", Color(0.36, 0.085, 0.036).lerp(Color(0.86, 0.46, 0.08), v))
+	for m: ShaderMaterial in [_mp, _mpa]: m.set_shader_parameter("raiz", Color(0.06, 0.035, 0.02).lerp(Color(0.32, 0.15, 0.03), v)); m.set_shader_parameter("ponta", Color(0.50, 0.37, 0.20).lerp(Color(0.62, 0.38, 0.11), v))
+	for m: ShaderMaterial in [_ma, _ma2]: m.set_shader_parameter("tom", Color(0.70, 0.86, 0.85).lerp(Color(1.0, 0.80, 0.42), v)); m.set_shader_parameter("veia", Color(0.16, 0.085, 0.04).lerp(Color(0.80, 0.42, 0.08), v))
 func _troca_casca(dt: float, muda: float) -> void:
 	if muda > 0.0 and _casco.is_empty():
 		var O := HeroiOficina
@@ -82,6 +90,8 @@ func montar() -> void:
 			else: O.peca(a, "pelo_femur", _mp, Vector3.ZERO, false); O.peca(b, "pelo_tibia", _mp, Vector3.ZERO, false); _forma_peca(b, "joelho", _mfca, "casca")
 		_membro.append(ms)
 	_forma_peca(cabeca, "chifre", _mfch, "chifre"); _forma_peca(cabeca, "elmo", _mfca, "casca"); _forma_peca(corpo, "crista", _mfca, "casca"); _forma_peca(abdome, "filigrana", _mffi, "lanterna"); _forma_peca(corpo, "sol", _mfso, "ouro")
+	_mcoroa = O.mat("coroa", {"pele": load("res://assets/texturas/coroa_rei.jpg")}); var co := MeshInstance3D.new(); co.mesh = load("res://assets/malhas/coroa_rei.res"); co.material_override = _mcoroa; co.name = "coroa"; co.transform = Transform3D(Basis.from_euler(Vector3(-0.16, PI, 0)).scaled(Vector3.ONE * 0.185), Vector3(0, 0.205, -0.02)); co.visible = false; cabeca.add_child(co); _pf.rei.append(co)
+	_sol = _brilho(corpo, Vector3(0, 0.08, -0.12), 3.4, 1.0); _sol.visible = false
 	_ma = O.mat("asa", {"nervura": O.tex("asa"), "espessura": 1.5}); _ma2 = O.mat("asa", {"nervura": O.tex("asa"), "espessura": 1.35, "copias": 12.0}); _forma_peca(corpo, "asas", _ma2, "asa"); _pf.asa[0].custom_aabb = AABB(Vector3(-1.4, -1.4, -1.4), Vector3(2.8, 2.8, 2.8)); _pf.asa[0].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	asas = O.peca(corpo, "asas", _ma, Vector3.ZERO, false); asas.custom_aabb = AABB(Vector3(-1.4, -1.4, -1.4), Vector3(2.8, 2.8, 2.8)); _halo = _brilho(abdome, Vector3(0, -0.07, 0.40), 0.95, 0.0)
 	for i in 2: # duas pontas da echarpe, simuladas por cordas
@@ -93,7 +103,7 @@ func montar() -> void:
 	po = GPUParticles3D.new(); po.amount = 46; po.lifetime = 1.5; po.local_coords = false; var pm := ParticleProcessMaterial.new(); pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE; pm.emission_sphere_radius = 0.14; pm.gravity = Vector3(0, -0.25, 0); pm.initial_velocity_min = 0.05; pm.initial_velocity_max = 0.35; pm.spread = 180; pm.scale_min = 0.35; pm.scale_max = 1.1; pm.turbulence_enabled = true; pm.turbulence_noise_strength = 0.35; pm.turbulence_noise_scale = 2.0; var cv := Curve.new(); cv.add_point(Vector2(0, 0)); cv.add_point(Vector2(0.12, 1)); cv.add_point(Vector2(1, 0)); var ct := CurveTexture.new(); ct.curve = cv; pm.scale_curve = ct; pm.color = Color(1, 0.44, 0.09, 1.6); po.process_material = pm; var qm := QuadMesh.new(); qm.size = Vector2.ONE * 0.030; qm.material = O.mat("fx_part", {"risco": false}, false); po.draw_pass_1 = qm; po.transform_align = GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD; po.position = Vector3(0, -0.07, 0.42); po.visibility_aabb = AABB(Vector3.ONE * -12, Vector3.ONE * 24); po.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; corpo.add_child(po)
 	for n in find_children("*", "VisualInstance3D", true, false): if not n is Light3D: (n as VisualInstance3D).layers = CAMADA
 	for n in find_children("pelo*", "MeshInstance3D", true, false): (n as MeshInstance3D).visibility_range_end = 14.0
-	_todos = _cascas.duplicate(); _todos.append_array([_ml, _mo, _mp, _mpa, _mg, _ma, _ma2])
+	_todos = _cascas.duplicate(); _todos.append_array([_mcoroa, _ml, _mo, _mp, _mpa, _mg, _ma, _ma2])
 	for q: Dictionary in _pano: _todos.append((q.m as MeshInstance3D).material_override)
 	_aplica(0.0, 1.0)
 func _brilho(pai: Node, pos: Vector3, tam: float, forma: float) -> MeshInstance3D:
@@ -150,6 +160,7 @@ func _aplica(vida: float, brilho: float) -> void:
 	for q: Array in [["racha", r], ["dano", _dano], ["luz", brilho]]: _poe(q[0], _cascas, q[0], q[1]); _ml.set_shader_parameter(q[0], q[1])
 	_ml.set_shader_parameter("pulso", _pulso); _mo.set_shader_parameter("luz", 0.10 + 0.55 * brilho + 0.6 * _p.nova + 0.3 * _p.inv); _mp.set_shader_parameter("luz", brilho); _mpa.set_shader_parameter("luz", brilho); _mg.set_shader_parameter("luz", brilho); for p: Dictionary in _pano: ((p.m as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("luz", brilho)
 	var e: float = brilho * pul + _p.nova * 1.6 + _cura * 0.4; var g: float = _fm.lanterna; lanterna.light_energy = 6.5 * e * (1.0 + 0.45 * g + 1.4 * _queima); lanterna.omni_range = 7.0 + 19.0 * clampf(brilho + _p.nova * 0.6, 0, 1.6) + 6.0 * g * clampf(brilho, 0.0, 1.0); lanterna.light_color = Color(1, 0.60, 0.24).lerp(Color(1, 0.66, 0.32), g).lerp(Color(1, 0.88, 0.70), _queima); lanterna.visible = e > 0.015; farol.light_energy = 4.0 * brilho; farol.visible = brilho > 0.02; propria.light_energy = 1.25 * e; propria.visible = e > 0.015
+	var rei: float = _fm.rei; _sol.visible = rei > 0.01; if rei > 0.01: _sol.set_instance_shader_parameter("cor", Vector4(1.0, 0.56, 0.16, rei * (0.055 + 0.012 * sin(_pulso * 0.7)) * (0.3 + 0.7 * brilho))); lanterna.light_energy *= 1.0 + 0.7 * rei; propria.light_energy *= 1.0 + 0.6 * rei
 	_halo.set_instance_shader_parameter("cor", Vector4(1.0, 0.36 + 0.10 * g + 0.30 * _queima, 0.05 + 0.03 * g + 0.40 * _queima, 0.30 * e * (1.0 + 0.35 * g + 0.9 * _queima))); _halo.visible = e > 0.02
 func _panos(dt: float, vel: Vector3, t: float, zera: bool) -> void:
 	dt = minf(dt, 0.033); var o := global_position; var vento := -vel * 0.95 + Vector3(sin(t * 0.7), 0.25 * sin(t * 1.1), cos(t * 0.6)) * 0.7; var tb := corpo.global_transform; var baixo := Vector3.DOWN * 2.6; var agito := clampf(vel.length() / 14.0, 0.25, 2.2); var costas := tb.basis.y.normalized(); var tras := tb.basis.z.normalized()

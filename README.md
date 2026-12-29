@@ -57,7 +57,7 @@ O jogo guarda sozinho, e a evolução segue com você. *Escolher a terra*, no t�
 O jogo grava um registro em `%APPDATA%\Godot\app_userdata\Lumeeiro\logs`. O arquivo `godot.log` diz a placa de vídeo, a qualidade e qualquer erro.
 
 ## Gravar a narração (ElevenLabs)
-O jogo já roda inteiro com legendas. São 156 frases curtas (6.619 caracteres), de um narrador só. O roteiro completo, na ordem e com a direção de cada trecho, está em `docs/ROTEIRO.md`.
+O jogo já roda inteiro com legendas. São 234 frases curtas, de uma narradora só, e todas já estão gravadas. O roteiro completo, na ordem e com a direção de cada trecho, está em `docs/ROTEIRO.md`.
 
 Ponha a chave no arquivo `.env`, na raiz do projeto, numa linha `ELEVENLABS_API_KEY=...`. Depois, no terminal, na pasta do projeto:
 

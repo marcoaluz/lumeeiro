@@ -23,6 +23,7 @@ func _ready() -> void:
 	print("pixels inválidos ", GuardaTela.ruins, " estouros ", GuardaTela.estouros, " negativos ", GuardaTela.negativos); get_tree().quit()
 func _forma(x: String) -> Dictionary:
 	var v := x.split("/"); var f := {"ja": true}; var n := ["chifre", "casca", "asa", "lanterna", "ouro"]
+	if x == "rei": return {"ja": true, "chifre": 1.0, "casca": 1.0, "asa": 1.0, "lanterna": 1.0, "ouro": 1.0, "rei": float(a.get("--rei", "1"))}
 	for i in 5: f[n[i]] = float(v[mini(i, mini(4, v.size() - 1))])
 	if v.size() > 5: f["estilo"] = v[5]; f["mestre"] = 1.0 # 1/1/1/1/0/ariete
 	return f

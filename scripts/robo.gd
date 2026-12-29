@@ -13,7 +13,7 @@ static func _joga(n: Noite, pericia: float) -> Dictionary:
 	var h: Dictionary = n.h; var i := {"mover": Vector3.ZERO, "mira": h.mira, "investir": false, "atirar": false, "nova": false, "apagar": false, "interagir": false}; var t: float = h.t; var ang := t * 1.3
 	var acende: bool = not h.aceso
 	if n.mudas >= 1 and n.etapa in [Noite.Etapa.ONDAS, Noite.Etapa.CHEFE] and fmod(t, 9.0) < 1.6: i["segura"] = true
-	if n is Fase and (pericia >= 0.7 or fmod(t * 0.31, 1.0) < pericia + 0.15 or n.etapa in [Noite.Etapa.LUME, Noite.Etapa.ESCOLHA, Noite.Etapa.ULTIMA]) and _terras(n, i, pericia): return i
+	if n is Fase and (pericia >= 0.7 or fmod(t * 0.31, 1.0) < pericia + 0.15 or n.etapa in [Noite.Etapa.LUME, Noite.Etapa.ESCOLHA, Noite.Etapa.ULTIMA, Noite.Etapa.REI]) and _terras(n, i, pericia): return i
 	if n.etapa == Noite.Etapa.FUGA:
 		var fora := Vector3(h.pos.x, 0, h.pos.z); var ideal := fora.normalized() * 44.0; i.mover = (Vector3(ideal.x - h.pos.x, 0, ideal.z - h.pos.z) * 0.05 + Vector3.UP).normalized(); i.mira = Vector3.UP * 0.9 + fora.normalized() * -0.2; i.investir = n.exposto > 0.72 and h.inv_cd <= 0; i.apagar = acende; return i
 	# espreita: apaga e se afasta do cone
@@ -70,6 +70,7 @@ static func _terras(n: Fase, i: Dictionary, pericia: float) -> bool:
 	var h: Dictionary = n.h; var p: Vector3 = h.pos; var chao := Mapa.altura(p.x, p.z); var apaga := false; var c: Dictionary = n.chefe if n.chefe != null else {}; var bebendo: bool = c.get("acao", "") == "bebe"
 	if h.get("enrolado", 0.0) > 0.0: i.investir = true; i.mover = h.mira; return true
 	if n.etapa == Noite.Etapa.ESCOLHA: i.apagar = n.recusas < int(n.robo.get("recusa", 0)); i.interagir = true; return true
+	if n.etapa == Noite.Etapa.REI: var o := n.objetivo(); i.mover = (o - p).normalized(); i.mira = i.mover; i.investir = (n as Fase).rei_t > 1.5; return true
 	if n.etapa == Noite.Etapa.ULTIMA: var o := n.objetivo(); i.mover = _livre(n, (o - p).normalized()) * (1.0 if p.distance_to(o) > 16.0 else 0.2); i.mira = (o - p).normalized(); i.atirar = true; i.interagir = true; return true
 	if n.etapa == Noite.Etapa.LUME: var o := n.objetivo(); i.mover = _livre(n, (o - p).normalized()) * minf(1.0, p.distance_to(o) * 0.25); i.mira = (o - p).normalized(); i.interagir = n.pode_entregar(); i.apagar = not h.aceso; return true
 	for r: Dictionary in n.raios: # sai do círculo do raio

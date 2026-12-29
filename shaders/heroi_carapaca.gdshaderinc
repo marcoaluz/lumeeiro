@@ -8,6 +8,7 @@ float potz(float a, float b) { return b == 2.0 ? a * a : pow(max(a, 0.0), b); } 
 #include "heroi_luz.gdshaderinc"
 uniform float racha = 0.0; uniform float dano = 0.0; uniform float luz = 1.0; uniform float nova = 0.0; uniform bool elitro = false; uniform float escala_poros = 2.5;
 uniform sampler2D gravura : filter_linear_mipmap_anisotropic, repeat_enable; uniform int risco = 0; uniform float sol = 0.0; uniform float base_ouro = 0.0; uniform float fresca = 0.0; uniform float fio = 0.0; uniform float corta_chifre = 0.0; uniform float banho = 0.0; uniform vec3 tinta = vec3(1.0); uniform float tinta_k = 0.0; // cor do estilo de luta
+uniform float rei = 0.0; // o Besouro Rei: o ouro sai do peito e toma o corpo inteiro
 varying vec3 v_p; varying vec3 v_n;
 #ifdef FORMA
 // peça da evolução: CUSTOM0.xyz leva de volta à forma de nascença (escondida na casca), CUSTOM0.w é a hora de crescer, CUSTOM1.xyz a normal de lá
@@ -39,12 +40,14 @@ void fragment() {
 	vec3 f = cor_pelicula(c, t); vec3 cou = mix(vec3(0.020, 0.014, 0.011), vec3(0.15, 0.062, 0.020), dentro); float ouro = smoothstep(0.58, 0.85, COLOR.a) * 0.35; f = mix(f, vec3(0.95, 0.60, 0.30), ouro * (1.0 - couro));
 	if (tinta_k > 0.001) { float lz = dot(f, vec3(0.3, 0.5, 0.2)); f = mix(f, tinta * (lz * 1.9 + 0.06) + vec3(lz) * 0.10, 0.92 * tinta_k * (1.0 - couro)); }
 	float ouro_l = 0.0, ouro_o = 0.0, eb = 0.0, metal = 0.0; // metal: quanto deste ponto é ouro
+	float rk = rei > 0.001 ? smoothstep(0.0, 0.30, rei * 1.35 - clamp(length(v_p) * 1.5, 0.0, 1.0) - 0.05 * (rg - 0.5)) : 0.0;
 	#ifdef FORMA
 	float mo = clamp(max(sol, base_ouro), 0.0, 1.0); metal = mo * 0.94 * (1.0 - couro);
 	#else
 	if (sol > 0.001) metal = sol * 0.92 * smoothstep(0.60, 0.76, COLOR.a) * (1.0 - couro); // no corpo, só as quinas douram: a cor de besouro continua
 	#endif
 	if (sol > 0.001 && risco > 0) { vec2 g = traco(v_p, n, w, UV); float aa = fwidth(g.x) * 0.8 + 0.004; ouro_o = g.y; float vem = smoothstep(ouro_o * 0.62, ouro_o * 0.62 + 0.34, sol); eb = smoothstep(0.24, 0.5, g.x) * vem; ouro_l = smoothstep(0.5 - aa, 0.5 + aa, g.x) * vem; vec2 dg = vec2(dFdx(g.x), dFdy(g.x)) / max(aa, 0.004) * 0.30 * (eb - ouro_l * 0.4) * vem; NORMAL = nrm(NORMAL + vec3(-dg.x, dg.y, 0.0)); ao *= 1.0 - 0.45 * eb * (1.0 - ouro_l); metal = max(metal, ouro_l * 0.9); }
+	if (rk > 0.0) { metal = max(metal, rk * 0.96 * (1.0 - couro)); cou = mix(cou, vec3(0.30, 0.13, 0.03), rk); }
 	f = mix(f, OURO * (0.50 + 0.55 * c), metal);
 	if (fresca > 0.001) { f = mix(f, vec3(1.0, 0.80, 0.52), fresca * 0.85); couro *= 1.0 - fresca * 0.6; }
 	float rug = mix(0.17 + 0.16 * rg + 0.10 * (1.0 - cav), 0.52, couro); vec3 rw = mat3(INV_VIEW_MATRIX) * reflect(-VIEW, NORMAL); float fr = potz(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 5.0);
@@ -60,6 +63,7 @@ void fragment() {
 	EMISSION += vec3(1.0, 0.42, 0.07) * banho * luz * (0.03 + 0.30 * potz(1.0 - c, 2.2)) * ao;
 	#endif
 	if (fresca > 0.001) EMISSION += vec3(1.0, 0.62, 0.26) * fresca * (0.10 + 0.9 * potz(1.0 - c, 2.0));
-	EMISSION += tinta * tinta_k * 0.10 * potz(1.0 - c, 2.2) * (1.0 - couro) * ao; EMISSION = clareia(EMISSION, v_p * escala_poros * 0.42, w, c);
+	if (rk > 0.0) { float beira = rk * (1.0 - rk) * 4.0; EMISSION += (vec3(1.0, 0.52, 0.13) * rk * (0.05 + 0.55 * potz(1.0 - c, 2.4)) * (0.35 + 0.65 * luz) + vec3(1.0, 0.70, 0.30) * beira * 1.6 * float(rei < 0.995)) * ao; }
+	EMISSION += tinta * tinta_k * (1.0 - rk) * 0.10 * potz(1.0 - c, 2.2) * (1.0 - couro) * ao; EMISSION = clareia(EMISSION, v_p * escala_poros * 0.42, w, c);
 	ALBEDO = clamp(ALBEDO, vec3(0.0), vec3(1.0)); EMISSION = clamp(EMISSION, vec3(0.0), vec3(60.0)); ROUGHNESS = clamp(ROUGHNESS, 0.08, 1.0); // LIMPA: nada inválido, negativo ou estourado sai daqui
 }

@@ -2,7 +2,7 @@
 
 Narrador único. Voz de velho, quente, sem pressa, de quem conta para crianças perto do fogo. Ele fala do besouro na terceira pessoa; só nos avisos de perigo fala direto com quem joga. Até a gruta conta de ouvir dizer ("me contaram"); da Copa em diante, de quem viu. No final descobre-se por quê: quem narra é o Pisco, já velho.
 
-156 frases, 6619 caracteres. Os textos moram em `data/noite.json`; mudou lá, rode `python ferramentas/gerar_vozes.py --roteiro` de novo.
+234 frases, 9794 caracteres. Os textos moram em `data/noite.json`; mudou lá, rode `python ferramentas/gerar_vozes.py --roteiro` de novo.
 
 
 ## Abertura
@@ -52,7 +52,7 @@ Narrador único. Voz de velho, quente, sem pressa, de quem conta para crianças 
 
 *contando para crianças, perto do fogo*
 
-- Me contaram que a primeira flor abriu devagar, como quem ainda não sabe se é de manhã.
+- A primeira flor abriu devagar, como quem ainda não sabe se é de manhã.
 - Cada flor que ele acendia, o Breu enxergava de longe. Era um recado: estou indo.
 - Dizem que ele não falava. Só apontava o chifre e seguia o rastro.
 - A mata pisou mais leve. Ele, não.
@@ -103,7 +103,7 @@ Narrador único. Voz de velho, quente, sem pressa, de quem conta para crianças 
 
 *perto, contando*
 
-- Me contaram que ele perguntou ao brejo para onde o Breu tinha ido. O brejo não quis falar.
+- Ele perguntou ao brejo para onde o Breu tinha ido. O brejo não quis falar.
 - Na lama, marcas de oito patas. E o risco comprido de uma cauda.
 - Três luzes na água. O fundo se mexeu.
 
@@ -264,7 +264,7 @@ Narrador único. Voz de velho, quente, sem pressa, de quem conta para crianças 
 
 *orgulho quieto*
 
-- A última casca veio dourada. Ninguém volta igual de tão longe.
+- A última casca veio escura, com brasa por dentro. Ainda faltava alguma coisa.
 
 ## O Cerne
 
@@ -326,17 +326,17 @@ Narrador único. Voz de velho, quente, sem pressa, de quem conta para crianças 
 - O Breu passou a vida com medo de ser visto.
 - Foi a última coisa que aconteceu com ele.
 
-*AQUI O NARRADOR SE REVELA: a voz falha um pouco em "Eu segurei a mão dele"*
+*a voz da mãe; AQUI ELA SE DESPEDE: a voz falha um pouco em "O último voltou"*
 
-- O besouro caiu devagar.
-- Eu segurei a mão dele.
-- Era pequeno demais para segurar um besouro. Segurei assim mesmo.
-- Ele perguntou se tinha dado certo.
-- Eu pisquei. Era só isso que eu sabia dizer.
+- Ele desceu devagar. Vivo.
+- O pai dele não disse nada. Nunca foi de falar.
+- Eu deixava a lanterna acesa até o último voltar.
+- O último voltou.
+- Agora eu posso apagar a minha.
 
 *olhando para cima*
 
-- A luz não foi embora com ele. Subiu.
+- A luz que sobrou, ele não guardou. Soltou.
 
 *aliviado, claro*
 
@@ -348,17 +348,21 @@ Narrador único. Voz de velho, quente, sem pressa, de quem conta para crianças 
 - A mata floresceu. Depois o brejo, o campo, a gruta.
 - As luzes que a Tecelã prendeu voltaram para casa. Já dá para chamar de reino.
 
-*orgulho, com humor leve em "Eu perguntei"*
+*orgulho, com humor leve em "grande demais"*
 
-- No meio dele, fizemos o besouro de âmbar.
-- Âmbar guarda luz por milhões de anos. Eu perguntei.
-- Toda noite, sou eu que acendo.
+- No meio dele, os vaga-lumes fizeram um besouro de âmbar.
+- Ele achou o chifre grande demais.
+- Toda noite, é o rei quem acende.
 
 *ternura; a última frase sem pressa*
 
 - Este ano, num oco esquecido da árvore, um ovo rachou.
 - Ele não faz luz. Besouro não faz.
 - Mas já pediu para carregar.
+
+*a última do jogo: baixinho, quase no ouvido*
+
+- Boa noite, meu filho.
 
 ## Pisco ajuda
 
@@ -376,3 +380,146 @@ Narrador único. Voz de velho, quente, sem pressa, de quem conta para crianças 
 - A lanterna falhou. A brasa, não.
 - Cair faz parte de quem voa.
 - Ele caiu muitas vezes. Eu só conto as que ele levantou.
+
+## Guia, O Brejo
+
+
+*ensinando, perto do ouvido*
+
+- Fogo-fátuo foge de quem chega devagar. Voe rasante ou use a investida.
+- Água parada esconde coisa. Se borbulhar, suba.
+- Libélula avisa antes: ela recua. Saia da linha.
+- Barata-d'água cospe de longe e bote de perto. Chifre nela.
+
+## Guia, O Campo de Sol
+
+
+*ensinando, perto do ouvido*
+
+- Toque na gota de sol e siga a corrente de pólen, sem perder o ritmo.
+- A sombra do gavião procura você. Esconda-se no capim ou embaixo de uma flor.
+- Gafanhoto agacha antes do pulo. Saia de lado.
+- Abelha vem em grupo. O clarão resolve.
+
+## Guia, A Gruta das Teias
+
+
+*ensinando, perto do ouvido*
+
+- Teia segura quem passa. Use a investida para rasgar e soltar a luz.
+- Ela não enxerga: sente o ar mexer. Solte tudo e fique parado.
+- Aranhinha pula ou cospe teia. Preso? Investida solta.
+
+## Guia, A Copa
+
+
+*ensinando, perto do ouvido*
+
+- As estrelas caem perto de você. Pegue antes que toquem as nuvens.
+- Círculo no chão é raio chegando. Saia dele.
+- Aleluias vêm atrás da sua luz. O clarão varre todas.
+- Não olhe para as asas. Vire o rosto, ou acerte com o clarão.
+
+## Guia, O Cerne
+
+
+*ensinando, perto do ouvido*
+
+- As brasas da colônia ainda estão quentes em algum canto. Siga a marca.
+- No escuro ele quase não sente os golpes. Ilumine: chegue perto ou solte o clarão.
+- Saia do círculo: se o ferrão cravar na madeira, ele fica preso.
+- Ele vai apagar a sua lanterna. Atravesse a onda com a investida.
+- Ele cura comendo as lanternas. Voe até lá e solte o clarão nele.
+
+## Guia
+
+
+*ensinando, perto do ouvido*
+
+- Abra as asas. Eu estou aqui com você.
+- Está vendo aquela luz? Três sementes acordam uma flor.
+- Suba quando o chão assustar.
+- Voe rente à casca. A mata empurra quem não tem medo.
+- Eles vieram apagar a flor. Queime um por um.
+- Abaixe o chifre e atravesse.
+- A lanterna está cheia demais. Solte tudo de uma vez.
+- Ele caça pela luz. Apague a lanterna, e fique quieto.
+- Passou. Pode acender.
+- Aquele ali é duro na frente. Dê a volta.
+- A bruxa bebe a sua luz. Vá nela primeiro.
+- Agora. Os olhos dele.
+- Segure o voo um pouco mais, e só então solte.
+- Âmbar é luz antiga. Deixe ela te fazer mais forte.
+- Tem âmbar pingando da madeira. Não passe reto.
+- Espere o golpe chegar, e mergulhe nele. É aí que o vigia se abre.
+- Você já pode escolher que tipo de besouro vai ser.
+- Ela está bebendo a sua luz. Apague a lanterna.
+
+## Guia, na luta
+
+
+*ensinando, com pressa mansa*
+
+- Três luzes. Agora leve até a flor.
+- Ela está esperando por você. Vá.
+- Fique na frente dela.
+- Não se afaste da flor.
+- A flor está se fechando. Volte para ela.
+- Ela não aguenta sozinha.
+- Você está rachando. Recue um instante.
+- Respire. Espere a hora.
+- Sua luz está no fim. Voe rente ao chão, e ela volta.
+- Por aqui. Siga a minha luz.
+- Olhe em volta. A luz está chamando.
+- Agora. Bata agora.
+
+## Os vigilantes
+
+
+*tenso*
+
+- Ela reza com as facas na mão.
+- Não acredite na reza. Espere ela cansar.
+- Cem pernas, e nenhuma pressa.
+- Quando ela parar, é a sua vez.
+- Foi ele quem ficou olhando, na noite em que tudo se apagou.
+- Agora olhe de volta.
+- O brejo tem boca.
+- Quando o papo encher, atravesse o som.
+- Ele deitou em cima do sol, para ninguém mais ter.
+- Não deixe ele esquentar.
+- Ela não enxerga. Ela escuta você pelo fio.
+- E tem alguém preso ali dentro.
+- Ela já amou a luz. Depois aprendeu a beber.
+- Apague-se, e ela engasga.
+- Foi aqui que a nossa luz acabou.
+- É aqui que ela volta.
+
+## O Besouro Rei
+
+
+*triste, sem chorar*
+
+- A luz dele acabou antes da noite.
+- Os dois caíram.
+
+*sussurro*
+
+- Foi no escuro que ele se lembrou.
+
+*terno, uma lembrança de cada vez*
+
+- Da irmã, contando vaga-lumes.
+- Do pai, voando na frente.
+- E da mãe, que nunca apagou a lanterna.
+- Era eu, filho. Sou eu desde o começo.
+
+*terno, crescendo*
+
+- Cada flor que você acendeu guardou um pouco de luz para você.
+
+*firme, com orgulho de mãe*
+
+- Agora levanta.
+- Levanta, meu rei.
+- Um golpe só. Por todos nós.

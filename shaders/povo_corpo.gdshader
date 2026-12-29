@@ -11,6 +11,8 @@ instance uniform vec4 pose = vec4(0.0); // fase do passo, tamanho do passo, voo,
 instance uniform vec4 cabeca = vec4(0.0); // x, y, z da cabeça; élitros abertos
 instance uniform vec4 cara = vec4(1.0, 0.0, 0.0, 0.0); // luz da lanterna, muda a película, pálpebra, sorriso
 instance uniform vec4 jeito = vec4(0.0, 0.0, 0.0, 0.0); // antena (0 caída 1 erguida), empina o abdome, clarão, acaso
+uniform float alma = 0.0; // 1: só luz dourada (a família, no fim do jogo)
+uniform float presenca = 1.0; // a alma se junta e se desfaz em grãos de luz
 varying vec3 v_p; varying vec3 v_n;
 mat3 gx(float a) { float s = sin(a), c = cos(a); return mat3(vec3(1, 0, 0), vec3(0, c, s), vec3(0, -s, c)); }
 mat3 gy(float a) { float s = sin(a), c = cos(a); return mat3(vec3(c, 0, -s), vec3(0, 1, 0), vec3(s, 0, c)); }
@@ -41,5 +43,6 @@ void fragment() {
 		float cav, rg; vec3 nr = relevo(v_p * 2.5, n, w, mix(0.55, 0.30, COLOR.b), cav, rg); vec3 gi = nrm(NORMAL) - nrm(m * n); NORMAL = nrm(m * nr + gi); c = clamp(dot(nrm(mix(NORMAL, nrm(m * n + gi), 0.8)), VIEW), 0.0, 1.0); float ao = COLOR.g * mix(cav, 1.0, 0.3), co = COLOR.b; vec3 f = cor_pelicula(c, COLOR.r + cara.y + 0.08 + (rg - 0.5) * 0.03); f = mix(f, vec3(0.95, 0.60, 0.30), smoothstep(0.58, 0.85, COLOR.a) * 0.35 * (1.0 - co)); float rug = mix(0.18 + 0.16 * rg + 0.10 * (1.0 - cav), 0.52, co); rw = mat3(INV_VIEW_MATRIX) * reflect(-VIEW, NORMAL); float fr = potz(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 5.0);
 		ALBEDO = mix(f * 0.80, vec3(0.020, 0.014, 0.011), co); METALLIC = mix(0.96, 0.0, co); ROUGHNESS = rug; AO = ao; CLEARCOAT = 0.55 * (1.0 - co); CLEARCOAT_ROUGHNESS = 0.12; em = (mata_em_volta(rw, rug * 0.85) * mix(f, vec3(0.03), co) + mata_em_volta(rw, 0.10) * (0.035 + 0.55 * fr) * (1.0 - 0.7 * co)) * ao; em += vec3(1.0, 0.40, 0.06) * luz * f * 0.35 * smoothstep(0.10, -0.12, v_p.y - 0.27) * smoothstep(-0.1, 0.2, v_p.z); }
 	EMISSION = em * (1.0 - 0.55 * pose.w);
+	if (alma > 0.0) { float gr = texture(ruido, v_p.xy * 2.1 + v_p.z * 1.3).r; float q = presenca * 1.25 - gr; if (q < 0.0) discard; float bo = potz(1.0 - clamp(dot(nrm(NORMAL), VIEW), 0.0, 1.0), 1.7); ALBEDO *= 0.25; METALLIC *= 0.3; EMISSION = em * vec3(0.50, 0.34, 0.16) + vec3(1.0, 0.56, 0.17) * (0.07 + 1.25 * bo) + vec3(1.0, 0.72, 0.34) * 3.0 * smoothstep(0.10, 0.0, q) * float(presenca < 0.995); }
 	ALBEDO = clamp(ALBEDO * (1.0 - 0.45 * pose.w), vec3(0.0), vec3(1.0)); EMISSION = clamp(EMISSION, vec3(0.0), vec3(60.0)); ROUGHNESS = clamp(ROUGHNESS, 0.08, 1.0); // LIMPA: nada inválido, negativo ou estourado sai daqui
 }

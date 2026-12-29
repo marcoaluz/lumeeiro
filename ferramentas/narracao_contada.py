@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np, soundfile as sf
 from scipy.signal import butter,sosfilt,sosfiltfilt,lfilter,resample_poly
 TX=24000; SAI=48000
-ETIQ=[('sussurro','[whispers]'),('segredo','[whispers]'),('SE REVELA','[softly, voice breaking]'),('saudade','[wistful]'),('triste','[sorrowful]'),('crianças','[softly, telling an old story by the fire]'),('contando','[softly, telling an old story]'),('chegando','[slowly, with wonder]'),('tenso','[ominous]'),('grave','[slowly, ominous]'),('ternura','[gently]'),('terno','[gently, slowly]'),('meio sorriso','[wry]'),('sorri','[warmly]'),('orgulho','[quietly proud]'),('alívio','[relieved, slowly]'),('aliviado','[relieved, slowly]'),('susto','[calm, then rising dread]'),('quase parando','[very slowly, solemn]'),('firme','[resolute, epic]'),('silêncio','[slowly, solemn]'),('olhando','[in awe]'),('carinho','[gently]')]
+ETIQ=[('DESPEDE','[tenderly, almost a whisper, voice breaking]'),('ensinando','[softly, guiding, close to the ear]'),('lembrança','[tenderly, remembering]'),('sussurro','[whispers]'),('segredo','[whispers]'),('SE REVELA','[softly, voice breaking]'),('saudade','[wistful]'),('triste','[sorrowful]'),('crianças','[softly, telling an old story by the fire]'),('contando','[softly, telling an old story]'),('chegando','[slowly, with wonder]'),('tenso','[ominous]'),('grave','[slowly, ominous]'),('ternura','[gently]'),('terno','[gently, slowly]'),('meio sorriso','[wry]'),('sorri','[warmly]'),('orgulho','[quietly proud]'),('alívio','[relieved, slowly]'),('aliviado','[relieved, slowly]'),('susto','[calm, then rising dread]'),('quase parando','[very slowly, solemn]'),('firme','[resolute, epic]'),('silêncio','[slowly, solemn]'),('olhando','[in awe]'),('carinho','[gently]')]
 def letras(t):
     """só letras e números, sem o que está entre colchetes: é assim que o texto pedido casa com o que foi falado"""
     o=[]; d=0
@@ -57,15 +57,16 @@ def grava(a,b):
     w=wave.open(a,'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(TX); w.writeframes(b); w.close()
 def faz(R,dito,api,voz,bruto,saida):
     os.makedirs(bruto,exist_ok=True); os.makedirs(saida,exist_ok=True); G=list(enumerate(takes(R)))
+    nome=lambda fr: f"{bruto}/{hashlib.md5(chr(10).join(t for t,_ in fr).encode()).hexdigest()[:10]}" # o bruto leva o nome do texto: mudar uma cena não embaralha as outras
     def pede(x):
-        i,(c,fr)=x; b=f'{bruto}/{i:02d}'
+        i,(c,fr)=x; b=nome(fr)
         if os.path.exists(b+'.wav'): return
         d=json.loads(api(f'text-to-speech/{voz}/with-timestamps?output_format=pcm_24000',{'text':texto(fr,dito),'model_id':'eleven_v3','voice_settings':{'stability':.5,'similarity_boost':.75}}))
         json.dump(d['alignment'],open(b+'.json','w')); grava(b+'.wav',base64.b64decode(d['audio_base64'])); print('gravado',i,c,flush=True)
     with ThreadPoolExecutor(3) as e: list(e.map(pede,G))
     tot=0;K=0
     for i,(c,fr) in G:
-        b=f'{bruto}/{i:02d}'; w=wave.open(b+'.wav'); x=np.frombuffer(w.readframes(w.getnframes()),'<i2')/32768; y=corpo(x)
+        b=nome(fr); w=wave.open(b+'.wav'); x=np.frombuffer(w.readframes(w.getnframes()),'<i2')/32768; y=corpo(x)
         for t,p,q in corta(x,json.load(open(b+'.json')),fr,dito):
             z=y[int(p*TX):int(q*TX)].copy(); n=min(len(z)//4,int(.012*TX)); m=min(len(z)//4,int(.09*TX)); z[:n]*=np.linspace(0,1,n); z[-m:]*=np.linspace(1,0,m)**2
             if not .5<len(z)/TX<.6+len(dito(t))*.19: print(f'   duração estranha {len(z)/TX:.1f} s:',dito(t)[:70])

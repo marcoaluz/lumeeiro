@@ -135,7 +135,7 @@ func _confere_terras(falta: Array) -> void:
 			for q: String in tem: for i in Som._mus[q].s.stream_count: if Som._mus[q].s.get_sync_stream(i) == null: falta.append([tr, m, "camada", i])
 		if tr != "mata":
 			Som._mus["chegada" + suf].p.seek(float(Som._mus["chegada" + suf].dur) - 2.4); await get_tree().create_timer(3.2).timeout
-			if _tocando() != ["voo" + suf]: falta.append([tr, "chegada não passou para o voo", _tocando()])
+			if _tocando() != ["calma" + suf]: falta.append([tr, "chegada não passou para o ambiente calmo", _tocando()])
 			for k in 40: Som.ouvinte(cam.global_transform); Som.estado({"vel": Vector3.ZERO}, 0.0, 0.016); Som.progresso(0.6); Som._t_ponto = 0.0; await get_tree().process_frame
 			for q: Array in Som.PONTOS[tr]: if not Som.E.has(q[0]): falta.append(q[0])
 		var amb: Array = []

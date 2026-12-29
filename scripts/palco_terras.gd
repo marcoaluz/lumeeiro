@@ -49,8 +49,8 @@ func _cerne(n: Fase, dt: float) -> void:
 	var c: Dictionary = n.chefe if n.chefe != null else {}; var quer := 0.10; if not c.is_empty(): quer = 0.32 if c.fase == 1 else 0.52
 	if n.breu_t > 0.0 or c.get("acao", "") == "apaga" and c.k > 0.3: quer = 0.92
 	if String(c.get("passo", "")) in ["refaz", "olha"]: quer = 1.0
-	if n.etapa in [Noite.Etapa.ULTIMA, Noite.Etapa.VENCIDA]: quer = 0.0
-	_brk = move_toward(_brk, quer, dt * (0.9 if quer < _brk else 0.7)); J.clima.apagao(_brk); J.mata.seiva(0.05 * n.n_acesas() if n.etapa != Noite.Etapa.ULTIMA else 0.15 + 0.35 * n.h.queima)
+	if n.etapa in [Noite.Etapa.ULTIMA, Noite.Etapa.REI, Noite.Etapa.VENCIDA]: quer = 0.0
+	_brk = move_toward(_brk, quer, dt * (0.9 if quer < _brk else 0.7)); J.clima.apagao(_brk); J.mata.seiva(0.85 if n.etapa == Noite.Etapa.REI else 0.05 * n.n_acesas() if n.etapa != Noite.Etapa.ULTIMA else 0.15 + 0.35 * n.h.queima)
 	var racha := 0.0 if c.is_empty() else clampf((1.0 - c.vida / c.vida_max) * 0.9, 0.0, 0.88); J.mata.gaiola(1.0 if n.solto else racha, 0.6 + 0.2 * sin(n.h.t * 3.0))
 ## bicho pousado: baixa o modelo até os pés tocarem o chão ou a flor d'água
 func assenta(b: Dictionary, p: Vector3) -> float:
@@ -86,6 +86,7 @@ func painel(mk: Array) -> Array:
 		E.ONDAS: ob = T.defenda
 		E.CHEFE: if n.chefe != null: ob = {"bebe": "Apague a lanterna: ela está bebendo a sua luz", "olhos": "Não olhe para as asas", "coaxa": "O papo está cheio: acerte agora", "danca": "A lanterna dela acendeu: acerte agora", "sol": "Ele está esquentando: não deixe", "preso": "O ferrão ficou preso: acerte agora", "devora": T.get("devora", "") % T.flores[maxi(0, int(n.chefe.get("lanterna", 0)))].nome if T.has("devora") else ""}.get(n.chefe.acao, "")
 		E.ULTIMA: ob = T.ultima[1]
+		E.REI: var qr: Dictionary = J._tela(n.objetivo()); qr.tipo = "perigo"; qr.k = 1.0; mk.append(qr); ob = "O último golpe: invista no Breu"
 		E.FINAL: var q: Dictionary = J._tela(n.objetivo()); q.tipo = "objetivo"; mk.append(q); ob = T.vai
 		E.LUME: var q: Dictionary = J._tela(n.objetivo()); q.tipo = "flor"; mk.append(q); ob = T.busca
 	if n.h.get("enrolado", 0.0) > 0.0: ob = "Preso na teia: a investida solta"
@@ -105,8 +106,8 @@ func aulas() -> void:
 	for b in n.bichos: if T.has(b.tipo) and not J._ditas.has(b.tipo): J._diz(b.tipo, 5.5)
 	for par: Array in [["tocaia", "agua"], ["grita", "gaviao"], ["desce", "tecela"]]: if n.u.get("passo", "") == par[0] and not J._ditas.has(par[1]): J._dica_t = 0; J._diz(par[1], 6.5)
 	if n.etapa == Noite.Etapa.VOO and not n.raios.is_empty() and not J._ditas.has("raios"): J._dica_t = 0; J._diz("raios", 5.0)
-	if n.chefe != null and n.chefe.tipo == "breu" and n.h.t > 2.0: if n.chefe.luz < 0.25 and n.chefe.t > 0.8 and n.chefe.acao != "surge": J._diz("escuro", 6.5)
-	if n.chefe != null and T.has(n.chefe.acao) and not J._ditas.has(n.chefe.acao): J._dica_t = 0; J._diz(n.chefe.acao, 5.5)
+	if n.chefe != null and n.etapa == Noite.Etapa.CHEFE and n.chefe.tipo == "breu" and n.h.t > 2.0: if n.chefe.luz < 0.25 and n.chefe.t > 0.8 and n.chefe.acao != "surge": J._diz("escuro", 6.5)
+	if n.chefe != null and n.etapa == Noite.Etapa.CHEFE and T.has(n.chefe.acao) and not J._ditas.has(n.chefe.acao): J._dica_t = 0; J._diz(n.chefe.acao, 5.5)
 ## música, legendas do fim da fase e a passagem para a próxima; devolve [tema, intensidade] ou []
 func climax() -> Array:
 	var n := f(); var E := Noite.Etapa
@@ -121,6 +122,7 @@ func climax() -> Array:
 		E.ULTIMA:
 			for q: Array in n.T.sacrificio: if n.ult > float(q[0]) and n.ult - 0.2 < float(q[0]) and not J._ditas.has(q[1]): J._ditas[q[1]] = true; J._conta(q[1], 4.4)
 			return ["sacrificio", 1.0]
+		E.REI: return ["rei", 1.0]
 		E.VENCIDA:
 			if m() >= Mapa.GRUTA: return [J._tema, 0.0]
 			var s := n.festa * 12.0
@@ -149,7 +151,9 @@ func evento(e: Array, mudo: bool) -> bool:
 			fx.solta("flor_acende", p, Vector3.UP, 1.5); Som.tocar(FLOR_SOM[m()]); J.clima.clarao(p, COR[m()], 2.2); J.cam.treme(0.35); J._alvo_ritmo = 0.45; J._lento = 1.1; J.heroi.evento("cura"); J.ui.aviso(["", "Uma luz acesa", "Duas luzes acesas", "As três luzes"][n.n_acesas()], "", 3.0); return true
 		"chefe":
 			if J._args.has("sobra"): J.n.chefe.vida = J.n.chefe.vida_max * float(J._args.sobra) # --sobra=0.1: vai direto ao fim da luta
-			J.ui.aviso(T.chefe[0], T.chefe[1], 5.0); J._narra(T.chefe[1]); _esc_i = 0; Som.tocar("breu_surge" if m() == Mapa.CERNE else "golpe_chao", p); J.cam.treme(0.5); return true
+			_esc_i = 0; if J._apresenta(n.chefe.tipo): return true
+			J.ui.aviso(T.chefe[0], T.chefe[1], 5.0); if not J._vistos.has(n.chefe.tipo): J._narra(T.chefe[1])
+			Som.tocar("breu_surge" if m() == Mapa.CERNE else "golpe_chao", p); J.cam.treme(0.5); return true
 		"chefe_fase": if T.chefe_fase[int(v) - 1] != "": J._conta(T.chefe_fase[int(v) - 1], 3.2); J.cam.treme(0.4)
 		"chefe_morre": Som.tocar("chefe_cai", p); J._chefes[n.chefe.tipo].evento("morte"); J.cam.treme(0.8); J.clima.clarao(p, COR[m()], 1.6); J._alvo_ritmo = 0.3; J._ritmo = 0.3; J._lento = 1.6; if not m() in [Mapa.GRUTA, Mapa.CERNE]: J._conta(T.chefe_morre, 4.5)
 		"final": J.ui.aviso(T.arena[0], T.arena[1], 5.0); J._narra(T.arena[1]); J._guarda_noite(); return true
@@ -168,6 +172,8 @@ func evento(e: Array, mudo: bool) -> bool:
 		"escolha": J._musica("escolha"); J.heroi.evento("cura"); J._pisco.evento("da_luz"); Som.tocar("pisco_voz_2", p); J.ui.limpa_recados(); J.ui.aviso(T.escolha.titulo, "", 3.2); J._abre_capa(-2); J._capa.get_child(0).modulate.a = 1.0; J._fecha_capa(1.1); _corta_escolha(); return true
 		"recusa": J._ditas.erase("preco"); J.ui.limpa_recados(); Som.tocar("breu_risada", n.chefe.pos); J._conta(T.escolha.nao[mini(int(v) - 1, T.escolha.nao.size() - 1)], 4.0); J.cam.corta(n.h.pos); return true
 		"ultima": J.ui.limpa_recados(); Som.tocar("pisco_da_luz", p); J._pisco.evento("da_luz"); fx.solta("melhoria", p); J.heroi.evento("melhoria"); J.clima.clarao(p, Color(1, 0.85, 0.5), 2.0); J.ui.aviso(T.ultima[0], T.ultima[1], 4.0); J.cam.corta(n.h.pos); J.cam.treme(0.4); return true
+		"rei_cai": Som.tocar("apaga", p); Som.tocar("chefe_cai", n.chefe.pos); J.clima.clarao(p, Color(1, 0.9, 0.65), 1.6); J.cam.treme(0.6); J._coroa(); return true
+		"golpe_rei": fx.solta("impacto_casca", p, -d, 2.5); fx.solta("golpe_chao", p, Vector3.UP, 2.4); Som.tocar("golpe_chao", p); Som.tocar("nova", p); J.cam.treme(1.0); return true
 		"explosao_luz": Som.tocar("explosao_luz"); fx.solta("nova", p, Vector3.UP, 3.0); J.clima.clarao(p, Color(1, 0.9, 0.65), 6.0); J._comeca_final_cena(); return true
 		"lume_da_terra": Som.tocar("flor_mae_abre" if m() == Mapa.COPA else "lume_da_terra"); _festa_k = 0; J._final_ok = false; J.ui.cinema = true; J._limpa_bichos(); fx.solta("flor_acende", p, Vector3.UP, 2.4); J.clima.clarao(p, COR[m()], 2.6); J.cam.corta_cinema(J.cam.global_position, n.h.pos, J.cam.fov); return true
 		"polen": fx.solta("polen", p); Som.tocar("polen", p, 0.0, pow(2.0, [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31][clampi(int(v) - 1, 0, 13)] / 12.0 - 1.0)); return true

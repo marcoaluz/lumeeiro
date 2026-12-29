@@ -18,10 +18,14 @@ const TEMAS := {
 	"chegada": {"c": ["mus_titulo"], "db": 0.0, "entra": 1.6}, "final": {"c": ["mus_final"], "db": 1.0, "entra": 0.5, "uma_vez": true},
 	# cenas da história do Breu. "amb": quanto do ambiente fica por baixo. sacrificio estoura em 14,0 s e cala até 17,1 s
 	"queda": {"c": ["mus_queda"], "db": 0.0, "entra": 0.8, "uma_vez": true, "amb": 0.3}, "resgate": {"c": ["mus_resgate"], "db": 0.0, "entra": 1.2, "uma_vez": true, "amb": 0.6}, "escolha": {"c": ["mus_escolha"], "db": 0.0, "entra": 1.5, "amb": 0.25},
+	"vigia": {"c": ["mus_vigia"], "db": -1.0, "entra": 0.3, "uma_vez": true, "amb": 0.4}, "rei_memoria": {"c": ["mus_rei_memoria"], "db": 0.0, "entra": 0.6, "uma_vez": true, "amb": 0.15}, "rei": {"c": ["mus_rei"], "db": 0.0, "entra": 0.3, "uma_vez": true, "amb": 0.1},
+	# o ambiente de cada terra: a música de quem procura sementes, sem pressa. Quando a flor está perto de pegar, entra "voo"
+	"calma": {"c": ["mus_calma"], "db": -1.5, "entra": 4.0},
 	"sacrificio": {"c": ["mus_sacrificio"], "db": 0.0, "entra": 0.4, "uma_vez": true, "amb": 0.08}, "epilogo": {"c": ["mus_epilogo"], "db": 1.0, "entra": 0.3, "uma_vez": true, "amb": 0.35}}
 ## o que muda fora da mata: %s é a terra. "segue": o tema que entra sozinho por cima do fim deste
 const TEMAS_TERRA := {"voo": {"c": ["mus_voo_%s_base", "mus_voo_%s_impulso"], "db": -1.0, "entra": 2.0}, "combate": {"c": ["mus_combate_%s_base", "mus_combate_%s_furia"], "db": -3.0, "entra": 1.0},
-	"chefe": {"c": ["mus_chefe_%s_base", "mus_chefe_%s_furia"], "db": -3.0, "entra": 1.0}, "chegada": {"c": ["mus_chegada_%s"], "db": 0.0, "entra": 0.8, "uma_vez": true, "segue": "voo"}}
+	"chefe": {"c": ["mus_chefe_%s_base", "mus_chefe_%s_furia"], "db": -3.0, "entra": 1.0}, "chegada": {"c": ["mus_chegada_%s"], "db": 0.0, "entra": 0.8, "uma_vez": true, "segue": "calma"},
+	"calma": {"c": ["mus_calma_%s"], "db": -1.5, "entra": 4.0}}
 ## o que uma terra faz diferente das outras: o Breu tem três camadas
 const TEMAS_SO := {"cerne": {"chefe": {"c": ["mus_chefe_%s_base", "mus_chefe_%s_furia", "mus_chefe_%s_ultima"], "db": -3.0, "entra": 1.0}}}
 const COMPASSO := {"brejo": [162000.0 / 44100.0, 24.0], "campo": [84000.0 / 44100.0, 48.0], "gruta": [152000.0 / 44100.0, 24.0], "copa": [120000.0 / 44100.0, 32.0], "cerne": [99000.0 / 44100.0, 32.0]}  # do voo: segundos, quantos no laço
@@ -80,7 +84,7 @@ const E := {
 	"muda_racha": [-2.0, 30.0, 8, 1, 0.02, 1], "muda_estoura": [-2.0, 40.0, 9, 1, 0.0, 1], "muda_pronta": [-5.0, 30.0, 8, 1, 0.0, 1], "ambar_1": [-6.0, 20.0, 3, 3, 0.0, 1], "ambar_2": [-6.0, 20.0, 3, 3, 0.0, 1], "ambar_3": [-6.0, 20.0, 3, 3, 0.0, 1], "ambar_4": [-6.0, 20.0, 3, 3, 0.0, 1], "ambar_gasta": [-4.0, 20.0, 6, 1, 0.0, 1], "ambar_falta": [-5.0, 20.0, 6, 1, 0.0, 1],
 	"chifre_carrega": [-8.0, 20.0, 7, 1, 0.0, 1], "chifre_solta": [-5.0, 30.0, 8, 1, 0.03, 1], "raio_luz": [-3.0, 26.0, 7, 2, 0.04, 1], "espinhos": [-2.0, 26.0, 7, 1, 0.04, 1],
 	# as cenas
-	"explosao_luz": [-1.0, 200.0, 9, 1, 0.0, 1], "floresce": [-6.0, 40.0, 7, 1, 0.03, 1], "estatua_acende": [-4.0, 60.0, 9, 1, 0.0, 1], "gaiola_racha": [0.0, 60.0, 8, 2, 0.05, 1], "gaiola_quebra": [-2.0, 70.0, 9, 1, 0.0, 1], "lanterna_colonia_1": [-1.0, 60.0, 9, 1, 0.0, 1], "lanterna_colonia_2": [-1.0, 60.0, 9, 1, 0.0, 1], "lanterna_colonia_3": [-1.0, 60.0, 9, 1, 0.0, 1]}
+	"explosao_luz": [-1.0, 200.0, 9, 1, 0.0, 1], "floresce": [-6.0, 40.0, 7, 1, 0.03, 1], "estatua_acende": [-4.0, 60.0, 9, 1, 0.0, 1], "gaiola_racha": [0.0, 60.0, 8, 2, 0.05, 1], "vigia_golpe": [-2.0, 60.0, 9, 1, 0.0, 1], "gaiola_quebra": [-2.0, 70.0, 9, 1, 0.0, 1], "lanterna_colonia_1": [-1.0, 60.0, 9, 1, 0.0, 1], "lanterna_colonia_2": [-1.0, 60.0, 9, 1, 0.0, 1], "lanterna_colonia_3": [-1.0, 60.0, 9, 1, 0.0, 1]}
 ## laços posicionais: [dB, alcance, tom de base, quantos ao mesmo tempo]
 const L := {"zumbido_mutuca": [-15.0, 7.0, 1.0, 3], "zumbido_vespa": [-18.0, 9.0, 1.0, 3], "zumbido_bruxa": [-10.0, 13.0, 1.0, 2], "lacraia_corre": [-5.0, 24.0, 1.0, 1],
 	"zumbido_libelula": [-12.0, 10.0, 1.0, 3], "zumbido_abelha": [-14.0, 7.0, 1.0, 3], "zumbido_aleluia": [-12.0, 9.0, 1.0, 2], "teiu_corre": [-4.0, 26.0, 1.0, 1], "teiu_cava": [-3.0, 30.0, 1.0, 1], "aranha_passos": [-3.0, 26.0, 1.0, 1], "mariposa_bebe": [-4.0, 40.0, 1.0, 1], "fatuo": [-14.0, 9.0, 1.0, 3]}

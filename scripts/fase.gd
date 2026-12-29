@@ -47,6 +47,7 @@ func passo(i: Dictionary) -> void:
 	_anda_aneis(); _anda_raios(); _anda_nuvens(); _teias_no_caminho()
 	if etapa == Etapa.LUME: _lume(i)
 	if etapa == Etapa.ULTIMA: _ultima(i)
+	elif etapa == Etapa.REI: _rei(i)
 	if terra == Mapa.BREJO and Mapa.molhado(h.pos.x, h.pos.z) and h.pos.y < 2.2 and _plano(h.vel) > 13.0 and int(h.t * 60.0) % 5 == 0: _e("gotejo", Vector3(h.pos.x, 0.05, h.pos.z), h.vel.normalized())
 func _anda_aneis() -> void:
 	if _meio: return
@@ -94,7 +95,7 @@ func objetivo() -> Vector3:
 	match etapa:
 		Etapa.FINAL: return arena(9.0)
 		Etapa.LUME: return arena(11.0 if terra == Mapa.COPA else 2.2 if terra == Mapa.GRUTA else 9.0)
-		Etapa.ULTIMA: return (chefe.pos as Vector3) + Vector3.UP * 5.0
+		Etapa.ULTIMA, Etapa.REI: return (chefe.pos as Vector3) + Vector3.UP * 5.0
 		Etapa.CHEFE: if chefe != null and chefe.acao == "devora": return (chefe.pos as Vector3) + Vector3.UP * 6.0
 	if not trilha.is_empty(): return trilha.pts[mini(trilha.n, trilha.pts.size() - 1)]
 	if terra == Mapa.COPA and etapa == Etapa.VOO and pegas < preciso:
@@ -338,7 +339,7 @@ func _raio_chefe() -> float: return {"sapo": 4.6, "teiu": 2.5, "aranha": 3.8, "m
 func _mira_chefe() -> bool: return chefe.tipo != "breu" or chefe.luz > 0.14 or _dist_chefe(h.pos) < 14.0
 func _fere_chefe(dano: float, onde: Vector3) -> void:
 	if chefe != null and chefe.tipo == "breu":
-		if chefe.passo != "" or etapa == Etapa.ULTIMA: _e("chefe_dano", onde, Vector3.UP, 1.0); chefe.dano_t = 0.12; return
+		if chefe.passo != "" or etapa in [Etapa.ULTIMA, Etapa.REI]: _e("chefe_dano", onde, Vector3.UP, 1.0); chefe.dano_t = 0.12; return
 		dano *= lerpf(0.14, 1.0, clampf(chefe.luz * 1.3, 0.0, 1.0)); if chefe.acao == "devora": chefe["soco"] = float(chefe.get("soco", 0.0)) + dano * 1.7
 		if chefe.vida - dano * _sente() <= 0.0: _breu_cai(onde); return
 	var antes: String = chefe.acao if chefe != null else ""; if antes == "surge" and chefe.k > 0.3: chefe.acao = "surge_"  # aqui a chegada já pode ser atingida
@@ -702,7 +703,25 @@ func _escolha(i: Dictionary) -> void:
 ## o besouro com luz demais: quatorze segundos de voo, e a explosão chega de qualquer jeito
 const ULTIMA := 14.0
 func _ultima(i: Dictionary) -> void:
-	ult += DT; var k := clampf(ult / ULTIMA, 0.0, 1.0); h.queima = 0.25 + 0.75 * k * k; h.vida = h.vida_max; h.lume = h.lume_max; h.aceso = true; h.brilho = 1.0; h.imune = 1.0; h.nova_cd = minf(h.nova_cd, 0.7); var c: Dictionary = chefe; c.t += DT; c.k = k; c.luz = 1.0; c.foco = h.pos; c.dano_t = maxf(0.0, c.dano_t - DT); c.vida = c.vida_max * lerpf(0.36, 0.015, k)
+	ult += DT; var k := clampf(ult / ULTIMA, 0.0, 1.0); h.queima = (0.25 + 0.75 * k) * (1.0 - 0.8 * smoothstep(0.86, 1.0, k)); h.vida = h.vida_max * lerpf(1.0, 0.04, k); # os dois se gastam juntos
+	h.lume = h.lume_max; h.aceso = true; h.brilho = 1.0; h.imune = 1.0; h.nova_cd = minf(h.nova_cd, 0.7); var c: Dictionary = chefe; c.t += DT; c.k = k; c.luz = 1.0; c.foco = h.pos; c.dano_t = maxf(0.0, c.dano_t - DT); c.vida = c.vida_max * lerpf(0.36, 0.015, k)
 	var d: Vector3 = c.pos - h.pos; d.y = 0; c.vel = (c.vel as Vector3).lerp(d.normalized() * (5.0 if d.length() > 32.0 else 0.0), 0.04); c.pos = _na_roda(c.pos + (c.vel as Vector3) * DT, 37.0); _vira(c, 1.6); _empurra(c.pos + Vector3.UP * 5.0, 19.0) # perto o bastante para queimar, longe o bastante para caber no quadro
 	solta = clampf(solta + (DT / 2.0 if i.get("interagir", false) and ult > 7.0 else -DT * 0.3), 0.0, 1.0)
-	if ult >= ULTIMA: etapa = Etapa.VENCIDA; festa = 0.0; c.passo = ""; c.vida = 0.0; _c_acao("morre", 7.0); tiros.clear(); _e("explosao_luz", h.pos)
+	if ult >= ULTIMA: etapa = Etapa.REI; rei_t = 0.0; solta = 0.0; c.passo = "rei"; tiros.clear(); _c_acao("atordoado", 3.0); _e("rei_cai", h.pos)
+## O Besouro Rei: a luz emprestada acabou e os dois caíram. A cena (CenaRei) traz a família e a força da mata; quando ela termina falta um golpe só, e é de quem joga.
+## Se ninguém investir em 16 segundos, ele vai sozinho: o fim não se perde.
+const REI := 16.0; var rei_t := 0.0
+func _rei(i: Dictionary) -> void:
+	rei_t += DT; var c: Dictionary = chefe; h.queima = 0.0; h.vida = h.vida_max; h.lume = h.lume_max; h.aceso = true; h.brilho = 1.0; h.imune = 1.0; h.cego = 0.0; h.nova_cd = maxf(h.nova_cd, 0.5); c.t += DT; c.vida = c.vida_max * 0.015; c.luz = 1.0; c.foco = h.pos; c.dano_t = 0.0
+	if c.acao == "atordoado" and rei_t > 1.2: _c_acao("apaga", 5.0)
+	if c.acao == "apaga": c.k = minf(0.42, (rei_t - 1.2) / 6.0) # ergue as pinças para o último bote, e não chega a dar
+	else: c.k = minf(1.0, rei_t / 1.2)
+	_vira(c, 1.6); var d: Vector3 = (c.pos as Vector3) + Vector3.UP * 5.0 - h.pos
+	if rei_t > REI: h.mira = d.normalized(); h.vel = h.mira * 46.0; h.inv = maxf(h.inv, 0.2); h.pos += h.vel * DT * 0.6
+	var investiu: bool = float(h.inv) > 0.0 or float(h.inv_cd) > float(h.get("inv_cd_max", 0.85)) - 0.3 # o casco dele rebate a investida no mesmo passo em que ela encosta
+	if d.length() >= 14.5 or not (investiu or i.get("interagir", false) and rei_t > 1.0): _empurra(c.pos + Vector3.UP * 5.0, 11.0)
+	else:
+		etapa = Etapa.VENCIDA; festa = 0.0; c.passo = ""; c.vida = 0.0; _c_acao("morre", 7.0); tiros.clear(); _e("golpe_rei", (c.pos as Vector3) + Vector3.UP * 5.0, d.normalized()); _e("explosao_luz", h.pos)
+## a cena acabou: os dois de pé, um de cada lado do salão
+func levanta_rei() -> void:
+	var f := Vector3(h.mira.x, 0, h.mira.z).normalized(); var meio := arena(); h.pos = _na_roda(meio - f * 17.0, 34.0, 7.0); h.vel = Vector3.ZERO; h.mira = f; h.inv = 0.0; h.inv_cd = 0.0; h.carga = 0.0; h.forte = false; chefe.pos = _na_roda(meio + f * 15.0, 34.0); chefe.dir = -f; chefe.vel = Vector3.ZERO; rei_t = 0.0; _c_acao("atordoado", 3.0)

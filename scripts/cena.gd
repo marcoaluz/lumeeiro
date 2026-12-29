@@ -5,7 +5,7 @@ extends Node3D
 ## A filha preenche `planos` [[nome, segundos]...] e `textos` (uma lista [[segundo, frase]...] por plano) e escreve um método `_p_<nome>(s, k, dt)` por plano.
 var p: Node; var planos: Array = []; var textos: Array = []; var pula_ok := true
 var _i := -1; var _t := 0.0; var _tt := 0.0; var _seg := 0; var _pula := 0.0; var _fim := false; var _feito := {}; var _espera_voz := 0.0
-var _tela: CanvasLayer; var _veu: ColorRect; var _barras: Array[ColorRect] = []; var _texto: Label; var _dica: Label; var _fala := {}; var _cor_veu := Color.BLACK; var _sem_corte := false; var _treme_v := 0.0
+var _tela: CanvasLayer; var _veu: ColorRect; var _barras: Array[ColorRect] = []; var _texto: Label; var _dica: Label; var _fala := {}; var _cor_veu := Color.BLACK; var _sem_corte := false; var _antes: TextureRect; var _funde := 0.0; var fusao := 0.9; var _mao := 1.0; var _treme_v := 0.0
 var _ab: Array = []; var _prog := 1.0; var _am := 0.0; var _expo := 1.0; var _seiva := -1.0; var _atores: Array[Node] = []
 ## o herói em cena: `mais` entra direto no estado do modelo (muda, queima, deitado...)
 var _h := {"pos": Vector3.ZERO, "dir": Vector3.FORWARD, "vel": Vector3.ZERO, "ver": false, "aceso": true, "brilho": 1.0, "mais": {}}
@@ -29,26 +29,33 @@ func quadro(dt: float) -> bool:
 	if _fim: return true
 	if not p._pronto: return false # trocando de terra, atrás do véu
 	_aplica(dt); var ult := _i == planos.size() - 1; var tam := get_viewport().get_visible_rect().size
-	if not _sem_corte: _veu.color = Color(_cor_veu, maxf(1.0 - smoothstep(0.0, 0.8 if _i == 0 else 0.45, _t), smoothstep(d - 0.45, d, _t) if not ult or _fecha() else 0.0))
+	if not _sem_corte: _veu.color = Color(_cor_veu, maxf(1.0 - smoothstep(0.0, 0.8, _t) if _i == 0 else 0.0, smoothstep(d - 0.45, d, _t) if ult and _fecha() else 0.0))
+	_funde = move_toward(_funde, 0.0, dt / fusao); _antes.modulate.a = _funde * _funde * (3.0 - 2.0 * _funde); if _funde <= 0.0 and _antes.texture != null: _antes.texture = null
 	var b := smoothstep(0.0, 1.2, _tt) * (1.0 - (smoothstep(d - 1.4, d, _t) if ult and not _fecha() else 0.0)); for i in 2: _barras[i].size = Vector2(tam.x, tam.y * 0.105 * b); _barras[i].position = Vector2(0, 0.0 if i == 0 else tam.y - _barras[i].size.y)
 	_legenda(dt); _dica.modulate.a = move_toward(_dica.modulate.a, 1.0 if _pula > 0 else 0.0, dt * 4.0)
 	if _t >= d and not _falando() and _seg >= (textos[_i] as Array).size(): _proximo()
 	return _fim
 ## true quando a cena termina com a tela fechada (o que vem depois já começa coberto)
 func _fecha() -> bool: return true
-func _falando() -> bool: return p._voz != null and p._voz.playing
+func _falando() -> bool: return p._voz != null and p._voz.playing and not p._args.has("passo") # no ensaio acelerado a voz corre em tempo real e o plano não
 func _proximo() -> void:
 	for t: String in p._chefes: p._chefes[t].visible = false
+	if _i >= 0: _guarda_imagem()
 	_expo = 1.0; _i += 1
 	while p._args.has("plano") and _i < planos.size() and not str(_i) in String(p._args.plano).split(","): _i += 1  # teste: só alguns planos
 	_t = 0.0; _seg = 0; _fala = {}; _texto.text = ""; _texto.modulate.a = 0.0; _feito.clear(); if _i >= planos.size(): _i = planos.size() - 1; _fim = true
+## um plano se desfaz no outro: a última imagem fica por cima e some devagar (nada de tela preta entre eles)
+func _guarda_imagem() -> void:
+	if fusao <= 0.0 or DisplayServer.get_name() == "headless" or _veu.color.a > 0.5: return
+	var im := get_viewport().get_texture().get_image(); if im == null or im.is_empty(): return
+	_antes.texture = ImageTexture.create_from_image(im); _funde = 1.0; _antes.modulate.a = 1.0
 func toque() -> void: # o primeiro avisa, o segundo pula
 	if _tt < 0.4 or not pula_ok: return
 	if _pula <= 0.0: _pula = 3.0; return
 	_fim = true; if p._voz != null: p._voz.stop()
 func desmonta() -> void:
 	_tela.queue_free(); for a in _atores: if is_instance_valid(a): a.queue_free()
-	_atores.clear(); if p.clima != null: p.clima.brilho_tela = clampf(float(Dados.opcoes.brilho), 0.5, 2.0)
+	_atores.clear(); if p.clima != null: p.clima.foco(-1.0); p.clima.brilho_tela = clampf(float(Dados.opcoes.brilho), 0.5, 2.0)
 	p.ui.cinema = false
 func _uma(q: String) -> bool:
 	if _feito.has(q): return false
@@ -59,6 +66,8 @@ func _chao(v: Vector2, alt: float) -> Vector3: return Vector3(v.x, Mapa.altura(v
 func _cam(o: Vector3, alvo: Vector3, campo: float, giro := 0.0) -> void:
 	o = Mapa.colide(o, 0.6)[0]; p.cam.fov = campo
 	if _treme_v > 0.001: var q := _treme_v * _treme_v; o += Vector3(sin(_tt * 41.0), sin(_tt * 53.0 + 1.0), sin(_tt * 47.0 + 2.0)) * 0.35 * q; giro += sin(_tt * 38.0) * 0.03 * q; _treme_v = maxf(0.0, _treme_v - get_process_delta_time() * 0.9)
+	var l := minf(o.distance_to(alvo), 14.0) * 0.0045 * _mao; alvo += Vector3(sin(_tt * 0.83) + 0.5 * sin(_tt * 1.91 + 1.0), sin(_tt * 0.97 + 2.0) + 0.4 * sin(_tt * 2.3), sin(_tt * 0.71 + 4.0)) * l; giro += sin(_tt * 0.61) * 0.004 * _mao # a câmera respira, como na mão de alguém
+	var longe := o.distance_to(alvo); p.clima.foco(longe, 0.42 * (1.0 - smoothstep(6.0, 15.0, longe))) if longe < 15.0 else p.clima.foco(-1.0) # de perto, o fundo desfoca
 	if o.distance_to(alvo) > 0.1: p.cam.look_at_from_position(o, alvo); p.cam.rotate_object_local(Vector3.BACK, giro)
 func _suave(k: float) -> float: k = clampf(k, 0.0, 1.0); return k * k * (3.0 - 2.0 * k)
 func _entre(a: float, b: float, s: float) -> float: return smoothstep(a, b, s)
@@ -111,7 +120,7 @@ func _legenda(dt: float) -> void:
 	if _fala.is_empty(): return
 	_fala.t += dt; var some := smoothstep(float(_fala.ate) - 0.5, float(_fala.ate), _t) if not _falando() else 0.0; _texto.modulate.a = smoothstep(0.0, 0.9, _fala.t) * (1.0 - some)
 func _monta_tela() -> void:
-	_tela = CanvasLayer.new(); _tela.layer = 30; p.add_child(_tela); _veu = ColorRect.new(); _veu.color = Color(_cor_veu, 1); _veu.set_anchors_preset(Control.PRESET_FULL_RECT); _veu.mouse_filter = Control.MOUSE_FILTER_IGNORE; _tela.add_child(_veu)
+	_tela = CanvasLayer.new(); _tela.layer = 30; p.add_child(_tela); _antes = TextureRect.new(); _antes.set_anchors_preset(Control.PRESET_FULL_RECT); _antes.stretch_mode = TextureRect.STRETCH_SCALE; _antes.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; _antes.mouse_filter = Control.MOUSE_FILTER_IGNORE; _antes.modulate.a = 0.0; _tela.add_child(_antes); _veu = ColorRect.new(); _veu.color = Color(_cor_veu, 1); _veu.set_anchors_preset(Control.PRESET_FULL_RECT); _veu.mouse_filter = Control.MOUSE_FILTER_IGNORE; _tela.add_child(_veu)
 	for i in 2: var b := ColorRect.new(); b.color = Color.BLACK; b.mouse_filter = Control.MOUSE_FILTER_IGNORE; _tela.add_child(b); _barras.append(b)
 	_texto = _rotulo("Titulo", 44, Color(0.98, 0.92, 0.80)); _texto.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE); _texto.offset_top = -290; _texto.offset_bottom = -140; _texto.offset_left = 200; _texto.offset_right = -200; _texto.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_dica = _rotulo("Texto", 24, Color(0.90, 0.86, 0.76)); _dica.text = "Aperte de novo para pular"; _dica.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE); _dica.offset_top = -72; _dica.offset_bottom = -28; _dica.modulate.a = 0

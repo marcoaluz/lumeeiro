@@ -10,6 +10,7 @@ func _init() -> void:
 		confere("bote, parado, dif %d" % dif, luta(dados, dif, "lacraia", "bote", Vector3(0, 4, 18), Vector3.ZERO), true)
 		confere("bote, de lado, dif %d" % dif, luta(dados, dif, "lacraia", "bote", Vector3(0, 4, 18), Vector3(14, 0, 0)), false)
 	for x: Array in [["", "chifre"], ["ariete", "chifre"], ["muralha", "casca"], ["vendaval", "asas"], ["farol", "lanterna"]]: _estilo(dados, x[0], x[1])
+	for quem in 2: _rei(dados, quem == 1)
 	print("RESULTADO: ", "OK" if ruins == 0 else "FALHOU"); quit(mini(1, ruins))
 func confere(nome: String, r: Array, quer: bool) -> void:
 	var ok: bool = r[0] == quer and r[1] and r[2]; ruins += int(not ok); print("%-32s %s | acertou %s, abriu a guarda %s, voltou a lutar %s" % [nome, "ok" if ok else "RUIM", r[0], r[1], r[2]])
@@ -38,3 +39,9 @@ func _estilo(dados: Dictionary, e: String, ramo: String) -> void:
 		"vendaval": r.append(n.freio > 1.0)
 		"farol": c["brecha"] = 0.0; n._brecha(1.5); r.append(n._guarda_aberta())
 	var ok := not false in r; ruins += int(not ok); print("estilo %-10s %s %s" % [e if e != "" else "nenhum", "ok" if ok else "RUIM", r])
+
+## o último golpe: depois que o Rei se levanta, uma investida que chega perto encerra a luta; sem ninguém no controle, ela se encerra sozinha. E o herói nunca entra no corpo do Breu
+func _rei(dados: Dictionary, joga: bool) -> void:
+	Mapa.troca(Mapa.CERNE); var n := Fase.new(dados, 1, 1); n._comeca_chefe("breu"); n.etapa = Noite.Etapa.REI; n.levanta_rei(); var t := 0.0; var perto := 99.0; var parado := {"mover": Vector3.ZERO, "mira": n.h.mira, "investir": false, "atirar": false, "nova": false, "apagar": false, "interagir": false}
+	while n.etapa == Noite.Etapa.REI and t < 30.0: n.passo(Robo.joga(n, 0.8) if joga else parado); t += 1.0 / 60.0; perto = minf(perto, (n.h.pos as Vector3).distance_to((n.chefe.pos as Vector3) + Vector3.UP * 5.0))
+	var ok: bool = n.etapa == Noite.Etapa.VENCIDA and (t < 6.0 if joga else t > 15.0 and t < 20.0) and perto > 7.0 and n.h.vida > 0.0; ruins += int(not ok); print("o golpe do rei, %s: %s em %.1f s, mais perto %.1f" % ["jogando" if joga else "parado", "ok" if ok else "RUIM", t, perto])

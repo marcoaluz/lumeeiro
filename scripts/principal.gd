@@ -20,7 +20,7 @@ func _ready() -> void:
 	cam = CameraVoo.new(); add_child(cam); cam.make_current(); get_viewport().disable_3d = true; _aplica_opcoes(true); await _respira()
 	_halos = MultiMesh.new(); _halos.transform_format = MultiMesh.TRANSFORM_3D; _halos.use_colors = true; var hq := QuadMesh.new(); hq.size = Vector2(3.4, 3.4); _halos.mesh = hq; _halos.instance_count = 48; _halos.visible_instance_count = 0
 	var hi := MultiMeshInstance3D.new(); hi.multimesh = _halos; hi.custom_aabb = AABB(Vector3.ONE * -400, Vector3.ONE * 800); hi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; var hm := ShaderMaterial.new(); hm.shader = preload("res://shaders/bicho_halo.gdshader"); hi.material_override = hm; add_child(hi)
-	fx = Efeitos.new(); add_child(fx); fx.montar(); heroi = HeroiModelo.new(); add_child(heroi); heroi.montar(); polen = PolenTrilha.new(); add_child(polen); _pisco = VagalumeModelo.new(); add_child(_pisco); _pisco.montar(); _pisco.visible = false; _ambar = AmbarGotas.new(); add_child(_ambar); await _respira()
+	fx = Efeitos.new(); add_child(fx); fx.montar(); heroi = HeroiModelo.new(); add_child(heroi); heroi.montar(); polen = PolenTrilha.new(); add_child(polen); _pisco = VagalumeModelo.new(); add_child(_pisco); _pisco.montar(); _pisco.visible = false; _guia = Guia.new(); add_child(_guia); _guia.montar(); _ambar = AmbarGotas.new(); add_child(_ambar); await _respira()
 	_terras = PalcoTerras.new(self); ui = Interface.new(); add_child(ui); _liga(); await _monta_terra(m0)
 	if _args.has("robo") or _args.has("direto"): _nova_ja(int(_args.get("dific", "1"))) if m0 == 0 else _entra_terra(m0, _passaporte_padrao(m0))
 	else: _titulo()
@@ -47,6 +47,15 @@ func _ensaia(q: String) -> void:
 		print("ENSAIO OK"); get_tree().quit()
 	_atualiza_forma(); if q == "final": n.h.pos = (n as Fase).arena(8.0) + Vector3(0, 0, 14); n._comeca_chefe("breu"); n.chefe.pos = (n as Fase).arena(0.0) + Vector3(0, 0, -8); n.chefe.dir = Vector3(0, 0, 1); n.h.mira = Vector3(0, 0, -1); _toca_cena(Epilogo.new(), fim); return
 	if q == "muda": n.mudas = clampi(int(_args.get("muda", "1")), 1, 5)
+	if q == "vigia" or q == "rei":
+		if n is Fase: n.h.pos = (n as Fase).arena(8.0) + Vector3(0, 0, 36 if q == "vigia" else 14); n.h.mira = Vector3(0, 0, -1); n._comeca_chefe(Fase.DONO[Mapa.mundo])
+		else:
+			var tv: String = _args.get("vigia", "louva"); n.flor = 3; n.acesas[3] = true; n.h.pos = n.chao(Mapa.FLORES[3] + Vector2(9, 12), 7.0)
+			if tv == "urutau": n._comeca_final(); n.h.pos = n.chao(Vector2(0, 74), 8.0); n._nasce_urutau()
+			else: n._comeca_chefe(tv)
+		n.ev.clear(); _ant = n.h.pos
+		if q == "rei": n.etapa = Noite.Etapa.REI; heroi.forma({"rei": 0.0, "ja": true}); _toca_cena(CenaRei.new(), fim); return
+		var v := CenaVigia.new(); v.tipo = n.chefe.tipo; _toca_cena(v, fim); return
 	var c := CenaMeio.new(); c.qual = q; c._forma_nova = n.forma(); _toca_cena(c, fim)
 ## monta uma terra inteira (relevo, cenário, luz, chefes, bichos, sementes), liberando a anterior
 func _monta_terra(m: int) -> void:
@@ -112,6 +121,19 @@ func _acaba_terra() -> void:
 ## o robô não assiste às cenas, a não ser que peçam (--cenas)
 func _pressa() -> bool: return _args.has("robo") and not _args.has("cenas")
 var _cena_fim := Callable()
+## a cena curta de cada vigilante, antes da luta: uma vez por jornada (quem morre e volta não vê de novo). Devolve true se ela vai tocar
+var _vistos := {}
+func _apresenta(tipo: String) -> bool:
+	if _pressa() or _demo or _vistos.has(tipo) or n.sem_fim or _args.has("sobra"): return false
+	_vistos[tipo] = true; var c := CenaVigia.new(); c.tipo = tipo; _limpa_bichos(); ui.limpa_recados(); _toca_cena(c, func() -> void:
+		var d: Vector3 = (n.chefe.pos as Vector3) - n.h.pos; _ant = n.h.pos; cam.aponta(Vector3(d.x, 3.0, d.z).normalized()); cam.corta(n.h.pos); _comeca_de_novo(); ui.aviso(_nome_chefe(tipo)[0], _nome_chefe(tipo)[1] if not n is Fase else (n as Fase).T.chefe[1], 5.0))
+	return true
+## a luz emprestada acabou: a família, a mata e a coroa. Depois da cena falta um golpe
+func _coroa() -> void:
+	_limpa_bichos(); ui.limpa_recados(); var volta := func() -> void:
+		var f := n as Fase; f.levanta_rei(); _ant = n.h.pos; heroi.forma({"rei": 1.0, "ja": true}); cam.aponta((n.h.mira as Vector3)); cam.corta(n.h.pos); _comeca_de_novo(); ui.aviso(f.T.golpe[0], "", 4.0); _conta(f.T.golpe[1], 4.0); Som.tocar("breu_risada", f.chefe.pos)
+	if _pressa(): volta.call()
+	else: _toca_cena(CenaRei.new(), volta)
 func _toca_cena(c: Cena, depois: Callable) -> void:
 	modo = Modo.CENA; _fila_voz.clear(); _marcadas.clear(); if _voz != null: _voz.stop()
 	_cena = c; _cena_fim = depois; add_child(c); c.comeca(self); if not _args.has("robo"): Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
@@ -214,8 +236,8 @@ func _rato(preso: bool) -> void:
 # ---------------------------------------------------------------- idas e vindas
 func _limpa() -> void:
 	if _fundo != null: _fundo.desmonta(); _fundo.queue_free(); _fundo = null
-	heroi.visible = true
-	_fila_voz.clear(); _marcadas.clear(); if _voz != null: _voz.stop()
+	heroi.visible = true; heroi.forma({"rei": 0.0, "ja": true})
+	_fila_voz.clear(); _fala_guia = ""; _guia_t = {}; _marcadas.clear(); if _voz != null: _voz.stop()
 	if _pisco != null: _pisco.visible = false
 	if _ambar != null: _ambar.mostrar([], [], Vector3.ZERO, 0.0)
 	for b: BichoModelo in _bichos.values(): b.queue_free()
@@ -230,6 +252,7 @@ func _escolheu_fase(i: int) -> void:
 	if i == 0: _nova(int(Dados.opcoes.dificuldade)); return
 	var s := _passaporte_padrao(i); s.dific = int(Dados.opcoes.dificuldade); _vai_para(i, _entra_terra.bind(i, s), true)
 func _nova_ja(dific: int) -> void:
+	_vistos.clear()
 	_limpa(); n = Noite.new(dados, dific); if _args.has("semente"): n._rg.seed = int(_args.semente)
 	if _args.has("etapa"): for i in int(_args.etapa): n.acesas[i] = true; n.abert[i] = 1.0; n.pegas = 3
 	if n.n_acesas() == 5: n._comeca_final(); n.h.pos = n._volta
@@ -319,7 +342,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	if modo != Modo.JOGO: return
 	for a: String in ["investir", "nova", "apagar"]: if e.is_action_pressed(a) and not e.is_echo(): _aperto[a] = _t
 	if e.is_action_pressed("pausa"): _pausa(); get_viewport().set_input_as_handled()
-	elif e.is_action_pressed("evoluir") and not n.etapa in [Noite.Etapa.ESCOLHA, Noite.Etapa.ULTIMA, Noite.Etapa.MORTO, Noite.Etapa.AMANHECE, Noite.Etapa.VENCIDA, Noite.Etapa.MELHORIA]: Som.tocar("clique"); _abre_evolucao(_comeca_de_novo); get_viewport().set_input_as_handled()
+	elif e.is_action_pressed("evoluir") and not n.etapa in [Noite.Etapa.ESCOLHA, Noite.Etapa.ULTIMA, Noite.Etapa.REI, Noite.Etapa.MORTO, Noite.Etapa.AMANHECE, Noite.Etapa.VENCIDA, Noite.Etapa.MELHORIA]: Som.tocar("clique"); _abre_evolucao(_comeca_de_novo); get_viewport().set_input_as_handled()
 	elif e.is_action_pressed("foto"): _ir("foto"); get_viewport().set_input_as_handled()
 func _controle() -> bool: return ui.aparelho() > 0
 func _entrada() -> Dictionary:
@@ -421,6 +444,7 @@ func _mostra_pisco(p: Vector3, dt: float) -> void:
 	var q: Vector3 = n.h.comp; var v: Vector3 = n.h.get("comp_v", Vector3.ZERO); var d: Vector3 = n.h.mira; var hum := "voa"; var br := 1.0
 	if n.etapa == Noite.Etapa.ESCOLHA: d = p - q; v = Vector3.ZERO; hum = "da_luz"; br = 1.0 - 0.25 * float((n as Fase).esc.k)
 	elif n.etapa == Noite.Etapa.ULTIMA: br = lerpf(0.5, 0.08, clampf((n as Fase).ult / 4.0, 0, 1)); hum = "triste"
+	elif n.etapa == Noite.Etapa.REI: br = 0.7; hum = "olha"
 	if Vector2(d.x, d.z).length() < 0.05: d = Vector3.FORWARD
 	_pisco.global_transform = Transform3D(Basis.looking_at(Vector3(d.x, clampf(d.y, -0.5, 0.5), d.z).normalized()), q); _pisco.mostrar({"pos": q, "vel": v, "dir": d, "brilho": br, "humor": hum, "t": n.h.t}, dt)
 const NASCE := 0.55; const SAI := 0.35; var _idade := {}; var _saindo: Array = [] # ninguém brota pronto nem some num quadro só
@@ -499,9 +523,9 @@ func _hud(_a: float, dt: float) -> void:
 		mk.append(m)
 	if not nova_ and n.chefe != null and n.chefe.acao in ["golpe", "gira", "bote", "salto", "mergulha"]: var m := _tela(n.chefe.pos + Vector3.UP * 4); m.tipo = "perigo"; m.k = clampf(n.chefe.k / {"golpe": 0.5, "gira": 0.45, "bote": 0.45, "salto": 0.86, "mergulha": 1.0}[n.chefe.acao], 0, 1); mk.append(m)
 	if not nova_ and n.u.get("acao", "") in ["mergulha", "grita"]: var m := _tela(n.u.pos); m.tipo = "perigo"; m.k = n.u.k if n.u.acao == "mergulha" else 0.1; mk.append(m)
-	var ch: Variant = null; if n.chefe != null and n.chefe.acao != "morre" and not n.etapa in [E.FUGA, E.ESCOLHA, E.ULTIMA]: ch = {"nome": _nome_chefe(n.chefe.tipo)[0], "vida": maxf(0, n.chefe.vida / n.chefe.vida_max), "aberta": n._guarda_aberta()}
+	var ch: Variant = null; if n.chefe != null and n.chefe.acao != "morre" and not n.etapa in [E.FUGA, E.ESCOLHA, E.ULTIMA, E.REI]: ch = {"nome": _nome_chefe(n.chefe.tipo)[0], "vida": maxf(0, n.chefe.vida / n.chefe.vida_max), "aberta": n._guarda_aberta()}
 	var tam := get_viewport().get_visible_rect().size; var it: String = pn[1]; if not nova_ and (n.pode_acender() or n.inter > 0): it = "Segure para acordar a flor"
-	var d := {"vida": h.vida / h.vida_max, "vida_max": h.vida_max / 20.0, "lume": h.lume / h.lume_max, "aceso": h.aceso, "investida_pronta": 1.0 - h.inv_cd / h.inv_cd_max, "carga": h.carga, "ambar": n.ambar, "pode_evoluir": n.pode_comprar() and not n.etapa in [E.ESCOLHA, E.ULTIMA], "calado": n.etapa == E.ESCOLHA, "nova_pronta": (1.0 - h.nova_cd / 2.6) if h.lume >= n.custo_nova() else minf(0.98, h.lume / n.custo_nova()), "rasante": h.rasante, "sequencia": n.seq, "ameaca": n.ameaca if not (n is Fase and n.chefe != null and n.exposto < 0.02 and n.chefe.acao != "olhos") else 0.0, "exposto": n.exposto, "sem_aviso": n.etapa == E.FUGA, "escondido": n.escondido, "onda": n.onda if n.etapa == E.ONDAS else 0, "ondas": 0 if n.sem_fim else (3 if not n is Fase else (_T().ondas[mini(n.nf - 1, n.n_acesas())] as Array).size()), "restam": n.bichos.size() + n._pend.size() if n.etapa == E.ONDAS else 0, "flor": clampf(n.flor_vida / 100.0, 0, 1) if n.etapa == E.ONDAS and not n.sem_fim else -1.0, "chefe": ch, "marcadores": mk, "mira": tam * Vector2(0.5, 0.44), "mira_quente": n.quente(), "objetivo": ob, "interagir": it, "interagir_k": pn[2] if nova_ else n.inter}
+	var d := {"vida": h.vida / h.vida_max, "vida_max": h.vida_max / 20.0, "lume": h.lume / h.lume_max, "aceso": h.aceso, "investida_pronta": 1.0 - h.inv_cd / h.inv_cd_max, "carga": h.carga, "ambar": n.ambar, "pode_evoluir": n.pode_comprar() and not n.etapa in [E.ESCOLHA, E.ULTIMA, E.REI], "calado": n.etapa == E.ESCOLHA, "nova_pronta": (1.0 - h.nova_cd / 2.6) if h.lume >= n.custo_nova() else minf(0.98, h.lume / n.custo_nova()), "rasante": h.rasante, "sequencia": n.seq, "ameaca": n.ameaca if not (n is Fase and n.chefe != null and n.exposto < 0.02 and n.chefe.acao != "olhos") else 0.0, "exposto": n.exposto, "sem_aviso": n.etapa == E.FUGA, "escondido": n.escondido, "onda": n.onda if n.etapa == E.ONDAS else 0, "ondas": 0 if n.sem_fim else (3 if not n is Fase else (_T().ondas[mini(n.nf - 1, n.n_acesas())] as Array).size()), "restam": n.bichos.size() + n._pend.size() if n.etapa == E.ONDAS else 0, "flor": clampf(n.flor_vida / 100.0, 0, 1) if n.etapa == E.ONDAS and not n.sem_fim else -1.0, "chefe": ch, "marcadores": mk, "mira": tam * Vector2(0.5, 0.44), "mira_quente": n.quente(), "objetivo": ob, "interagir": it, "interagir_k": pn[2] if nova_ else n.inter}
 	ui.quadro(d, dt)
 func _flor_de(p: Vector3) -> int:
 	var m := 0; for k in n.nf: if Vector2(p.x, p.z).distance_to(Mapa.FLORES[k]) < Vector2(p.x, p.z).distance_to(Mapa.FLORES[m]): m = k
@@ -515,7 +539,7 @@ func _climax(dt: float) -> void:
 		E.FUGA: tema = "chefe"; inte = 1.0
 		E.AMANHECE: tema = "amanhecer"
 		E.MORTO: tema = ""
-		_: tema = "espreita" if not n.u.is_empty() and n.u.acao != "voa" else ("combate" if _luta_t > 0 and n.etapa == E.VOO else "voo"); inte = 0.3 if tema == "combate" else 0.0
+		_: tema = "espreita" if not n.u.is_empty() and n.u.acao != "voa" else ("combate" if _luta_t > 0 and n.etapa == E.VOO else "calma" if n.etapa == E.VOO and not n.sem_fim and (n.pegas < ceili(n.preciso * 0.6) or _tema == "calma" and n.pegas < n.preciso) else "voo"); inte = 0.3 if tema == "combate" else 0.0
 	if n is Fase:
 		var ct := _terras.climax(); if modo == Modo.PASSAGEM or modo == Modo.FINAL: return
 		if not ct.is_empty(): tema = ct[0]; inte = ct[1]
@@ -570,11 +594,43 @@ func _texto(k: String) -> String:
 	return dados.dicas.get(k + "_c", dados.dicas[k]) if _controle() else dados.dicas[k]
 func _diz(k: String, s := 6.0) -> bool:
 	if _ditas.has(k) or _dica_t > 0: return false
-	_ditas[k] = true; _dica_t = s + 0.8; ui.dica(_texto(k), s); return true
+	_ditas[k] = true; _dica_t = s + 0.8; ui.dica(_texto(k), s); _guia_dica(k); return true
+# ---- a guia: a voz ensina, e uma luz aparece com ela
+var _guia: Guia; var _fala_guia := ""; var _guia_t := {}; var _parado := 0.0; var _marco := ""
+## a voz não lê tecla: ou há uma frase própria em `guia.dicas`, ou ela lê a dica inteira
+func _guia_dica(k: String) -> void:
+	var G: Dictionary = dados.guia.dicas; var t: String = ""; var nome: String = Mapa.NOMES[Mapa.mundo]
+	if G.has(nome + "." + k): t = G[nome + "." + k]
+	elif n is Fase and _T().dicas.has(k): t = _T().dicas[k]
+	else: t = G.get(k, "")
+	if t == "" or _demo: return
+	if k in ["apagar", "olhos", "bebe", "tecela"]: _fila_voz.clear()
+	if _voz != null and _voz.playing and not k in ["apagar", "olhos", "bebe", "tecela"]: return # não atropela a história; a dica escrita está na tela
+	_fala_guia = t; _narra(t) # a dica escrita, com a tecla, já está na tela: não se escreve duas vezes
+## frases que podem voltar: cada uma tem o seu descanso, e entre duas quaisquer passam ao menos 11 segundos
+func _guia_diz(k: String, descanso: float) -> void:
+	if _demo or _t < float(_guia_t.get(k, 0.0)) or _t < float(_guia_t.get("", 0.0)) or _voz != null and _voz.playing or not _fila_voz.is_empty(): return
+	var l: Array = dados.guia.sempre[k]; var i := int(_guia_t.get(k + "#", 0)); _guia_t[k + "#"] = i + 1; _guia_t[k] = _t + descanso * (1.0 + 0.5 * i); _guia_t[""] = _t + 11.0; _fala_guia = l[i % l.size()]; ui.legenda(_fala_guia, 3.6); _narra(_fala_guia)
+func _guia_atenta(dt: float) -> void:
+	var h: Dictionary = n.h; var E := Noite.Etapa; var m := "%d %d %d" % [n.etapa, n.n_acesas(), n.pegas]; _parado = _parado + dt if m == _marco else 0.0; var novo := m != _marco; _marco = m
+	if h.vida < h.vida_max * 0.28 and n.etapa in [E.ONDAS, E.CHEFE, E.VOO]: _guia_diz("ferido", 45.0)
+	if n.etapa == E.VOO:
+		if n.pegas >= n.preciso and n.u.is_empty() and _parado > 1.6: _guia_diz("cheia", 150.0)
+		if _parado > 75.0 and n.u.is_empty() and n.bichos.is_empty(): _guia_diz("perdido", 60.0)
+	elif n.etapa == E.ONDAS:
+		if n.flor_vida < 38.0: _guia_diz("flor_fraca", 30.0)
+		elif _parado > 4.0 and not novo: _guia_diz("defenda", 200.0)
+	elif n.etapa == E.CHEFE and n.chefe != null and float(n.chefe.get("brecha", 0.0)) > 0.6: _guia_diz("brecha", 50.0)
+	if h.lume < h.lume_max * 0.10 and n.etapa in [E.ONDAS, E.VOO, E.CHEFE] and h.aceso: _guia_diz("lume", 90.0)
+func _guia_luz(dt: float) -> void:
+	if _guia == null: return
+	var fala := _fala_guia != "" and modo == Modo.JOGO and (_voz != null and _voz.playing or ui.legenda_atual() == _fala_guia); if not fala and (_voz == null or not _voz.playing): _fala_guia = ""
+	_guia.mostrar(fala, heroi.global_position, n.objetivo(), cam.global_transform, dt)
 ## ensina só o que faz falta, na hora em que faz falta
 func _aulas(dt: float) -> void:
 	_dica_t -= dt; if modo == Modo.JOGO: _fila_da_voz(dt)
-	if modo != Modo.JOGO or n.sem_fim: return
+	_guia_luz(dt); if modo != Modo.JOGO or n.sem_fim: return
+	_guia_atenta(dt)
 	if n is Fase: _terras.aulas()
 	var h: Dictionary = n.h; if n.etapa == Noite.Etapa.VOO and n.u.is_empty() and n.n_acesas() == 0 and not n is Fase:
 		if h.t > 0.8: _diz("voar", 5.0)
@@ -647,7 +703,9 @@ func _eventos() -> void:
 			"pisco_salva": fx.solta("renasce", p); fx.solta("nova", p, d, 0.8); _pisco.evento("da_luz"); heroi.evento("renasce"); toca.call("pisco_da_luz", p); clima.clarao(p, Color(0.8, 1.0, 0.45), 1.8); _alvo_ritmo = 0.3; _ritmo = 0.3; _lento = 1.0; _conta("O Pisco segurou ele no ar.", 3.0)
 			"companheira_tiro": toca.call("pisco_tiro_%d" % _rg.randi_range(1, 3), p); fx.solta("tiro", p, d)
 			"chefe":
-				var t: String = n.chefe.tipo; ui.aviso(_nome_chefe(t)[0], F[t][1], 4.5); _narra(F[t][1]); toca.call("golpe_chao", p); cam.treme(0.5); fx.solta("golpe_chao", p, Vector3.UP, 1.2)
+				var t: String = n.chefe.tipo; if not mudo and _apresenta(t): return
+				ui.aviso(_nome_chefe(t)[0], F[t][1], 4.5); if not _vistos.has(t): _narra(F[t][1])
+				toca.call("golpe_chao", p); cam.treme(0.5); fx.solta("golpe_chao", p, Vector3.UP, 1.2)
 			"chefe_dano":
 				fx.solta("impacto", p, (n.h.pos - p).normalized(), 1.0 + v)
 				if _t - float(_vis.get("dor", -9.0)) > (0.4 if n is Fase else 0.0): # tiro em rajada não pode deixar o bicho sempre desbotado

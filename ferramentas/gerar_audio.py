@@ -150,15 +150,16 @@ def limitar(x, teto=-1.5, circ=False, solta=.09):
     g = _ganho_lim(maximum_filter1d(w, 2 * k + 1), t, 1 / (solta * SR))
     g = np.convolve(g, np.ones(k) / k, 'same'); g = np.minimum(g, 1); return x * (g[n:2 * n] if circ else g[:n])
 def satura(x, g): return np.tanh(x * g) / np.tanh(g)
+FFMPEG = os.environ.get('FFMPEG', 'ffmpeg')
 def salvar(nome, x, pico=None, q=3.0, alvo=None, circ=False, teto=-1.5):
     """pico em dBFS (efeitos) ou alvo em LUFS (trilha e ambiente). Ogg Vorbis 44,1 kHz."""
     x = np.atleast_2d(np.asarray(x, float))
     if alvo is not None: x = limitar(x * db(alvo - lufs(x)), teto, circ)
     if pico is not None: x = x / (np.abs(x).max() + 1e-12) * db(pico)
     os.makedirs(OUT, exist_ok=True)
-    with tempfile.NamedTemporaryFile(suffix='.wav') as t:
-        wavfile.write(t.name, SR, x.T.astype(np.float32))
-        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', t.name, '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact', '-c:a', 'libvorbis', '-q:a', str(q), f'{OUT}/{nome}.ogg'], check=True)
+    with tempfile.TemporaryDirectory() as pasta:  # uma pasta, e não um arquivo aberto: no Windows ninguém mais abre um arquivo temporário aberto
+        tmp = os.path.join(pasta, 'a.wav'); wavfile.write(tmp, SR, x.T.astype(np.float32))
+        subprocess.run([FFMPEG, '-y', '-loglevel', 'error', '-i', tmp, '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact', '-c:a', 'libvorbis', '-q:a', str(q), f'{OUT}/{nome}.ogg'], check=True)
     print(f'{nome:22s} {x.shape[1] / SR:6.2f} s  {"estéreo" if len(x) > 1 else "mono   "}  {lufs(x):6.1f} LUFS  pico {20 * np.log10(np.abs(x).max() + 1e-9):5.1f}  {os.path.getsize(f"{OUT}/{nome}.ogg") / 1024:6.0f} KB', flush=True)
 
 # ------------------------------------------------------------------ espaço: a mata grande

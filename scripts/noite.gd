@@ -3,7 +3,7 @@ extends RefCounted
 ## A regra inteira do jogo, sem nada de tela: voo, combate, ondas, espreita do Urutau, chefes e final. 60 passos por segundo.
 ## Tela, robô de teste e modo sem fim usam esta classe. Eventos do passo em `ev`: [nome, posição, direção, valor].
 const DT := 1.0 / 60.0
-enum Etapa { VOO, ONDAS, CHEFE, MELHORIA, FINAL, FUGA, AMANHECE, MORTO, LUME, VENCIDA, ESCOLHA, ULTIMA }
+enum Etapa { VOO, ONDAS, CHEFE, MELHORIA, FINAL, FUGA, AMANHECE, MORTO, LUME, VENCIDA, ESCOLHA, ULTIMA, REI }
 const TIPOS := {"mutuca": {"vida": 14.0, "raio": 0.45, "vel": 15.0, "dano": 9.0, "gotas": 1}, "vespa": {"vida": 38.0, "raio": 0.8, "vel": 13.0, "dano": 18.0, "gotas": 2}, "bombardeiro": {"vida": 70.0, "raio": 1.2, "vel": 7.0, "dano": 12.0, "gotas": 4}, "bruxa": {"vida": 48.0, "raio": 1.1, "vel": 10.0, "dano": 0.0, "gotas": 4},
 	"libelula": {"vida": 44.0, "raio": 1.1, "vel": 19.0, "dano": 17.0, "gotas": 3}, "barata": {"vida": 95.0, "raio": 1.5, "vel": 9.0, "dano": 14.0, "gotas": 4}, "gafanhoto": {"vida": 62.0, "raio": 1.3, "vel": 10.0, "dano": 19.0, "gotas": 3}, "abelha": {"vida": 26.0, "raio": 0.7, "vel": 14.0, "dano": 12.0, "gotas": 2}, "aranhinha": {"vida": 40.0, "raio": 0.9, "vel": 9.0, "dano": 15.0, "gotas": 2}, "aleluia": {"vida": 6.0, "raio": 0.4, "vel": 16.0, "dano": 6.0, "gotas": 1}}
 const IDEAL := {"mutuca": 7.0, "vespa": 15.0, "bombardeiro": 18.0, "bruxa": 9.5, "libelula": 20.0, "abelha": 9.0}; const PREPARA := {"mutuca": 0.42, "vespa": 0.85, "bombardeiro": 0.95, "libelula": 0.62, "abelha": 0.55}; const ATACA := {"mutuca": 0.55, "vespa": 0.62, "bombardeiro": 0.5, "libelula": 0.75, "abelha": 0.5}; const BOTE := {"mutuca": 25.0, "vespa": 47.0, "libelula": 54.0, "abelha": 30.0}; const NA_FLOR := {"mutuca": 0.55, "vespa": 0.25, "bombardeiro": 0.7, "bruxa": 0.0, "libelula": 0.2, "barata": 0.5, "gafanhoto": 0.35, "abelha": 0.4, "aranhinha": 0.35, "aleluia": 0.5}
@@ -50,7 +50,7 @@ func _compra_tudo() -> void:
 		var m := ""; for r: String in arv: if custo(r) >= 0 and (m == "" or custo(r) < custo(m)): m = r
 		if m == "" or not compra(m): return
 ## a aparência que a evolução dá ao besouro, para o modelo
-func forma() -> Dictionary: var m := mudas / 5.0; return {"chifre": minf(1.0, m * 0.6 + ramo("chifre") * 0.12), "casca": minf(1.0, m * 0.6 + ramo("casca") * 0.12), "asa": minf(1.0, m * 0.6 + ramo("asas") * 0.12), "lanterna": minf(1.0, m * 0.6 + ramo("lanterna") * 0.12), "ouro": 1.0 if mudas >= 5 else 0.0, "estilo": estilo, "mestre": 1.0 if estilo != "" and mestre(estilo) else 0.0}
+func forma() -> Dictionary: var m := mudas / 5.0; return {"chifre": minf(1.0, m * 0.6 + ramo("chifre") * 0.12), "casca": minf(1.0, m * 0.6 + ramo("casca") * 0.12), "asa": minf(1.0, m * 0.6 + ramo("asas") * 0.12), "lanterna": minf(1.0, m * 0.6 + ramo("lanterna") * 0.12), "rei": 1.0 if etapa == Etapa.REI else 0.0, "estilo": estilo, "mestre": 1.0 if estilo != "" and mestre(estilo) else 0.0}
 func n_acesas() -> int: return acesas.count(true)
 func progresso() -> float:
 	var s := 0.0; for a in abert: s += a
@@ -217,7 +217,7 @@ func _explode(p: Vector3, r: float, dano: float) -> void:
 	for b in bichos: if b.acao != "morre" and b.pos.distance_to(p) < r: _fere(b, dano, (b.pos - p).normalized())
 func machuca(dano: float, de: Vector3, forca := 9.0) -> bool:
 	if h.imune > 0 and h.esq > 0.0: _esquiva(de)
-	if h.imune > 0 or etapa in [Etapa.MORTO, Etapa.AMANHECE, Etapa.MELHORIA, Etapa.ESCOLHA, Etapa.ULTIMA]: return false
+	if h.imune > 0 or etapa in [Etapa.MORTO, Etapa.AMANHECE, Etapa.MELHORIA, Etapa.ESCOLHA, Etapa.ULTIMA, Etapa.REI]: return false
 	if tem("escudo") > 0 and float(h.get("escudo", 0.0)) >= 1.0: h["escudo"] = 0.0; h.imune = 0.6; _e("escudo_quebra", h.pos, (de - h.pos).normalized()); return false
 	h.vida -= dano * [0.5, 1.0, 1.55][dific] * (lerpf(1.0, 1.3, _grau()) if chefe != null else 1.0) * (0.85 if estilo == "muralha" else 1.0) * (0.88 if ramo("casca") >= 2 else 1.0) * (0.9 if mudas >= 2 else 1.0); h.imune = 0.75; h.calmo = 0.0; h.carga = 0.0; _espeta = mudas >= 2; h.tranco = ((h.pos as Vector3) - de).normalized() * forca; seq = 0; _e("dano", h.pos, (de - h.pos).normalized(), dano)
 	if h.vida <= 0 and pisco_aqui() and h.pisco_ok: h.pisco_ok = false; h.vida = h.vida_max * 0.45; h.imune = 2.4; h.lume = h.lume_max; _e("pisco_salva", h.pos); return true
@@ -225,7 +225,7 @@ func machuca(dano: float, de: Vector3, forca := 9.0) -> bool:
 	return true
 ## desviar com a investida bem na hora do golpe: devolve lume, dá força por um instante e faz o chefe abrir a guarda
 func _esquiva(de: Vector3) -> void:
-	if h.esq_cd > 0.0 or etapa in [Etapa.MORTO, Etapa.AMANHECE, Etapa.MELHORIA, Etapa.ESCOLHA, Etapa.ULTIMA]: return
+	if h.esq_cd > 0.0 or etapa in [Etapa.MORTO, Etapa.AMANHECE, Etapa.MELHORIA, Etapa.ESCOLHA, Etapa.ULTIMA, Etapa.REI]: return
 	h.esq_cd = 0.9; h.lume = minf(h.lume_max, h.lume + 15.0); h.foco = 2.5; _e("esquiva", h.pos, (de - h.pos).normalized()); _brecha(2.4 if estilo == "muralha" else 1.3)
 	if estilo == "vendaval": freio = 2.2 if mestre("vendaval") else 1.4
 	if estilo == "muralha":

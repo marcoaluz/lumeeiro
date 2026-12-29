@@ -579,7 +579,7 @@
     "barata": "Barata-d'água cospe de longe e bote de perto. Chifre nela."
    },
    "conta": [
-    "Me contaram que ele perguntou ao brejo para onde o Breu tinha ido. O brejo não quis falar.",
+    "Ele perguntou ao brejo para onde o Breu tinha ido. O brejo não quis falar.",
     "Na lama, marcas de oito patas. E o risco comprido de uma cauda.",
     "Três luzes na água. O fundo se mexeu."
    ]
@@ -1288,7 +1288,7 @@
    ],
    "escolha": {
     "titulo": "O Pisco oferece toda a luz dele",
-    "sub": "Só ela acaba com o Breu. O besouro não volta dela.",
+    "sub": "Só ela alcança o Breu. O besouro pode não voltar dela.",
     "aceita": "Segure para aceitar a luz",
     "recusa": "Ainda não",
     "fala": [
@@ -1321,11 +1321,67 @@
     "ferrao": "Saia do círculo: se o ferrão cravar na madeira, ele fica preso.",
     "apaga": "Ele vai apagar a sua lanterna. Atravesse a onda com a investida.",
     "devora": "Ele cura comendo as lanternas. Voe até lá e solte o clarão nele."
-   }
+   },
+   "rei": [
+    [
+     [
+      1.4,
+      "A luz dele acabou antes da noite."
+     ],
+     [
+      5.0,
+      "Os dois caíram."
+     ]
+    ],
+    [
+     [
+      0.9,
+      "Foi no escuro que ele se lembrou."
+     ]
+    ],
+    [
+     [
+      0.8,
+      "Da irmã, contando vaga-lumes."
+     ],
+     [
+      3.8,
+      "Do pai, voando na frente."
+     ],
+     [
+      6.8,
+      "E da mãe, que nunca apagou a lanterna."
+     ],
+     [
+      10.6,
+      "Era eu, filho. Sou eu desde o começo."
+     ]
+    ],
+    [
+     [
+      0.6,
+      "Cada flor que você acendeu guardou um pouco de luz para você."
+     ]
+    ],
+    [
+     [
+      0.8,
+      "Agora levanta."
+     ],
+     [
+      4.6,
+      "Levanta, meu rei."
+     ]
+    ]
+   ],
+   "golpe": [
+    "Besouro Rei",
+    "Um golpe só. Por todos nós."
+   ]
   }
  },
  "conta": [
-  "Me contaram que a primeira flor abriu devagar, como quem ainda não sabe se é de manhã.",
+  "A primeira flor abriu devagar, como quem ainda não sabe se é de manhã.",
   "Cada flor que ele acendia, o Breu enxergava de longe. Era um recado: estou indo.",
   "Dizem que ele não falava. Só apontava o chifre e seguia o rastro.",
   "A mata pisou mais leve. Ele, não.",
@@ -1362,10 +1418,10 @@
   },
   {
    "id": "sol",
-   "nome": "Armadura de Sol",
+   "nome": "Casca de Brasa",
    "desc": "Mais vida, mais luz, e o seu brilho alcança mais longe no escuro.",
    "tecla": "",
-   "fala": "A última casca veio dourada. Ninguém volta igual de tão longe."
+   "fala": "A última casca veio escura, com brasa por dentro. Ainda faltava alguma coisa."
   }
  ],
  "evolucao": {
@@ -1485,32 +1541,32 @@
     "Foi a última coisa que aconteceu com ele."
    ]
   ],
-  "colo": [
+  "adeus": [
    [
     1.6,
-    "O besouro caiu devagar."
+    "Ele desceu devagar. Vivo."
    ],
    [
-    5.6,
-    "Eu segurei a mão dele."
+    5.2,
+    "O pai dele não disse nada. Nunca foi de falar."
    ],
    [
-    10.0,
-    "Era pequeno demais para segurar um besouro. Segurei assim mesmo."
+    10.6,
+    "Eu deixava a lanterna acesa até o último voltar."
    ],
    [
-    17.4,
-    "Ele perguntou se tinha dado certo."
+    16.0,
+    "O último voltou."
    ],
    [
-    21.6,
-    "Eu pisquei. Era só isso que eu sabia dizer."
+    19.6,
+    "Agora eu posso apagar a minha."
    ]
   ],
   "seiva": [
    [
     1.0,
-    "A luz não foi embora com ele. Subiu."
+    "A luz que sobrou, ele não guardou. Soltou."
    ]
   ],
   "manha": [
@@ -1536,15 +1592,15 @@
   "estatua": [
    [
     0.8,
-    "No meio dele, fizemos o besouro de âmbar."
+    "No meio dele, os vaga-lumes fizeram um besouro de âmbar."
    ],
    [
-    5.6,
-    "Âmbar guarda luz por milhões de anos. Eu perguntei."
+    6.0,
+    "Ele achou o chifre grande demais."
    ],
    [
-    12.0,
-    "Toda noite, sou eu que acendo."
+    10.4,
+    "Toda noite, é o rei quem acende."
    ]
   ],
   "ovo": [
@@ -1559,6 +1615,12 @@
    [
     11.6,
     "Mas já pediu para carregar."
+   ]
+  ],
+  "nome": [
+   [
+    4.4,
+    "Boa noite, meu filho."
    ]
   ]
  },
@@ -1587,5 +1649,177 @@
    "desc": "A fagulha queima mais de longe, e a cada cinco sai uma lança. O chifre enfraquece.",
    "mestre": "O clarão abre a guarda do chefe."
   }
+ },
+ "guia": {
+  "dicas": {
+   "voar": "Abra as asas. Eu estou aqui com você.",
+   "semente": "Está vendo aquela luz? Três sementes acordam uma flor.",
+   "subir": "Suba quando o chão assustar.",
+   "rasante": "Voe rente à casca. A mata empurra quem não tem medo.",
+   "tiro": "Eles vieram apagar a flor. Queime um por um.",
+   "investir": "Abaixe o chifre e atravesse.",
+   "nova": "A lanterna está cheia demais. Solte tudo de uma vez.",
+   "apagar": "Ele caça pela luz. Apague a lanterna, e fique quieto.",
+   "acender": "Passou. Pode acender.",
+   "bombardeiro": "Aquele ali é duro na frente. Dê a volta.",
+   "bruxa": "A bruxa bebe a sua luz. Vá nela primeiro.",
+   "olhos": "Agora. Os olhos dele.",
+   "carga": "Segure o voo um pouco mais, e só então solte.",
+   "ambar": "Âmbar é luz antiga. Deixe ela te fazer mais forte.",
+   "pepita": "Tem âmbar pingando da madeira. Não passe reto.",
+   "esquiva": "Espere o golpe chegar, e mergulhe nele. É aí que o vigia se abre.",
+   "estilo": "Você já pode escolher que tipo de besouro vai ser.",
+   "copa.bebe": "Ela está bebendo a sua luz. Apague a lanterna."
+  },
+  "sempre": {
+   "cheia": [
+    "Três luzes. Agora leve até a flor.",
+    "Ela está esperando por você. Vá."
+   ],
+   "defenda": [
+    "Fique na frente dela.",
+    "Não se afaste da flor."
+   ],
+   "flor_fraca": [
+    "A flor está se fechando. Volte para ela.",
+    "Ela não aguenta sozinha."
+   ],
+   "ferido": [
+    "Você está rachando. Recue um instante.",
+    "Respire. Espere a hora."
+   ],
+   "lume": [
+    "Sua luz está no fim. Voe rente ao chão, e ela volta."
+   ],
+   "perdido": [
+    "Por aqui. Siga a minha luz.",
+    "Olhe em volta. A luz está chamando."
+   ],
+   "brecha": [
+    "Agora. Bata agora."
+   ]
+  }
+ },
+ "vigias": {
+  "louva": [
+   [
+    [
+     0.7,
+     "Ela reza com as facas na mão."
+    ]
+   ],
+   [
+    [
+     0.7,
+     "Não acredite na reza. Espere ela cansar."
+    ]
+   ],
+   []
+  ],
+  "lacraia": [
+   [
+    [
+     0.7,
+     "Cem pernas, e nenhuma pressa."
+    ]
+   ],
+   [
+    [
+     0.7,
+     "Quando ela parar, é a sua vez."
+    ]
+   ],
+   []
+  ],
+  "urutau": [
+   [
+    [
+     0.7,
+     "Foi ele quem ficou olhando, na noite em que tudo se apagou."
+    ]
+   ],
+   [
+    [
+     0.7,
+     "Agora olhe de volta."
+    ]
+   ],
+   []
+  ],
+  "sapo": [
+   [
+    [
+     0.7,
+     "O brejo tem boca."
+    ]
+   ],
+   [
+    [
+     0.7,
+     "Quando o papo encher, atravesse o som."
+    ]
+   ],
+   []
+  ],
+  "teiu": [
+   [
+    [
+     0.7,
+     "Ele deitou em cima do sol, para ninguém mais ter."
+    ]
+   ],
+   [
+    [
+     0.7,
+     "Não deixe ele esquentar."
+    ]
+   ],
+   []
+  ],
+  "aranha": [
+   [
+    [
+     0.7,
+     "Ela não enxerga. Ela escuta você pelo fio."
+    ]
+   ],
+   [
+    [
+     0.7,
+     "E tem alguém preso ali dentro."
+    ]
+   ],
+   []
+  ],
+  "mariposa": [
+   [
+    [
+     0.7,
+     "Ela já amou a luz. Depois aprendeu a beber."
+    ]
+   ],
+   [
+    [
+     0.7,
+     "Apague-se, e ela engasga."
+    ]
+   ],
+   []
+  ],
+  "breu": [
+   [
+    [
+     0.7,
+     "Foi aqui que a nossa luz acabou."
+    ]
+   ],
+   [
+    [
+     0.7,
+     "É aqui que ela volta."
+    ]
+   ],
+   []
+  ]
  }
 }

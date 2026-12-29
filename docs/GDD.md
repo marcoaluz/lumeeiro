@@ -6,7 +6,9 @@ Os **lumeeiros** eram besouros que carregavam a luz; os **vaga-lumes** faziam a 
 
 Ele parte por vingança. No meio do caminho, dentro do vidro da Tecelã, encontra o último vaga-lume, o **Pisco**, e deixa de estar só. Na Copa o Breu leva o Pisco para o oco da Árvore, a antiga casa da colônia. Lá embaixo o besouro descobre que o Breu se refaz no escuro. O Pisco oferece toda a luz que tem. É luz demais para um besouro. Quem joga decide a hora.
 
-O narrador é um só. Conta de ouvir dizer até a gruta, e de quem viu dali em diante. No fim se entende por quê: é o Pisco, velho, contando.
+A luz emprestada não basta: o besouro cai junto com o Breu. É aí que a família dele volta, feita de luz, e a mata que ele reacendeu devolve um pouco do que recebeu. Ele se levanta como o **Besouro Rei**, dourado, com um golpe só. E vive.
+
+Quem narra é uma voz só, de mulher. Ela conta, ensina e avisa, e uma luz pequena aparece perto dele quando ela fala. No fim se entende por quê: é a mãe, que deixava a lanterna acesa até o último voltar.
 
 **Falas-chave.** "Eles não faziam luz. Carregavam." (abertura) volta em "Ele não faz luz. Besouro não faz. Mas já pediu para carregar." (última frase do jogo). "O pai foi o primeiro a voar contra o Breu. Não para ganhar. Para dar tempo." prepara o sacrifício.
 
@@ -17,7 +19,9 @@ O narrador é um só. Conta de ouvir dizer até a gruta, e de quem viu dali em d
 | Troca de casca | depois de cada chefe de terra | 9 s |
 | O resgate do Pisco | depois da Tecelã | 34 s |
 | O rapto | quando a Flor-Mãe começa a abrir | 33 s |
-| O final | depois da última luz | cerca de 2 min |
+| Um vigilante | antes de cada chefe, uma vez por jornada | até 15 s |
+| O Besouro Rei | quando a última luz acaba | cerca de 50 s |
+| O final | depois do último golpe | cerca de 2 min |
 
 Dois toques pulam qualquer uma.
 

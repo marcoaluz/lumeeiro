@@ -58,6 +58,11 @@ func mostrar(e: Dictionary, dt: float) -> void:
 	_m.set_instance_shader_parameter("pose", Vector4(_fase, passo * (1.15 if bebe else 0.85) + 0.8 * tr * float(bebe), _ar, _cai)); _m.set_instance_shader_parameter("cabeca", Vector4(_cab.x, _cab.y, _cab.z, abre)); _m.set_instance_shader_parameter("cara", Vector4(b, _tom, fecha, clampf(0.25 * _olha + 0.75 * gosto, 0.0, 1.0) * vivo)); _m.set_instance_shader_parameter("jeito", Vector4(clampf(0.75 + 0.35 * _olha + 0.4 * susto + 0.25 * gosto - 0.5 * tr, 0.0, 1.2) * vivo, 0.10 * sin(t * 1.9) * vivo - 0.10 * gosto + 0.18 * _ar, clarao, _acaso))
 	_asas.visible = _ar > 0.05; if _asas.visible: _asas.set_instance_shader_parameter("asa", Vector4(0.90 * _ar, 0.35, _acaso * 6.0, _ar)); _asas.set_instance_shader_parameter("asa2", Vector4(0.0, 0.42, b, 0.0))
 	var br := b + clarao; _halo.visible = br > 0.03; _halo.set_instance_shader_parameter("cor", Vector4(1.0, 0.40, 0.07, 0.24 * br)); if _luz != null and com_luz: _luz.light_energy = 2.2 * br * float(TAM[tipo]); _luz.visible = br > 0.02
+## vira alma: só luz dourada. v 0..1 é o quanto ela está presente (junta-se e desfaz-se em grãos de luz)
+var _mal: ShaderMaterial
+func alma(v: float) -> void:
+	if _mal == null: _mal = _mat("povo_corpo").duplicate(); _mal.set_shader_parameter("alma", 1.0); _m.material_override = _mal; _m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_mal.set_shader_parameter("presenca", v); visible = v > 0.01; _halo.scale = Vector3.ONE * maxf(v, 0.01)
 static func ovo() -> Node3D: var o := Ovo.new(); o.monta(); return o
 ## ovo de 1,2 de altura sobre o ninho; origem no chão. k 0..0,5 racha, 0,5..1 abre em pétalas e perde o alto; em 1 fica a tigela aberta
 class Ovo extends Node3D:
