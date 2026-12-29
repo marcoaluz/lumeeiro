@@ -50,6 +50,7 @@ Leitura: **Leve** e **Alta** são jogáveis. **Ultra** deixou de ser inviável, 
 | Pontilhado no chapéu dos cogumelos de perto | `mata_cogumelo.gdshader` | O relevo é lido da textura, ponto a ponto, e não mais de dois em dois pixels |
 | Cipós terminavam em toco cortado no ar | `ferramentas/cipos_ponta.gd`, `mata_semeia.py` | 91 cipós afinam até a ponta |
 | Memória não liberada ao fechar | `chefe_sapo.gd`, `chefe_teiu.gd` | Eram três nós criados e nunca usados. O aviso que ainda aparece é do próprio Godot: um script vazio também o mostra |
+| Ao sair, a janela sumia e o jogo ficava preso na memória, ou caía | `principal.gd`, `_encerra()` | Grava e encerra na hora: 0,2 s pelo botão e pelo X. A trava é do Godot 4.5.1 com o driver desta RX 580 |
 | O jogo não tinha voz | `assets/vozes/` | 238 frases gravadas |
 | Podia estar fácil demais | `noite.gd`, `fase.gd` | Os chefes sobem de dificuldade um a um (`testes/dureza_teste.gd`). Falta uma pessoa jogar no Difícil |
 | Sombra da flor-lampião cara na qualidade Alta | `terra_brejo_copa.gd` | Só existe no Ultra |

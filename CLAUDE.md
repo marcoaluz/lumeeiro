@@ -27,6 +27,8 @@ Jogo em Godot 4.5.1, GDScript, Forward+ (só PC). Textos e nomes em português.
 - `scripts/camera_voo.gd`, `semente_modelo.gd`, `heroi_modelo.gd`, `bicho_modelo.gd`, `chefe_modelo.gd`, `efeitos.gd`, `mata.gd`, `clima.gd`, `mar_de_copas.gd` (fuga e amanhecer) desenho. `interface*.gd` telas. `som.gd` som.
 - **Música**: `calma` é o ambiente longo de cada terra (`mus_calma*.ogg`, feito na música da ElevenLabs por `ferramentas/gerar_ambiente.py`, que também emenda o laço); toca enquanto se procura sementes e dá lugar a `voo` quando a flor está perto. `vigia`, `rei_memoria` e `rei` são compostas em `ferramentas/audio_guia.py` e batem no segundo da cena (a coroa em 12,6 s). No Windows, `FFMPEG` diz onde está o ffmpeg.
 - `scripts/dados.gd` opções, teclas (`PADRAO`; o que a pessoa trocou fica em `opcoes.teclas`, e `troca_tecla` nunca deixa ação sem tecla), vibração do controle (`vibra`) e salvamento (`user://lumeeiro.json`, com a gravação anterior em `.bak`).
+- **Sair**: quem joga sai por `Principal._encerra()`: grava e encerra o processo na hora. O `quit()` comum, com o jogo carregado numa placa de verdade, demora e trava dentro do driver; os testes ainda o usam, então um teste com janela pode ficar preso ao fechar (rode com `timeout`).
+- **Trailer**: `D:/DEV/lumeeiro/trailer-mata` tem os clipes, a fala própria e o montador (`roteiro.py` são os cortes, `pedaco.sh` renderiza de 10 em 10 s, um por vez: três juntos acabam com a memória).
 - `data/noite.json` flores, ondas, melhorias, textos, dicas e falas.
 - `docs/CONTRATO.md` e `docs/CONTRATO2.md` e `docs/CONTRATO3.md` (expansões; o 3 tem a história do Breu) formato dos estados que a regra entrega aos modelos. `docs/GDD.md` o desenho do jogo.
 

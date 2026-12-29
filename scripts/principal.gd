@@ -327,7 +327,7 @@ func _ir(t: String) -> void:
 		"opcoes": _volta_op = "pausa" if modo == Modo.PAUSA else "titulo"; modo = Modo.OPCOES if modo != Modo.PAUSA else modo; ui.opcoes(_volta_op)
 		"creditos": _volta_op = "titulo"; modo = Modo.CREDITOS; ui.creditos()
 		"foto": modo = Modo.FOTO; cam.solta = true; ui.foto_modo(true); _rato(false); _ajuda_foto(true); _alvo_foco = cam.global_position.distance_to(heroi.global_position)
-		"sair", "sair_jogo": _guarda_noite(); get_tree().quit()
+		"sair", "sair_jogo": _encerra()
 		"jogo", "voltar": _comeca_de_novo()
 		"renascer", "continuar": _renasce()
 func _renasce() -> void: n.renascer(); _ant = n.h.pos; _limpa_bichos(); cam.aponta((n.objetivo() - n.h.pos).normalized() * Vector3(1, 0.2, 1)); cam.corta(n.h.pos); _comeca()
@@ -785,7 +785,13 @@ func _quadro_foto(dt: float) -> void:
 func _foto(largura: int) -> void:
 	Som.tocar("foto"); var im: Image = await clima.foto(cam, largura); if im == null: im = get_viewport().get_texture().get_image()
 	var pasta := OS.get_system_dir(OS.SYSTEM_DIR_PICTURES); pasta = "user://fotos" if pasta == "" else pasta + "/Lumeeiro"; DirAccess.make_dir_recursive_absolute(pasta); var c := "%s/lumeeiro_%s_%d.png" % [pasta, Time.get_datetime_string_from_system().replace(":", "-"), largura]; im.save_png(c); ui.foto_salva(c)
-func _notification(q: int) -> void: if q == NOTIFICATION_WM_CLOSE_REQUEST: _guarda_noite()
+func _notification(q: int) -> void: if q == NOTIFICATION_WM_CLOSE_REQUEST: _encerra()
+## quem joga pediu para sair: grava e encerra o processo na hora. A saída comum do Godot, com o jogo carregado, leva uns 18 s com a janela já fechada e depois trava ou cai dentro do driver de vídeo
+## (visto na RX 580, Godot 4.5.1; um cubo sozinho fecha em 0,3 s): o jogo ficava na memória sem ninguém ver. Nada se perde, a gravação já está no disco. Os testes seguem com quit().
+func _encerra() -> void:
+	_guarda_noite()
+	if OS.has_feature("windows") and DisplayServer.get_name() != "headless": OS.kill(OS.get_process_id())
+	get_tree().quit()
 ## teste: a câmera entrou no herói? deu pulo? ficou dentro de alguma coisa?
 func _mede_camera() -> void:
 	if modo != Modo.JOGO or n.etapa == Noite.Etapa.MORTO or n.etapa == Noite.Etapa.AMANHECE: return
