@@ -12,7 +12,16 @@ var _h := {"pos": Vector3.ZERO, "dir": Vector3.FORWARD, "vel": Vector3.ZERO, "ve
 func comeca(principal: Node) -> void:
 	p = principal; _monta_tela(); p.ui.limpar(); p.ui.cinema = true; for t: String in p._chefes: p._chefes[t].visible = false
 	p.fx.projeteis([], 0.016); p.fx.fagulhas([], 0.016); p.fx.marcas([], 0.016); if p._halos != null: p._halos.visible_instance_count = 0
-	_ab.resize(Mapa.FLORES.size()); _ab.fill(1.0); _prepara(); _proximo()
+	_ab.resize(Mapa.FLORES.size()); _ab.fill(1.0); _prepara(); _cabe_a_voz(); _proximo()
+## com narração gravada, cada frase espera a anterior e o plano se estica até a última acabar: a câmera vai mais devagar em vez de parar no fim
+func _cabe_a_voz() -> void:
+	planos = planos.duplicate(true); textos = textos.duplicate(true)
+	for i in mini(planos.size(), textos.size()):
+		var livre := 0.0
+		for f: Array in textos[i]:
+			var c: String = p.voz_de(String(f[1]).replace("\n", " ")); if c == "": continue
+			f[0] = maxf(float(f[0]), livre); livre = float(f[0]) + (load(c) as AudioStream).get_length() + 0.3
+		if livre > 0.0: planos[i][1] = maxf(float(planos[i][1]), livre + 0.6)
 func _prepara() -> void: pass
 func quadro(dt: float) -> bool:
 	if _fim: return true

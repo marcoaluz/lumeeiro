@@ -5,6 +5,8 @@ Opções: --simular (só lista e conta caracteres)  --roteiro (escreve docs/ROTE
         --amostra 6 (grava só as 6 primeiras, para provar a voz antes de gastar crédito com o resto)
         --modelo eleven_v3 (mais expressivo e aceita direção de cena; o padrão é eleven_multilingual_v2, o mais estável)
         --ingles (a voz fala inglês, com as frases de data/narracao_en.json; a legenda continua em português)
+        --contada CAMINHO (o jeito escolhido pelo dono: grava cada cena de uma vez, como história contada, guarda o bruto em CAMINHO e corta por frase. Pede numpy, scipy e soundfile.
+                  Cena que já tem bruto não gasta de novo: apague o .wav dela para regravar)
         --pasta CAMINHO (grava em outro lugar; use nas amostras, para não deixar meia narração dentro do jogo)
 A chave fica só no .env ou na variável de ambiente. NUNCA a escreva em código, log ou relatório."""
 import hashlib,json,os,sys,urllib.request,urllib.error
@@ -55,6 +57,7 @@ def api(c,d=None):
 if '--listar' in A:
     for v in json.loads(api('voices'))['voices']: print(v['voice_id'],v['name'],v.get('labels'))
     sys.exit()
+if '--contada' in A: import narracao_contada; narracao_contada.faz(R_,dito,api,A[A.index('--voz')+1],A[A.index('--contada')+1],R+'/assets/vozes'); sys.exit()
 voz=A[A.index('--voz')+1] if '--voz' in A else sys.exit('Escolha a voz com --voz ID (veja as opções com --listar).')
 PV=A[A.index('--pasta')+1] if '--pasta' in A else R+'/assets/vozes'; os.makedirs(PV,exist_ok=True)
 modelo=A[A.index('--modelo')+1] if '--modelo' in A else 'eleven_multilingual_v2'; v3='multilingual' not in modelo

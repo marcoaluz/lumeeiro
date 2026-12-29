@@ -57,7 +57,7 @@ Leitura: **Leve** e **Alta** são jogáveis. **Ultra** deixou de ser inviável, 
 
 | Item | Serviço | Custo estimado | Opinião |
 |---|---|---|---|
-| Narração completa em inglês, com legenda em português: 156 frases, 7.180 caracteres | ElevenLabs | cerca de 7.200 dos 36 mil caracteres que restam no mês; espera a escolha da voz | **Vale muito**: é o que mais falta no jogo |
+| Narração completa em inglês, com legenda em português: 156 frases, 7.180 caracteres | ElevenLabs | **feita**, cerca de 7.600 caracteres | Voz B (grave e sussurrada), contada cena a cena, com eco no jogo |
 | 1 pedra de teste, no lugar e tamanho de uma do Campo | Meshy | **feita, 15 créditos** | A forma ficou ótima; a textura veio um cinza liso e foi descartada, usa-se o material de pedra do jogo |
 | Mais 4 formas de pedra (musgosa, rachada, laje, seixo), só a forma, sem textura | Meshy | **feitas, 20 créditos** | As 22 pedras do Campo usam agora as cinco formas, giradas; a colisão não mudou |
 | Casas da colônia e lampiões | Meshy | cerca de 75 créditos | **Não recomendo**: os atuais já estão bonitos e casam com o estilo |

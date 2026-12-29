@@ -134,6 +134,9 @@ func _barramentos() -> void:
 	for b: String in ["Perto", "Longe", "Ambiente", "Seco"]: var a := AudioEffectAmplify.new(); AudioServer.add_bus_effect(AudioServer.get_bus_index(b), a); _amps.append(a)
 	for r: Array in [["Perto", 0.55, 0.07, 1.0], ["Longe", 0.88, 0.34, 0.8]]:  # a mata devolve mais o que vem de longe
 		var v := AudioEffectReverb.new(); v.room_size = r[1]; v.damping = 0.62; v.wet = r[2]; v.dry = r[3]; v.spread = 1.0; v.hipass = 0.12; v.predelay_msec = 38.0; v.predelay_feedback = 0.18; AudioServer.add_bus_effect(AudioServer.get_bus_index(r[0]), v); _ecos.append(v)
+	# quem narra fala por cima da história: duas repetições baixas e escuras e uma sala grande, com a palavra seca na frente para se entender tudo
+	var vz := AudioServer.get_bus_index("Voz"); var dl := AudioEffectDelay.new(); dl.dry = 1.0; dl.tap1_active = true; dl.tap1_delay_ms = 260.0; dl.tap1_level_db = -15.0; dl.tap1_pan = -0.35; dl.tap2_active = true; dl.tap2_delay_ms = 520.0; dl.tap2_level_db = -20.0; dl.tap2_pan = 0.35; dl.feedback_active = true; dl.feedback_delay_ms = 520.0; dl.feedback_level_db = -13.0; dl.feedback_lowpass = 2600.0; AudioServer.add_bus_effect(vz, dl)
+	var sl := AudioEffectReverb.new(); sl.room_size = 0.86; sl.damping = 0.5; sl.wet = 0.20; sl.dry = 1.0; sl.spread = 1.0; sl.hipass = 0.16; sl.predelay_msec = 55.0; sl.predelay_feedback = 0.0; AudioServer.add_bus_effect(vz, sl)
 	var c := AudioEffectCompressor.new(); c.threshold = -15.0; c.ratio = 3.0; c.attack_us = 1500.0; c.release_ms = 160.0; c.gain = 2.5; AudioServer.add_bus_effect(AudioServer.get_bus_index("Efeitos"), c)
 	var l := AudioEffectHardLimiter.new(); l.ceiling_db = -1.0; l.release = 0.12; AudioServer.add_bus_effect(0, l)
 

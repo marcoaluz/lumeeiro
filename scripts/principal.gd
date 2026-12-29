@@ -544,10 +544,13 @@ func _comeca_final_cena() -> void:
 	else: _toca_cena(Epilogo.new(), _fim_de_tudo)
 func _fim_de_tudo() -> void:
 	modo = Modo.FINAL; Dados.jogo.venceu = true; Dados.jogo.completou = true; Dados.jogo.noite = {}; Dados.salvar(); _rato(false); ui.final(_placar)
-## narração opcional: se existir assets/vozes/<md5>.mp3 (ferramentas/gerar_vozes.py), toca junto com a legenda
+## narração opcional: se existir assets/vozes/<md5>.ogg ou .mp3 (ferramentas/gerar_vozes.py), toca junto com a legenda
+static func voz_de(t: String) -> String:
+	if t == "": return ""
+	for e: String in ["ogg", "mp3"]: var c := "res://assets/vozes/%s.%s" % [t.md5_text().left(10), e]; if ResourceLoader.exists(c): return c
+	return ""
 func _narra(t: String) -> void:
-	var c := "res://assets/vozes/%s.mp3" % t.md5_text().left(10)
-	if t == "" or not ResourceLoader.exists(c): return
+	var c := voz_de(t); if c == "": return
 	if _voz == null: _voz = AudioStreamPlayer.new(); _voz.bus = "Voz"; add_child(_voz)
 	_voz.stream = load(c); _voz.play(); Som.narra(_voz)
 ## legenda com voz. Se o narrador ainda está falando, espera a vez (no máximo duas frases na fila)
