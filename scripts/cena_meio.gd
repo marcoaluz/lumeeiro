@@ -100,7 +100,7 @@ func _p_desce(s: float, k: float, dt: float) -> void: # a luzinha verde some no 
 
 # ---------------------------------------------------------------- troca de casca, em qualquer lugar
 func _p_muda(s: float, k: float, _dt: float) -> void:
-	if _uma("f"): p.heroi.forma(_forma_nova) # a forma nova espera o estouro da casca
+	if s > 1.4 and _uma("f"): p.heroi.forma(_forma_nova) # antes disso ela cresceria com a casca velha inteira; daqui em diante, espera o estouro da casca
 	var m := clampf((s - 1.4) / 4.4, 0, 1); _h.mais = {"muda": m if s < 6.4 else 0.0}; _h.brilho = 1.0 - 0.5 * sin(clampf(m, 0, 1) * PI); _h.vel = Vector3.ZERO
 	if s > 1.4 and _uma("r"): Som.tocar("muda_racha", _h.pos)
 	if m >= 0.5 and not _estouro: _estouro = true; Som.tocar("muda_estoura", _h.pos); p.fx.solta("impacto_casca", _h.pos, Vector3.UP, 2.2); p.fx.solta("melhoria", _h.pos); p.clima.clarao(_h.pos, Color(1, 0.75, 0.4), 1.6); _treme_v = 0.5

@@ -34,12 +34,28 @@ func _estilo(dados: Dictionary, e: String, ramo: String) -> void:
 	var fechada := n._sente(); n.h.imune = 0.3; n.h.esq = 0.3; var v: float = n.h.vida; n.machuca(30, c.pos); r.append(n._guarda_aberta() and n._sente() > fechada * 3.0 and n.h.foco > 0.0 and n.h.vida >= v)
 	n.h.esq = 0.0; n.h.imune = 0.3; c["brecha"] = 0.0; n.h.esq_cd = 0.0; n.machuca(30, c.pos); r.append(not n._guarda_aberta()) # imune por ter apanhado não é esquiva
 	match e:
-		"ariete": n.h.inv_cd = 0.8; var a := n._chifre(); n._embala(); r.append(n._chifre() > a and n.h.inv_cd < 0.3)
-		"muralha": r.append(n.h.vida > v)
-		"vendaval": r.append(n.freio > 1.0)
-		"farol": c["brecha"] = 0.0; n._brecha(1.5); r.append(n._guarda_aberta())
+		"ariete": _proprio(n, e, r); n.h.inv_cd = 0.8; var a := n._chifre(); n._embala(); r.append(n._chifre() > a and n.h.inv_cd < 0.3)
+		"muralha": r.append(n.h.vida > v); _proprio(n, e, r)
+		"vendaval": r.append(n.freio > 1.0); _proprio(n, e, r)
+		"farol": c["brecha"] = 0.0; n._brecha(1.5); r.append(n._guarda_aberta()); _proprio(n, e, r)
 	var ok := not false in r; ruins += int(not ok); print("estilo %-10s %s %s" % [e if e != "" else "nenhum", "ok" if ok else "RUIM", r])
 
+## o que só aquele besouro faz: o tiro dele e o que ele acumula (h.garra)
+func _proprio(n: Noite, e: String, r: Array) -> void:
+	n.chefe = null; n.tiros.clear(); n.bichos.clear(); n.h.garra = 0.0; n.h.embalo = 0; n.h.imune = 0.0; n.h.esq = 0.0; n.h.vida = n.h.vida_max; n.nasce("mutuca", (n.h.pos as Vector3) + Vector3(3, 0, 0)); var b: Dictionary = n.bichos[0]; b.vida = 9999.0
+	match e:
+		"ariete": Besouro.atira(n, n.h.pos, Vector3.FORWARD, null); r.append(n.tiros.size() == 5); n._embala(); n._embala(); r.append(b.acao != "atordoado"); n._embala(); r.append(b.acao == "atordoado"); n.h.embalo = 0
+		"muralha":
+			n.machuca(5.0, n.h.pos + Vector3.BACK); r.append(is_equal_approx(n.h.garra, 0.5)); r.append(is_equal_approx(Besouro.clarao(n), 2.0) and n.h.garra == 0.0)
+			# a brasa pega também quem está ao lado de quem ela acertou
+			n.nasce("mutuca", (b.pos as Vector3) + Vector3(2.5, 0, 0)); n.bichos[1].vida = 9999.0; Besouro.atira(n, n.h.pos, Vector3.RIGHT, null); n.tiros[0].pos = b.pos; Besouro.bateu(n, n.tiros[0], 30.0); r.append(n.bichos[1].vida < 9999.0)
+		"vendaval":
+			n.h.vel = Vector3(0, 0, -30); for i in 60: Besouro.passo(n)
+			var rapido := Besouro.peso(n, {}); n.h.vel = Vector3.ZERO; for i in 60: Besouro.passo(n)
+			r.append(rapido > 1.3 and Besouro.peso(n, {}) < 0.85)
+		"farol":
+			n.h.vel = Vector3.ZERO; n.h.aceso = true; for i in 70: Besouro.passo(n)
+			r.append(n.h.garra >= 1.0); Besouro.atira(n, n.h.pos, Vector3.FORWARD, null); r.append(n.tiros[0].get("lanca", false) and n.h.garra == 0.0)
 ## o último golpe: depois que o Rei se levanta, uma investida que chega perto encerra a luta; sem ninguém no controle, ela se encerra sozinha. E o herói nunca entra no corpo do Breu
 func _rei(dados: Dictionary, joga: bool) -> void:
 	Mapa.troca(Mapa.CERNE); var n := Fase.new(dados, 1, 1); n._comeca_chefe("breu"); n.etapa = Noite.Etapa.REI; n.levanta_rei(); var t := 0.0; var perto := 99.0; var parado := {"mover": Vector3.ZERO, "mira": n.h.mira, "investir": false, "atirar": false, "nova": false, "apagar": false, "interagir": false}

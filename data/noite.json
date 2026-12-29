@@ -1630,25 +1630,25 @@
   "chifre": {
    "id": "ariete",
    "nome": "Aríete",
-   "desc": "Chifrada certeira devolve a investida e bate cada vez mais forte. As fagulhas enfraquecem.",
-   "mestre": "A terceira chifrada seguida fura a guarda do chefe."
+   "desc": "Briga de perto: estilhaços à queima-roupa, e cada chifrada certeira sai mais forte.",
+   "mestre": "Embalado, a chifrada fura a guarda do chefe."
   },
   "casca": {
    "id": "muralha",
    "nome": "Muralha",
-   "desc": "Mais vida. Desviar na hora devolve o golpe e abre o chefe por mais tempo. Voa mais devagar.",
+   "desc": "Aguenta e devolve: brasas que estouram, e o clarão cobra o que apanhou. Voo lento.",
    "mestre": "Cada golpe devolvido também cura."
   },
   "asas": {
    "id": "vendaval",
    "nome": "Vendaval",
-   "desc": "Duas investidas seguidas. Desviar na hora deixa tudo lento em volta. Menos vida.",
-   "mestre": "A lentidão dura mais."
+   "desc": "Nunca para: quanto mais rápido voa, mais as lâminas cortam. Menos vida.",
+   "mestre": "A lentidão da esquiva dura mais."
   },
   "lanterna": {
    "id": "farol",
    "nome": "Farol",
-   "desc": "A fagulha queima mais de longe, e a cada cinco sai uma lança. O chifre enfraquece.",
+   "desc": "Acerta de longe: devagar, carrega a lança de luz. Menos vida, chifre fraco.",
    "mestre": "O clarão abre a guarda do chefe."
   }
  },

@@ -41,10 +41,10 @@ Dois toques pulam qualquer uma.
 
 | Estilo | Ramo | Como se joga | Mestre | Corpo |
 |---|---|---|---|---|
-| Aríete | Chifre | chifrada certeira devolve a investida e bate cada vez mais forte; fagulha fraca | a terceira chifrada seguida fura a guarda | chifre enorme, casca vermelha |
-| Muralha | Casca | mais vida, desviar na hora devolve o golpe; voa mais devagar | cada golpe devolvido também cura | placas de espinho, verde de bronze |
-| Vendaval | Asas | duas investidas seguidas, desviar na hora deixa tudo lento; menos vida | a lentidão dura mais | asas grandes, corpo fino e azul |
-| Farol | Lanterna | fagulha que queima de longe e lança a cada cinco; chifre fraco | o clarão abre a guarda do chefe | dourado |
+| Aríete | Chifre | estilhaços curtos em leque; chifrada certeira devolve a investida, soma força e, na terceira, atordoa em volta | embalado, a chifrada fura a guarda | rinoceronte carmesim, chifre em forquilha |
+| Muralha | Casca | brasa pesada que estoura; guarda o que apanha e o clarão devolve; mais vida, voo lento | cada golpe devolvido também cura | couraça de pedra e musgo, escudo na testa |
+| Vendaval | Asas | lâminas que cortam mais quanto mais rápido ele voa; duas investidas, desviar na hora deixa tudo lento; menos vida | a lentidão dura mais | lâminas azuis, corpo fino |
+| Farol | Lanterna | tiro certeiro de longe; voando devagar carrega a lança de luz; chifre e casca fracos | o clarão abre a guarda do chefe | âmbar e filigrana, lanterna no chifre |
 
 **Golpes especiais** (a árvore; Tab e depois E, ou RB no controle). Um golpe por ramo e dois caminhos em cada golpe. O golpe abre no primeiro nível do ramo e custa 90 de âmbar; o caminho abre no terceiro e custa 160. Um aceso de cada vez, e trocar entre os que já são dele não custa nada. A força enche batendo e desviando na hora (sozinha, leva 45 segundos); solta com R, botão do meio ou apertando o analógico direito.
 

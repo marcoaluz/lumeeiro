@@ -24,19 +24,19 @@ func _init(d: Dictionary, dificuldade := 1, semente := 0) -> void:
 	else: _rg.randomize()
 	for p: Vector3 in Mapa.sementes(): sementes.append({"pos": p, "tem": true})
 	for p: Vector3 in Mapa.pepitas(): pepitas.append({"pos": p, "tem": true})
-	h = {"pos": chao(Mapa.INICIO, 3.0), "vel": Vector3.ZERO, "mira": Vector3(0, 0, -1), "vida": 100.0, "vida_max": 100.0, "lume": 70.0, "lume_max": 100.0, "aceso": true, "brilho": 1.0, "inv": 0.0, "inv_dir": Vector3.FORWARD, "inv_cd": 0.0, "nova": 0.0, "nova_cd": 0.0, "tiro_cd": 0.0, "atirando": false, "rasante": 0.0, "imune": 0.0, "morto": 0.0, "livre": 9.0, "lento": 0.0, "tranco": Vector3.ZERO, "t": 0.0, "carga": 0.0, "forte": false, "rajada": 0, "inv_cd_max": 0.85, "pisco_ok": true, "eco_t": 0.0, "cego": 0.0, "calmo": 9.0, "muda": 0.0, "queima": 0.0, "deitado": 0.0, "esq": 0.0, "esq_cd": 0.0, "foco": 0.0, "embalo": 0, "embalo_t": 0.0}; _volta = h.pos
+	h = {"pos": chao(Mapa.INICIO, 3.0), "vel": Vector3.ZERO, "mira": Vector3(0, 0, -1), "vida": 100.0, "vida_max": 100.0, "lume": 70.0, "lume_max": 100.0, "aceso": true, "brilho": 1.0, "inv": 0.0, "inv_dir": Vector3.FORWARD, "inv_cd": 0.0, "nova": 0.0, "nova_cd": 0.0, "tiro_cd": 0.0, "atirando": false, "rasante": 0.0, "imune": 0.0, "morto": 0.0, "livre": 9.0, "lento": 0.0, "tranco": Vector3.ZERO, "t": 0.0, "carga": 0.0, "forte": false, "rajada": 0, "inv_cd_max": 0.85, "pisco_ok": true, "eco_t": 0.0, "cego": 0.0, "calmo": 9.0, "muda": 0.0, "queima": 0.0, "deitado": 0.0, "esq": 0.0, "esq_cd": 0.0, "foco": 0.0, "embalo": 0, "embalo_t": 0.0, "garra": 0.0}; _volta = h.pos
 static func chao(p: Vector2, alt := 0.0) -> Vector3: return Vector3(p.x, Mapa.altura(p.x, p.y) + alt, p.y)
 func tem(m: String) -> int: return int(melh.get(m, 0))
 func ramo(r: String) -> int: return int(arv[r])
 func pisco_aqui() -> bool: return mudas >= 4
 func custo_nova() -> float: return 38.0 - 8.0 * tem("nova") - (6.0 if ramo("lanterna") >= 4 else 0.0)
 ## vida e lume máximos vêm sempre daqui: cartas, âmbar e troca de casca somados
-func _recalcula() -> void: h.vida_max = 100.0 + 30.0 * tem("carapaca") + [0.0, 25.0, 25.0, 60.0, 60.0][ramo("casca")] + (40.0 if mudas >= 5 else 0.0) + (50.0 if estilo == "muralha" else -20.0 if estilo == "vendaval" else 0.0); h.vida = minf(h.vida, h.vida_max); h.lume_max = 100.0 + 30.0 * tem("lanterna") + (30.0 if ramo("lanterna") >= 1 else 0.0) + (30.0 if mudas >= 5 else 0.0)
+func _recalcula() -> void: h.vida_max = 100.0 + 30.0 * tem("carapaca") + [0.0, 25.0, 25.0, 60.0, 60.0][ramo("casca")] + (40.0 if mudas >= 5 else 0.0) + (50.0 if estilo == "muralha" else -20.0 if estilo == "vendaval" else -15.0 if estilo == "farol" else 0.0); h.vida = minf(h.vida, h.vida_max); h.lume_max = 100.0 + 30.0 * tem("lanterna") + (30.0 if ramo("lanterna") >= 1 else 0.0) + (30.0 if mudas >= 5 else 0.0)
 ## os estilos: um de cada vez, e trocar não custa nada
 func mestre(e: String) -> bool: return estilo == e and ramo(ESTILOS.find_key(e)) >= 4
 func escolhe_estilo(r: String) -> bool:
 	if ramo(r) < 2: return false
-	var v: float = h.vida / h.vida_max; estilo = "" if estilo == ESTILOS[r] else ESTILOS[r]; h.embalo = 0; freio = 0.0; _recalcula(); h.vida = v * h.vida_max; return true
+	var v: float = h.vida / h.vida_max; estilo = "" if estilo == ESTILOS[r] else ESTILOS[r]; h.embalo = 0; h.garra = 0.0; freio = 0.0; _recalcula(); h.vida = v * h.vida_max; return true
 func custo(r: String) -> int: var l: Array = dados.evolucao[r].niveis; return int(l[ramo(r)].custo) if ramo(r) < l.size() else -1
 func pode_comprar() -> bool: return arv.keys().any(func(r: String) -> bool: return custo(r) >= 0 and custo(r) <= ambar)
 func compra(r: String) -> bool:
@@ -122,24 +122,25 @@ func _heroi(i: Dictionary) -> void:
 	else: h.vel = (h.vel as Vector3).lerp(mv.limit_length(1.0) * vmax, 1.0 - exp(-DT * (4.6 if mv.length() > 0.1 else 3.0)))
 	h.vel += h.tranco; h.tranco = Vector3.ZERO; h.pos += h.vel * DT; _colide_heroi()
 	if h.forte and h.inv <= 0.0: _fim_forte()
+	Besouro.passo(self)
 	var ras := clampf(1.0 - h.livre / 3.0, 0, 1) * smoothstep(9.0, 15.0, (h.vel as Vector3).length()) if h.inv <= 0 else 0.0; h.rasante = move_toward(h.rasante, ras, DT * (2.2 if ras > h.rasante else 0.9))
 	if h.aceso: h.lume = minf(h.lume_max, h.lume + DT * (h.rasante * 13.0 * (1.0 + 0.5 * tem("vento") + (0.3 if ramo("asas") >= 2 else 0.0)) + (4.0 if h.lume < 45 else 0.0) + (4.0 if mudas >= 5 else 0.0)))
 	h.atirando = bool(i.get("atirar", false)) and h.aceso and h.carga < 0.3
 	if not h.atirando and h.tiro_cd <= 0.0: h.rajada = 0
 	if h.atirando and h.tiro_cd <= 0 and h.lume >= 1.0:
-		h.tiro_cd = 0.135 * (0.82 if ramo("lanterna") >= 3 else 1.0); h.lume -= 1.0; h.rajada += 1; var lanca: bool = estilo == "farol" and int(h.rajada) % 5 == 0 or mudas >= 3 and int(h.rajada) % 8 == 0; var al := _alvo_mira(); var o: Vector3 = h.pos + h.mira * 0.8 + Vector3.UP * 0.1; var d: Vector3 = ((al[1] as Vector3) - o).normalized() if al[0] else h.mira
-		tiros.append({"id": _novo(), "tipo": "fagulha", "pos": o, "vel": d * (82.0 if not lanca else 118.0) + h.vel * 0.35, "t": 1.1, "alvo": al[0], "forca": 3.4 if lanca else 1.0, "lanca": lanca}); _e("tiro" if not lanca else "lanca", o, d)
+		var cad: float = Besouro.TIRO[estilo].cad; h.tiro_cd = 0.135 * cad * (0.82 if ramo("lanterna") >= 3 else 1.0); h.lume = maxf(0.0, h.lume - cad); h.rajada += 1; var al := _alvo_mira(); var o: Vector3 = h.pos + h.mira * 0.8 + Vector3.UP * 0.1; var d: Vector3 = ((al[1] as Vector3) - o).normalized() if al[0] else h.mira
+		Besouro.atira(self, o, d, al[0])
 		if tem("leque") > 0:
 			h["leque"] = int(h.get("leque", 0)) + 1
-			if h.leque % (4 - tem("leque")) == 0: for lado: float in [-0.13, 0.13]: tiros.append({"id": _novo(), "tipo": "fagulha", "pos": o, "vel": d.rotated(Vector3.UP, lado) * 82.0 + h.vel * 0.35, "t": 0.8, "alvo": null, "forca": 0.7})
+			if h.leque % (4 - tem("leque")) == 0: for lado: float in [-0.13, 0.13]: tiros.append({"id": _novo(), "tipo": "fagulha", "pos": o, "vel": d.rotated(Vector3.UP, lado) * 82.0 + h.vel * 0.35, "t": 0.8, "alvo": null, "forca": 0.7 * cad})
 	if i.get("nova", false) and h.nova_cd <= 0 and h.aceso:
 		var custo_ := custo_nova()
 		if h.lume >= custo_:
-			h.lume -= custo_; h.nova = 1.0; h.nova_cd = 2.6; var r := 15.0 * (1.0 + 0.25 * tem("nova") + (0.25 if ramo("lanterna") >= 4 else 0.0)); if pisco_aqui(): h.eco_t = 0.65
+			h.lume -= custo_; var rev: float = Besouro.clarao(self); h.nova = 1.0; h.nova_cd = 2.6; var r := 15.0 * (1.0 + 0.25 * tem("nova") + (0.25 if ramo("lanterna") >= 4 else 0.0)); if pisco_aqui(): h.eco_t = 0.65
 			_e("nova", h.pos, Vector3.UP, r); h.vida = minf(h.vida_max, h.vida + 11.0 * tem("eco"))
-			for b in bichos: var dist: float = b.pos.distance_to(h.pos); if dist < r and b.acao != "morre": b.vel = (b.pos - h.pos).normalized() * 18.0; b.acao = "atordoado"; b.k = 0; b.dur = 1.1; _fere(b, 46.0, (b.pos - h.pos).normalized())
+			for b in bichos: var dist: float = b.pos.distance_to(h.pos); if dist < r and b.acao != "morre": b.vel = (b.pos - h.pos).normalized() * 18.0; b.acao = "atordoado"; b.k = 0; b.dur = 1.1; _fere(b, 46.0 * rev, (b.pos - h.pos).normalized())
 			for t in tiros: if t.tipo != "fagulha" and t.pos.distance_to(h.pos) < r: t.t = 0
-			if chefe != null and _dist_chefe(h.pos) < r: _fere_chefe(60.0, h.pos); if mestre("farol"): _brecha(1.5)
+			if chefe != null and _dist_chefe(h.pos) < r: _fere_chefe(60.0 * rev, h.pos); if mestre("farol"): _brecha(1.5)
 ## investida carregada (primeira troca de casca): continue segurando depois do bote e solte
 func _carrega(i: Dictionary) -> void:
 	if i.get("segura", false) and h.inv <= 0.0:
@@ -217,9 +218,9 @@ func _chifrada() -> void:
 	if h.inv <= 0.02: h["bateu"] = false
 ## Aríete: acertar devolve a investida quase na hora e soma força, até três vezes
 func _embala() -> void:
-	if estilo == "ariete": h.embalo = mini(3, int(h.embalo) + 1); h.embalo_t = 2.6; h.inv_cd = minf(h.inv_cd, 0.24)
+	if estilo == "ariete": h.embalo = mini(3, int(h.embalo) + 1); h.embalo_t = 2.6; h.inv_cd = minf(h.inv_cd, 0.24); Besouro.embalado(self)
 func _chifre() -> float: return (1.0 + 0.25 * float(h.embalo)) * (0.7 if estilo == "farol" else 1.0) * (1.35 if h.foco > 0.0 else 1.0) * (1.0 + 0.4 * tem("chifre") + [0.0, 0.25, 0.5, 0.5, 0.8][ramo("chifre")]) * (2.2 if h.forte else 1.0)
-func _fogo() -> float: return 11.5 * (0.72 if estilo == "ariete" else 1.0) * (1.35 if h.foco > 0.0 else 1.0) * (1.0 + 0.3 * tem("faisca") + (0.2 if ramo("lanterna") >= 2 else 0.0)) * _mult()
+func _fogo() -> float: return 11.5 * (1.35 if h.foco > 0.0 else 1.0) * (1.0 + 0.3 * tem("faisca") + (0.2 if ramo("lanterna") >= 2 else 0.0)) * _mult()
 func _explode(p: Vector3, r: float, dano: float) -> void:
 	_e("brasa_explode", p, Vector3.UP, r)
 	for b in bichos: if b.acao != "morre" and b.pos.distance_to(p) < r: _fere(b, dano, (b.pos - p).normalized())
@@ -227,7 +228,7 @@ func machuca(dano: float, de: Vector3, forca := 9.0) -> bool:
 	if h.imune > 0 and h.esq > 0.0: _esquiva(de)
 	if h.imune > 0 or etapa in [Etapa.MORTO, Etapa.AMANHECE, Etapa.MELHORIA, Etapa.ESCOLHA, Etapa.ULTIMA, Etapa.REI]: return false
 	if tem("escudo") > 0 and float(h.get("escudo", 0.0)) >= 1.0: h["escudo"] = 0.0; h.imune = 0.6; _e("escudo_quebra", h.pos, (de - h.pos).normalized()); return false
-	h.vida -= dano * [0.5, 1.0, 1.55][dific] * (lerpf(1.0, 1.3, _grau()) if chefe != null else 1.0) * (0.85 if estilo == "muralha" else 1.0) * (0.88 if ramo("casca") >= 2 else 1.0) * (0.9 if mudas >= 2 else 1.0) * (0.3 if gp.casulo > 0.0 else 1.0); h.imune = 0.75; h.calmo = 0.0; h.carga = 0.0; _espeta = mudas >= 2 or gp.casulo > 0.0; h.tranco = ((h.pos as Vector3) - de).normalized() * forca; seq = 0; _e("dano", h.pos, (de - h.pos).normalized(), dano)
+	h.vida -= dano * [0.5, 1.0, 1.55][dific] * (lerpf(1.0, 1.3, _grau()) if chefe != null else 1.0) * (0.85 if estilo == "muralha" else 1.0) * (0.88 if ramo("casca") >= 2 else 1.0) * (0.9 if mudas >= 2 else 1.0) * (0.3 if gp.casulo > 0.0 else 1.0); h.imune = 0.75; h.calmo = 0.0; h.carga = 0.0; _espeta = mudas >= 2 or gp.casulo > 0.0; h.tranco = ((h.pos as Vector3) - de).normalized() * forca; seq = 0; Besouro.guarda(self, 0.5); _e("dano", h.pos, (de - h.pos).normalized(), dano)
 	if h.vida <= 0 and pisco_aqui() and h.pisco_ok: h.pisco_ok = false; h.vida = h.vida_max * 0.45; h.imune = 2.4; h.lume = h.lume_max; _e("pisco_salva", h.pos); return true
 	if h.vida <= 0: h.vida = 0; h.morto = 0; etapa_morte = etapa; etapa = Etapa.MORTO; mortes += 1; _e("morte", h.pos)
 	return true
@@ -237,7 +238,7 @@ func _esquiva(de: Vector3) -> void:
 	h.esq_cd = 0.9; gp.enche(0.10); h.lume = minf(h.lume_max, h.lume + 15.0); h.foco = 2.5; _e("esquiva", h.pos, (de - h.pos).normalized()); _brecha(2.4 if estilo == "muralha" else 1.3)
 	if estilo == "vendaval": freio = 2.2 if mestre("vendaval") else 1.4
 	if estilo == "muralha":
-		if mestre("muralha"): h.vida = minf(h.vida_max, h.vida + 14.0)
+		Besouro.guarda(self, 0.34); if mestre("muralha"): h.vida = minf(h.vida_max, h.vida + 14.0)
 		_e("espinhos", h.pos, Vector3.UP, 7.0); for b in bichos: if b.acao != "morre" and b.pos.distance_to(h.pos) < 7.0: b.acao = "atordoado"; b.k = 0; b.dur = 1.6; _fere(b, 60.0, (b.pos - h.pos).normalized())
 		if chefe != null and _dist_chefe(h.pos) < 14.0: _fere_chefe(80.0, _perto_chefe(h.pos))
 ## a guarda do chefe fica aberta por `s` segundos, sem parar o que ele faz
@@ -267,16 +268,16 @@ func _tiros() -> void:
 		t.t -= DT; if t.t <= 0: continue
 		if t.tipo == "fagulha":
 			if t.alvo != null and (not t.alvo.has("acao") or t.alvo.acao != "morre"): var ap: Vector3 = t.alvo.pos if t.alvo.has("escala") else _perto_chefe(t.pos); t.vel = (t.vel as Vector3).lerp((ap - t.pos).normalized() * 84.0, 0.11)
-			t.pos += t.vel * DT; var foi := false; var longe := 1.0 + 0.6 * clampf((1.1 - float(t.t)) / 0.42, 0.0, 1.0) if estilo == "farol" and not t.get("pisco", false) else 1.0
+			t.pos += t.vel * DT; var foi := false; var longe: float = Besouro.peso(self, t)
 			for b in bichos:
 				if b.acao == "morre": continue
 				var r: float = float(TIPOS[b.tipo].raio) * b.escala + 0.5; if (b.pos - t.pos).length_squared() < r * r:
 					var dano: float = _fogo() * longe * float(t.get("forca", 1.0)); if b.id in t.get("furou", []): continue
 					if b.tipo == "bombardeiro" and b.acao != "atordoado" and (t.vel as Vector3).normalized().dot(b.dir) < -0.35: dano *= 0.3; _e("impacto_casca", t.pos, -t.vel.normalized(), 0.4)
 					else: _e("impacto", t.pos, -t.vel.normalized())
-					_fere(b, dano, t.vel.normalized()); if t.get("furou", []).size() < (tem("perfura") if not t.get("lanca", false) else 99): t["furou"] = t.get("furou", []) + [b.id]; t.alvo = null; continue
-					foi = true; break
-			if not foi and chefe != null and _dist_chefe(t.pos) < 0.6: _fere_chefe(_fogo() * longe * float(t.get("forca", 1.0)), t.pos); _e("impacto", t.pos, -t.vel.normalized()); foi = true
+					_fere(b, dano, t.vel.normalized()); if t.get("furou", []).size() < (tem("perfura") + Besouro.fura(t) if not t.get("lanca", false) else 99): t["furou"] = t.get("furou", []) + [b.id]; t.alvo = null; continue
+					Besouro.bateu(self, t, dano); foi = true; break
+			if not foi and chefe != null and _dist_chefe(t.pos) < 0.6: _fere_chefe(_fogo() * longe * float(t.get("forca", 1.0)), t.pos); _e("impacto", t.pos, -t.vel.normalized()); Besouro.bateu(self, t, 0.0); foi = true
 			if foi: t.t = 0; continue
 		else:
 			if not t.tipo in ["farpa", "ferrao"]: t.vel.y -= 15.0 * DT

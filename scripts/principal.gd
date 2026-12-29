@@ -57,7 +57,7 @@ func _ensaia(q: String) -> void:
 		n.ev.clear(); _ant = n.h.pos
 		if q == "rei": n.etapa = Noite.Etapa.REI; heroi.forma({"rei": 0.0, "ja": true}); _toca_cena(CenaRei.new(), fim); return
 		var v := CenaVigia.new(); v.tipo = n.chefe.tipo; _toca_cena(v, fim); return
-	var c := CenaMeio.new(); c.qual = q; c._forma_nova = n.forma(); _toca_cena(c, fim)
+	var c := CenaMeio.new(); c.qual = q; _ensaia_estilo(); c._forma_nova = n.forma(); _toca_cena(c, fim)
 ## monta uma terra inteira (relevo, cenário, luz, chefes, bichos, sementes), liberando a anterior
 func _monta_terra(m: int) -> void:
 	_pronto = false
@@ -174,7 +174,11 @@ func _comprou(r: String) -> void:
 	else: Som.tocar("ambar_falta")
 	ui.evolucao_nova(_dados_evolucao(ui.evolucao_viagem()))
 ## ensaio: --golpe=raio --via=prisma já começa com o golpe, com a carga cheia
+func _ensaia_estilo() -> void: # --estilo=muralha já começa com aquele besouro (na cena da troca de casca, ele aparece no estouro)
+	if not _args.has("estilo") or not String(_args.estilo) in Noite.ESTILOS.values(): return
+	var r: String = Noite.ESTILOS.find_key(String(_args.estilo)); n.robo["estilo"] = String(_args.estilo); n.arv[r] = maxi(3, n.ramo(r)); n.estilo = String(_args.estilo); n._recalcula(); n.h.vida = n.h.vida_max
 func _ensaia_golpe() -> void:
+	if String(_args.get("cena", "")) != "muda": _ensaia_estilo() # na troca de casca, a carapaça só nasce no estouro
 	if not _args.has("golpe"): return
 	n.robo["golpe"] = String(_args.golpe); var g := String(_args.golpe); if not Especial.RAMO.has(g): return
 	n.arv[Especial.RAMO[g]] = 3; n._recalcula(); n.h.vida = n.h.vida_max; var am := n.ambar; n.ambar = 9999; n.gp.pega(n, g); if _args.has("via"): n.robo["via"] = String(_args.via); n.gp.pega(n, String(_args.via))
@@ -428,7 +432,7 @@ func _rumo_do_sol() -> Dictionary:
 	elif lado.length() < 60 and lado.normalized().dot(Clima.SOL_AZ) < 0.5: d += lado.normalized().cross(Vector3.UP) * 60.0 + lado.normalized() * 25.0
 	return {"mover": d.limit_length(12.0) / 12.0 * 0.8, "mira": (Clima.SOL_AZ + Vector3.UP * 0.12).normalized()}
 func _estado() -> Dictionary:
-	var h: Dictionary = n.h; return {"pos": heroi.global_position, "vel": h.vel, "vel_local": heroi.global_basis.inverse() * (h.vel as Vector3), "mira": h.mira, "lume": h.lume / h.lume_max, "vida": h.vida / h.vida_max, "aceso": h.aceso, "brilho": h.brilho, "investida": h.inv, "atirando": h.atirando, "nova": h.nova, "rasante": h.rasante, "veloz": smoothstep(13.0, 40.0, (h.vel as Vector3).length()), "morto": h.morto, "t": h.t, "prog": n.progresso(), "carga": h.carga, "forte": h.forte, "muda": h.muda, "queima": h.queima, "deitado": h.deitado, "especial": n.gp.carga if n.gp.ativo != "" else 0.0, "solta": 1.0 - smoothstep(0.0, 1.0, float(n.gp.vivo.t) / float(n.gp.vivo.dur)) if not n.gp.vivo.is_empty() else 0.0}
+	var h: Dictionary = n.h; return {"pos": heroi.global_position, "vel": h.vel, "vel_local": heroi.global_basis.inverse() * (h.vel as Vector3), "mira": h.mira, "lume": h.lume / h.lume_max, "vida": h.vida / h.vida_max, "aceso": h.aceso, "brilho": h.brilho, "investida": h.inv, "atirando": h.atirando, "nova": h.nova, "rasante": h.rasante, "veloz": smoothstep(13.0, 40.0, (h.vel as Vector3).length()), "morto": h.morto, "t": h.t, "prog": n.progresso(), "carga": h.carga, "forte": h.forte, "muda": h.muda, "queima": h.queima, "deitado": h.deitado, "garra": h.garra, "especial": n.gp.carga if n.gp.ativo != "" else 0.0, "solta": 1.0 - smoothstep(0.0, 1.0, float(n.gp.vivo.t) / float(n.gp.vivo.dur)) if not n.gp.vivo.is_empty() else 0.0}
 func _mostra(a: float, dt: float) -> void:
 	dt = minf(dt, 0.05)  # as molas dos modelos estouram com passo grande
 	var h: Dictionary = n.h; var p: Vector3 = h.pos if _ant.distance_to(h.pos) > 6 else _ant.lerp(h.pos, a); var olha: Vector3 = h.mira
@@ -448,7 +452,7 @@ func _mostra(a: float, dt: float) -> void:
 		if n is Fase: _sem[i].global_position = n.sementes[i].pos
 		_sem[i].mostrar(n.sementes[i].tem and not n.sem_fim and float(n.sementes[i].get("queda", 0.0)) > -0.5, p, dt)
 	_mostra_bichos(a, dt); _mostra_chefe(a, dt)
-	var pj: Array = []; for t in n.tiros: pj.append({"pos": t.pos - t.vel * Noite.DT * (1.0 - a), "vel": t.vel, "tipo": t.tipo, "id": t.id, "lanca": t.get("lanca", false), "pisco": t.get("pisco", false)})
+	var pj: Array = []; for t in n.tiros: pj.append({"pos": t.pos - t.vel * Noite.DT * (1.0 - a), "vel": t.vel, "tipo": t.tipo, "id": t.id, "lanca": t.get("lanca", false), "pisco": t.get("pisco", false), "jeito": t.get("jeito", "")})
 	if n is Fase: for q in (n as Fase).nuvens: pj.append({"pos": q.pos, "vel": q.vel, "tipo": "po", "id": q.id, "t": q.t})
 	fx.projeteis(pj, dt); var fg: Array = []; for g in n.gotas: if not g.has("ambar"): fg.append({"pos": g.pos - g.vel * Noite.DT * (1.0 - a), "id": g.id})
 	fx.fagulhas(fg, dt); _mostra_ambar(p); _mostra_pisco(p, dt); Som.ouvinte(cam.global_transform); Som.estado(est, am, dt); Som.progresso(n.progresso())
@@ -690,7 +694,11 @@ func _eventos() -> void:
 		var p: Vector3 = e[1]; var d: Vector3 = e[2]; var v: float = e[3]; var l := p.distance_to(n.h.pos); var perto := clampf(1.0 - l / 45.0, 0, 1)
 		if String(e[0]) == "trovao" or String(e[0]).begins_with("especial_"): _evento_golpe(String(e[0]), p, d, v, perto, mudo); continue
 		match String(e[0]):
-			"tiro": fx.solta("tiro", p, d); heroi.evento("tiro"); toca.call("tiro", p); if not mudo: cam.soco(-0.04)
+			"tiro": fx.solta("tiro", p, d); heroi.evento("tiro"); toca.call("tiro", p); if not mudo: cam.soco(-0.16 if n.estilo == "muralha" else -0.09 if n.estilo in ["ariete", "farol"] else -0.04)
+			"pedra": fx.solta("brasa_explode", p, d, v / 6.5); toca.call("impacto_casca", p); cam.treme(0.08 * perto)
+			"mira_firme": if not mudo: toca.call("ambar_4", p, -8.0)
+			"revide": fx.solta("golpe_chao", p, Vector3.UP, 0.6 + 0.8 * v); toca.call("golpe_chao", p); clima.clarao(p, Color(1, 0.6, 0.25), 1.2); cam.treme(0.6 * v)
+			"embalado": fx.solta("nova", p, d, 0.5); fx.solta("impacto_casca", p, d, 2.0); toca.call("chifre_solta", p); cam.treme(0.3)
 			"impacto": fx.solta("impacto", p, d, v); toca.call("impacto", p)
 			"impacto_casca": fx.solta("impacto_casca", p, d, v); toca.call("impacto_casca", p, -4.0 if v < 0.9 else 0.0); if v > 0.9: cam.treme(0.32 * perto); _parada(0.05)
 			"investida": fx.solta("investida", p, d); heroi.evento("investida"); toca.call("investida", p); cam.soco(0.5)

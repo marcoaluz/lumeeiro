@@ -19,7 +19,7 @@ const POSES := {
 	"deita": [[Vector3(0.75, 0, 0.30), Vector3(1.35, 0, -0.45), Vector3(0.55, 0, 0)], [Vector3(0.20, 0, 0.50), Vector3(0.45, 0, -1.25), Vector3(0.45, 0, 0)], [Vector3(-0.75, 0, 0.45), Vector3(0.40, 0, -0.95), Vector3(0.50, 0, 0)]],
 	"morre": [[Vector3(1.25, 0, -0.10), Vector3(1.75, 0, -0.5), Vector3(0.8, 0, 0)], [Vector3(0.35, 0, 0.55), Vector3(0.35, 0, -1.75), Vector3(0.5, 0, 0)], [Vector3(-0.45, 0, 0.60), Vector3(0.6, 0, -1.65), Vector3(0.5, 0, 0)]]}
 # ---------- evolução ----------
-var _fm := {"chifre": 0.0, "casca": 0.0, "asa": 0.0, "lanterna": 0.0, "ouro": 0.0, "rei": 0.0}; var _alvo := _fm.duplicate(); var _estilo := ""; var _mestre := 0.0; var _es := {"ariete": 0.0, "muralha": 0.0, "vendaval": 0.0, "farol": 0.0}; var _mt: ShaderMaterial; var _mk: ShaderMaterial; var _ma: ShaderMaterial; var _ma2: ShaderMaterial; var _mfch: ShaderMaterial; var _mfca: ShaderMaterial; var _mffi: ShaderMaterial; var _mfso: ShaderMaterial
+var _fm := {"chifre": 0.0, "casca": 0.0, "asa": 0.0, "lanterna": 0.0, "ouro": 0.0, "rei": 0.0}; var _alvo := _fm.duplicate(); var _estilo := ""; var _mestre := 0.0; var _es := {"ariete": 0.0, "muralha": 0.0, "vendaval": 0.0, "farol": 0.0}; var _mt: ShaderMaterial; var _mk: ShaderMaterial; var _ma: ShaderMaterial; var _ma2: ShaderMaterial; var _mfch: ShaderMaterial; var _mfca: ShaderMaterial; var _mfcm: ShaderMaterial; var _mffi: ShaderMaterial; var _mfso: ShaderMaterial
 var _pf := {"chifre": [], "casca": [], "asa": [], "lanterna": [], "ouro": [], "rei": []}; var _cascas: Array[ShaderMaterial] = []; var _todos: Array[ShaderMaterial] = []; var _posto := {}; var _casco: Array = []; var _voo := 9.0; var _mudou := 0.0; var _clarao: MeshInstance3D; var _mcoroa: ShaderMaterial; var _sol: MeshInstance3D; var _deita := 0.0; var _queima := 0.0
 ## rei 0..1: o Besouro Rei, só no fim do jogo. O corpo inteiro vira ouro, a coroa nasce, o manto e o pelo douram.
 ## muda a aparência aos poucos; o que não vier fica como está. "ja": true troca na hora (ao carregar um jogo salvo)
@@ -31,7 +31,7 @@ func forma(f: Dictionary) -> void:
 		if f.has(k): _alvo[k] = clampf(float(f[k]), 0.0, 1.0)
 	if f.get("ja", false) or _ultima == Vector3.INF:
 		for k: String in _alvo: _fm[k] = _alvo[k]
-var golpes := HeroiGolpes.new(); var _gja := false
+var golpes := HeroiGolpes.new(); var couraca := HeroiCouraca.new(); var _gja := false; var _garra := 0.0; var _cobre := 0.0
 func _forma_peca(pai: Node, nome: String, m: Material, grupo: String) -> void: var i := HeroiOficina.peca(pai, "forma_" + nome, m); i.visible = false; _pf[grupo].append(i)
 func _poe(chave: String, ms: Array[ShaderMaterial], nome: StringName, v: float) -> void: # só fala com a placa quando o valor muda
 	if float(_posto.get(chave, -99.0)) == v: return
@@ -43,18 +43,27 @@ func _evolui(dt: float, muda: float) -> void:
 		for k: String in _fm: _fm[k] = _alvo[k] if absf(_alvo[k] - _fm[k]) < 0.002 else HeroiOficina.soma(_fm[k], _alvo[k], dt, vel)
 		for k: String in _es: _es[k] = HeroiOficina.soma(_es[k], (0.72 + 0.28 * _mestre) if k == _estilo else 0.0, dt, vel)
 	var f := _fm.duplicate(); var a: float = _es.ariete; var u: float = _es.muralha; var v: float = _es.vendaval; var l: float = _es.farol
-	f.chifre = maxf(f.chifre, minf(1.0, a * 1.2)); f.casca = maxf(f.casca, minf(1.0, u * 1.2)); f.asa = maxf(f.asa, minf(1.0, v * 1.2)); f.lanterna = maxf(f.lanterna, minf(1.0, l * 1.2))
-	var gp := golpes.peso; f.chifre = maxf(f.chifre, 0.5 * float(gp.raio)); f.lanterna = maxf(f.lanterna, 0.45 * float(gp.enxame)); f.asa = maxf(f.asa, 0.45 * float(gp.trovao)); _poe("raio", [_ma, _ma2], &"raio", gp.trovao)
+	# a carapaça do besouro escolhido toma o lugar do chifre, do élitro e das placas de cima; as peças velhas se recolhem enquanto ela cresce
+	var vestidos := couraca.pele.size(); _cobre = couraca.mostrar(_es, _mestre, _garra)
+	if couraca.pele.size() != vestidos: # material novo: entra nas listas e recebe tudo de novo
+		for m: ShaderMaterial in couraca.materiais():
+			if not m in _cascas: _cascas.append(m); _todos.append(m)
+		_posto.clear()
+	for i in 2: (_elitro[i].get_child(0) as Node3D).visible = _cobre < 0.98
+	f.chifre *= 1.0 - _cobre; f.asa = maxf(f.asa, minf(1.0, v * 1.2)); f.lanterna = maxf(f.lanterna, minf(1.0, l * 1.2))
+	var gp := golpes.peso; f.chifre = maxf(f.chifre, 0.5 * float(gp.raio) * (1.0 - _cobre)); golpes.poe_ponta(couraca.ponta(_es)); f.lanterna = maxf(f.lanterna, 0.45 * float(gp.enxame)); f.asa = maxf(f.asa, 0.45 * float(gp.trovao)); _poe("raio", [_ma, _ma2], &"raio", gp.trovao)
 	var soma := a + u + v + l; var cor := Vector3(1.0, 0.13, 0.05) * a + Vector3(0.42, 0.50, 0.20) * u + Vector3(0.16, 0.42, 1.0) * v + Vector3(1.0, 0.50, 0.10) * l
 	if absf(float(_posto.get("es", -1.0)) - (a + u * 10.0 + v * 100.0 + l * 1000.0)) > 0.002:
 		_posto["es"] = a + u * 10.0 + v * 100.0 + l * 1000.0
 		for m: ShaderMaterial in _cascas: m.set_shader_parameter("tinta", cor / maxf(soma, 0.01)); m.set_shader_parameter("tinta_k", minf(1.0, soma))
 		corpo.scale = Vector3(1.0 + 0.13 * u - 0.08 * v, 1.0 + 0.10 * u - 0.05 * v, 1.0 + 0.03 * u + 0.05 * v) * 1.3
-		for i: MeshInstance3D in _pf.chifre: var s := 1.0 + 0.42 * a; i.scale = Vector3.ONE * s; i.position = Vector3(0, 0.108, -0.312) * (1.0 - s) # cresce a partir da testa
 		for i: MeshInstance3D in _pf.asa: i.scale = Vector3.ONE * (1.0 + 0.30 * v)
+		if _fm.rei <= 0.0: # as asas também têm a cor do besouro
+			var veia := Color(0.16, 0.085, 0.04).lerp(Color(0.42, 0.03, 0.01), a).lerp(Color(0.10, 0.13, 0.05), u).lerp(Color(0.02, 0.20, 0.42), v).lerp(Color(0.48, 0.24, 0.03), l); var tom := Color(0.70, 0.86, 0.85).lerp(Color(1.0, 0.52, 0.44), a).lerp(Color(0.72, 0.84, 0.60), u).lerp(Color(0.40, 0.80, 1.0), v).lerp(Color(1.0, 0.86, 0.52), l)
+			for m: ShaderMaterial in [_ma, _ma2]: m.set_shader_parameter("tom", tom); m.set_shader_parameter("veia", veia)
 	for k: String in _pf:
-		for i: MeshInstance3D in _pf[k]: i.visible = f[k] > (0.36 if k == "rei" else 0.004)
-	_poe("ch", [_mfch], &"cresce", f.chifre); _poe("ca", [_mfca], &"cresce", f.casca); _poe("fi", [_mffi], &"cresce", f.lanterna); _poe("so", [_mfso], &"cresce", f.ouro); _poe("corta", [_mk], &"corta_chifre", 1.0 if f.chifre > 0.004 else 0.0); _poe("fio", [_mfch], &"fio", f.chifre)
+		for i: MeshInstance3D in _pf[k]: i.visible = f[k] > (0.36 if k == "rei" else 0.004) and (_cobre < 0.98 or not i.material_override in [_mfca, _mfch])
+	_poe("ch", [_mfch], &"cresce", f.chifre); _poe("ca", [_mfca], &"cresce", f.casca * (1.0 - _cobre)); _poe("cm", [_mfcm], &"cresce", maxf(f.casca, minf(1.0, u * 1.2))); _poe("fi", [_mffi], &"cresce", f.lanterna); _poe("so", [_mfso], &"cresce", f.ouro); _poe("corta", [_mk], &"corta_chifre", 1.0 if f.chifre > 0.004 or _cobre > 0.3 else 0.0); _poe("fio", [_mfch], &"fio", f.chifre)
 	_poe("ouro", _cascas, &"sol", maxf(f.ouro, f.rei)); _doura(f.rei); _poe("lant", [_ml], &"forma", f.lanterna); _poe("asa", [_ma, _ma2], &"forma", f.asa); abdome.scale = Vector3(1.0 + 0.17 * f.lanterna, 1.0 + 0.17 * f.lanterna, 1.0 + 0.20 * f.lanterna)
 func _doura(v: float) -> void:
 	if float(_posto.get("rei", 0.0)) == v: return
@@ -78,7 +87,7 @@ func _troca_casca(dt: float, muda: float) -> void:
 		if ve: (c.material_override as ShaderMaterial).set_shader_parameter("voo", _voo)
 	var cl := maxf(exp(-_voo * 5.0) * 3.0, 0.7 * smoothstep(0.30, 0.5, muda) * float(muda < 0.5)); _clarao.visible = cl > 0.02; _clarao.set_instance_shader_parameter("cor", Vector4(1.0, 0.62, 0.26, cl))
 func montar() -> void:
-	var O := HeroiOficina; var gr := {"gravura": O.tex("gravura")}; _mc = O.mat("carapaca", gr.merged({"risco": 4})); _me = O.mat("carapaca", gr.merged({"elitro": true, "risco": 1})); _mt = O.mat("carapaca", gr.merged({"risco": 2})); _mk = O.mat("carapaca", gr.merged({"risco": 3})); _mfch = O.mat("forma", gr.merged({"risco": 3})); _mfca = O.mat("forma", gr.merged({"risco": 3})); _mffi = O.mat("forma", {"base_ouro": 1.0, "banho": 1.0}); _mfso = O.mat("forma", {"base_ouro": 1.0, "banho": 0.35}); _cascas = [_mc, _me, _mt, _mk, _mfch, _mfca, _mffi, _mfso]
+	var O := HeroiOficina; var gr := {"gravura": O.tex("gravura")}; _mc = O.mat("carapaca", gr.merged({"risco": 4})); _me = O.mat("carapaca", gr.merged({"elitro": true, "risco": 1})); _mt = O.mat("carapaca", gr.merged({"risco": 2})); _mk = O.mat("carapaca", gr.merged({"risco": 3})); _mfch = O.mat("forma", gr.merged({"risco": 3})); _mfca = O.mat("forma", gr.merged({"risco": 3})); _mfcm = O.mat("forma", gr.merged({"risco": 3})); _mffi = O.mat("forma", {"base_ouro": 1.0, "banho": 1.0}); _mfso = O.mat("forma", {"base_ouro": 1.0, "banho": 0.35}); _cascas = [_mc, _me, _mt, _mk, _mfch, _mfca, _mfcm, _mffi, _mfso]
 	_ml = O.mat("lanterna", {"ruido": O.tex("ruido")}); _mo = O.mat("olho"); _mp = O.mat("pelo", {}, false); _mg = O.mat("echarpe", {"trama": O.tex("trama")}, false)
 	corpo = Node3D.new(); corpo.scale = Vector3.ONE * 1.3; add_child(corpo); O.peca(corpo, "torax", _mt); O.peca(corpo, "pelo_torax", _mp, Vector3.ZERO, false); O.peca(corpo, "gola", _mg); cabeca = Node3D.new(); cabeca.position = CAB; corpo.add_child(cabeca); O.peca(cabeca, "cabeca", _mk); O.peca(cabeca, "pelo_cabeca", _mp, Vector3.ZERO, false)
 	abdome = Node3D.new(); abdome.position = ABD; corpo.add_child(abdome); O.peca(abdome, "abdome", _ml); _mpa = O.mat("pelo", {"banho": 0.9}, false); O.peca(abdome, "pelo_abdome", _mpa, Vector3.ZERO, false)
@@ -90,8 +99,8 @@ func montar() -> void:
 		var ms: Array = []
 		for d: Array in [[Vector3(0.135, -0.085, -0.245), 1.0, ["braco", "manopla", "mao"], [0.172, 0.170]], [Vector3(0.140, -0.110, -0.10), 0.92, ["femur", "tibia", "tarso"], [0.203, 0.222]], [Vector3(0.125, -0.105, 0.055), 1.08, ["femur", "tibia", "tarso"], [0.203, 0.222]]]:
 			var a := Node3D.new(); a.position = d[0]; a.scale = Vector3.ONE * float(d[1]); l.add_child(a); var b := Node3D.new(); b.position.y = -d[3][0]; a.add_child(b); var c := Node3D.new(); c.position.y = -d[3][1]; b.add_child(c); O.peca(a, d[2][0], _mc); O.peca(b, d[2][1], _mc); O.peca(c, d[2][2], _mc); ms.append([a, b, c])
-			if d[2][0] == "braco": O.peca(a, "pelo_braco", _mp, Vector3.ZERO, false); O.peca(b, "pelo_manopla", _mp, Vector3.ZERO, false); _mao.append(_brilho(c, Vector3(0.005, -0.075, -0.02), 0.16, 1.0)); _forma_peca(b, "manopla", _mfca, "casca")
-			else: O.peca(a, "pelo_femur", _mp, Vector3.ZERO, false); O.peca(b, "pelo_tibia", _mp, Vector3.ZERO, false); _forma_peca(b, "joelho", _mfca, "casca")
+			if d[2][0] == "braco": O.peca(a, "pelo_braco", _mp, Vector3.ZERO, false); O.peca(b, "pelo_manopla", _mp, Vector3.ZERO, false); _mao.append(_brilho(c, Vector3(0.005, -0.075, -0.02), 0.16, 1.0)); _forma_peca(b, "manopla", _mfcm, "casca")
+			else: O.peca(a, "pelo_femur", _mp, Vector3.ZERO, false); O.peca(b, "pelo_tibia", _mp, Vector3.ZERO, false); _forma_peca(b, "joelho", _mfcm, "casca")
 		_membro.append(ms)
 	_forma_peca(cabeca, "chifre", _mfch, "chifre"); _forma_peca(cabeca, "elmo", _mfca, "casca"); _forma_peca(corpo, "crista", _mfca, "casca"); _forma_peca(abdome, "filigrana", _mffi, "lanterna"); _forma_peca(corpo, "sol", _mfso, "ouro")
 	_mcoroa = O.mat("coroa", {"pele": load("res://assets/texturas/coroa_rei.jpg")}); var co := MeshInstance3D.new(); co.mesh = load("res://assets/malhas/coroa_rei.res"); co.material_override = _mcoroa; co.name = "coroa"; co.transform = Transform3D(Basis.from_euler(Vector3(-0.16, PI, 0)).scaled(Vector3.ONE * 0.185), Vector3(0, 0.205, -0.02)); co.visible = false; cabeca.add_child(co); _pf.rei.append(co)
@@ -105,7 +114,7 @@ func montar() -> void:
 	propria = OmniLight3D.new(); propria.position = Vector3(0, -0.45, 0.85); propria.light_color = Color(1, 0.50, 0.16); propria.omni_range = 2.6; propria.light_cull_mask = CAMADA; propria.light_volumetric_fog_energy = 0.0; corpo.add_child(propria)
 	farol = SpotLight3D.new(); farol.position = Vector3(0, 0.1, -0.7); farol.light_color = Color(1, 0.76, 0.46); farol.spot_range = 46; farol.spot_angle = 34; farol.spot_angle_attenuation = 0.7; farol.spot_attenuation = 0.9; farol.light_cull_mask = 0xFFFFF & ~CAMADA; farol.light_volumetric_fog_energy = 0.7; add_child(farol)
 	po = GPUParticles3D.new(); po.amount = 46; po.lifetime = 1.5; po.local_coords = false; var pm := ParticleProcessMaterial.new(); pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE; pm.emission_sphere_radius = 0.14; pm.gravity = Vector3(0, -0.25, 0); pm.initial_velocity_min = 0.05; pm.initial_velocity_max = 0.35; pm.spread = 180; pm.scale_min = 0.35; pm.scale_max = 1.1; pm.turbulence_enabled = true; pm.turbulence_noise_strength = 0.35; pm.turbulence_noise_scale = 2.0; var cv := Curve.new(); cv.add_point(Vector2(0, 0)); cv.add_point(Vector2(0.12, 1)); cv.add_point(Vector2(1, 0)); var ct := CurveTexture.new(); ct.curve = cv; pm.scale_curve = ct; pm.color = Color(1, 0.44, 0.09, 1.6); po.process_material = pm; var qm := QuadMesh.new(); qm.size = Vector2.ONE * 0.030; qm.material = O.mat("fx_part", {"risco": false}, false); po.draw_pass_1 = qm; po.transform_align = GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD; po.position = Vector3(0, -0.07, 0.42); po.visibility_aabb = AABB(Vector3.ONE * -12, Vector3.ONE * 24); po.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; corpo.add_child(po)
-	golpes.montar(corpo, cabeca, abdome, _elitro)
+	golpes.montar(corpo, cabeca, abdome, _elitro); couraca.montar(corpo, cabeca, _elitro)
 	for n in find_children("*", "VisualInstance3D", true, false): if not n is Light3D: (n as VisualInstance3D).layers = CAMADA
 	for n in find_children("pelo*", "MeshInstance3D", true, false): (n as MeshInstance3D).visibility_range_end = 14.0
 	_todos = _cascas.duplicate(); _todos.append_array([_mcoroa, _ml, _mo, _mp, _mpa, _mg, _ma, _ma2])
@@ -119,7 +128,7 @@ func mostrar(h: Dictionary, dt: float) -> void:
 	var primeiro := _ultima == Vector3.INF; var salto := not primeiro and _ultima.distance_to(global_position) > 6.0; _ultima = global_position; if primeiro: _p.apag = 0.0 if h.get("aceso", true) else 1.0; _p.luz = brilho
 	_p.apag = S.soma(_p.apag, 0.0 if h.get("aceso", true) else 1.0, dt, 7.0); _p.tiro = S.soma(_p.tiro, 1.0 if h.get("atirando", false) else 0.0, dt, 14.0); _p.veloz = S.soma(_p.veloz, smoothstep(0.25, 0.85, float(h.get("veloz", 0.0))), dt, 6.0); _p.inv = S.soma(_p.inv, smoothstep(0.0, 0.35, inv), dt, 22.0); _p.morto = h.get("morto", 0.0) if float(h.get("morto", 0.0)) > 0.0 else S.soma(_p.morto, 0.0, dt, 6.0); _p.nova = S.soma(_p.nova, smoothstep(0.15, 0.7, nova), dt, 18.0); _p.ras = S.soma(_p.ras, float(h.get("rasante", 0.0)) * smoothstep(0.35, 0.8, float(h.get("veloz", 0.0))), dt, 5.0); _p.luz = brilho
 	_dano = maxf(0, _dano - dt * 3.2); _coice = maxf(0, _coice - dt * 9.0); _cura = maxf(0, _cura - dt * 1.4); _tv += (-_tranco * 260.0 - _tv * 17.0) * dt; _tranco += _tv * dt
-	var muda: float = h.get("muda", 0.0); _queima = h.get("queima", 0.0); var dq: float = h.get("deitado", 0.0); _deita = dq if primeiro else S.soma(_deita, dq, dt, 5.0)
+	var muda: float = h.get("muda", 0.0); _queima = h.get("queima", 0.0); _garra = S.soma(_garra, h.get("garra", 0.0), dt, 9.0); var dq: float = h.get("deitado", 0.0); _deita = dq if primeiro else S.soma(_deita, dq, dt, 5.0)
 	if _deita < 0.001: _deita = 0.0
 	golpes.mostrar(dt, h.get("especial", 0.0), h.get("solta", 0.0), _fm.rei, _p.apag, primeiro or _gja); _gja = false; _evolui(dt, muda); _troca_casca(dt, muda); var treme := smoothstep(0.1, 0.5, muda) * float(muda < 0.5) + _queima * (1.0 - _queima) * 2.0; brilho *= 1.0 + 0.7 * _queima
 	var viva: float = 1.0 - _p.morto; var ac := (vl - _vl) / maxf(dt, 0.001); _vl = vl; var parado: float = (1.0 - smoothstep(2.0, 9.0, vl.length())) * viva

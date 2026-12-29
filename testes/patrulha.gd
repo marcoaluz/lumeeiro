@@ -34,7 +34,8 @@ func _ready() -> void:
 	for i in N:
 		var dt := 1 / 30.0; t += dt; var cena := i / 40 % 8; var alvo := Vector3.ZERO; var quem := "heroi"; var dist := rg.randf_range(0.35, 6.0)
 		var est := {"pos": Vector3.ZERO, "vel": Vector3(sin(t) * 20, cos(t * 2) * 8, -20), "vel_local": Vector3(sin(t) * 20, cos(t * 2) * 8, -20), "mira": Vector3(sin(t * 3), 0.2, -1).normalized(), "lume": fposmod(t * 0.3, 1.0), "vida": fposmod(t * 0.2, 1.0), "aceso": i % 50 < 35, "brilho": 1.0 if i % 50 < 35 else 0.0, "investida": maxf(0, sin(t * 4)), "atirando": i % 20 < 10, "nova": maxf(0, sin(t * 2.3)), "rasante": 0.5, "veloz": 0.5 + 0.5 * sin(t), "morto": 1.0 if i % 160 > 150 else 0.0, "t": t, "prog": 0.4}
-		h.mostrar(est, dt); h.visible = cena in [0, 1]; for k: String in bs: bs[k].visible = false
+		if i % 40 == 0 and cena < 2: h.forma({"chifre": 0.6, "casca": 0.6, "asa": 0.6, "lanterna": 0.6, "ja": i % 80 == 0, "mestre": 1.0, "estilo": (["", "ariete", "muralha", "vendaval", "farol"] if not a.has("--estilo") else [a["--estilo"]])[(i / 40 / 8 * 2 + cena) % (5 if not a.has("--estilo") else 1)]}) # de um besouro para o outro, com a carapaça crescendo
+		est["garra"] = 0.5 + 0.5 * sin(t * 2.0); h.mostrar(est, dt); h.visible = cena in [0, 1]; for k: String in bs: bs[k].visible = false
 		for k: String in cs: cs[k].visible = false
 		if cena == 1: quem = "efeitos"; if i % 3 == 0: fx.solta(efs[i / 3 % efs.size()], Vector3(rg.randf_range(-1, 1), rg.randf_range(-1, 1), rg.randf_range(-1, 1)), Vector3(0, 1, 0.2).normalized())
 		if cena == 1: fx.projeteis([{"pos": Vector3(sin(t * 9), 0, cos(t * 9)), "vel": Vector3(40, 0, 3), "tipo": "fagulha", "id": 1}, {"pos": Vector3(0, sin(t * 5), 1), "vel": Vector3(4, 9, 3), "tipo": "brasa", "id": 2}, {"pos": Vector3(1, 0, sin(t * 7)), "vel": Vector3(4, 0, 13), "tipo": "gosma", "id": 3}, {"pos": Vector3(1, sin(t * 7), 0), "vel": Vector3(0, -15, 0), "tipo": "farpa", "id": 4}], dt); fx.fagulhas([{"pos": Vector3(sin(t), 0.4, 0), "id": 9}], dt)

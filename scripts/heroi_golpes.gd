@@ -115,4 +115,10 @@ func mostrar(dt: float, carga: float, solta: float, rei: float, apagado: float, 
 		if n.visible: var par: Array = [[0, 3], [0, 1], [2, 5]][i]; var a := _corpo.global_transform * _hastes[par[0]]; var b := _corpo.global_transform * _hastes[par[1]]; n.set_instance_shader_parameter("de", Vector4(a.x, a.y, a.z, i * 0.3)); n.set_instance_shader_parameter("ate", Vector4(b.x, b.y, b.z, 0)); n.set_instance_shader_parameter("par", Vector4(0.7, f, 0.0, 1))
 	var ks: float = peso.enxame if via == "sol" and golpe == "enxame" else 0.0; var es := _sol.scale.x; es = move_toward(es, 0.070 * ks * (0.75 + 0.45 * _carga), dt * 0.09); _sol.visible = es > 0.002; _sol.scale = Vector3.ONE * maxf(es, 0.0005); _sol.set_instance_shader_parameter("par", Vector4(0, (0.6 + 0.6 * _carga) * (1.0 - 0.85 * apagado), 0, 0))
 ## a ponta do chifre no mundo: é dali que o raio sai
-func ponta() -> Vector3: return _cabeca.global_transform * (Vector3(0, 0.50, -0.385) + Vector3(0, 0.90, -0.42).normalized() * (0.74 if via == "agulha" else 0.36))
+func ponta() -> Vector3: return _cabeca.global_transform * (_desvio + Vector3(0, 0.50, -0.385) + Vector3(0, 0.90, -0.42).normalized() * (0.74 if via == "agulha" else 0.36))
+## o cristal do Raio de Sol nasce na ponta do chifre, e cada besouro tem o seu
+var _desvio := Vector3.ZERO
+func poe_ponta(d: Vector3) -> void:
+	if d.is_equal_approx(_desvio): return
+	_desvio = d
+	for q: Dictionary in _g: if q.g == "raio": (q.n as Node3D).position = d

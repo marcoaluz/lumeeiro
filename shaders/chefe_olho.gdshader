@@ -17,7 +17,7 @@ void fragment() {
 	vec3 iris = mix(vec3(1.0, 0.60, 0.035), vec3(0.82, 0.25, 0.004), smoothstep(0.15, 0.95, cr)); iris *= 0.58 + 0.68 * fib; iris = mix(iris, vec3(1.0, 0.86, 0.22), smoothstep(0.16, 0.0, abs(cr - 0.13)) * 0.5 * fib); iris = mix(iris, vec3(0.22, 0.05, 0.0), smoothstep(0.55, 0.85, rd(vec2(an * 9.0, r * 6.0))) * 0.35);
 	float lim = smoothstep(0.86, 1.03, r); float dp = smoothstep(pu + 0.022, pu - 0.022, r);
 	vec3 c = mix(iris, vec3(0.012, 0.006, 0.004), lim); c = mix(c, vec3(0.002), dp);
-	float retro = potz(clamp(lv.z, 0.0, 1.0), 9.0) * exp(-dot(q, q) * 1.2); vec3 tap = vec3(1.0, 0.34, 0.06) * retro * dp * (0.06 + 0.45 * pupila);
+	float retro = potz(clamp(lv.z, 0.0, 1.0), 9.0) * exp(-dot(q, q) * 7.0); vec3 tap = vec3(1.0, 0.34, 0.06) * retro * dp * (0.04 + 0.22 * pupila);
 	ALBEDO = c * 0.85; ROUGHNESS = 0.045; SPECULAR = 0.75; CLEARCOAT = 1.0; CLEARCOAT_ROUGHNESS = 0.02;
 	EMISSION = (c * c * (1.0 - dp) * 0.85 * (0.5 + 0.5 * cr) + tap) * aceso * brilho * (1.0 - fechado);
 	ALBEDO = clamp(ALBEDO, vec3(0.0), vec3(1.0)); EMISSION = clamp(EMISSION, vec3(0.0), vec3(60.0)); ROUGHNESS = clamp(ROUGHNESS, 0.08, 1.0); // LIMPA: nada inválido, negativo ou estourado sai daqui

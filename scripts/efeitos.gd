@@ -79,6 +79,8 @@ func _nova(pos: Vector3, r: float, dur := 0.85, forca := 1.0) -> void:
 	var l: Dictionary = _luz[0]; for x: Dictionary in _luz: if x.t > l.t: l = x
 	l.t = 0.0; l.d = dur * 1.15; l.e = 15.0 * forca; l["cresce"] = r * 2.0; var ln: OmniLight3D = l.n; ln.global_position = pos; ln.light_color = Color(1, 0.53, 0.162); ln.omni_range = r * 0.8; ln.light_energy = l.e; ln.visible = true
 func _pinta_onda(o: Dictionary) -> void: var k: float = o.t; var r: float = maxf(0.3, o.r * (1.0 - pow(1.0 - k, 2.6)) * 1.12); var n: MeshInstance3D = o.n; n.scale = Vector3.ONE * r * 1.25; n.set_instance_shader_parameter("par", Vector4(r, o.f * pow(1.0 - k, 1.1) * 1.5, o.s, 0))
+## o tiro de cada besouro: cor, largura e comprimento por metro de velocidade
+const JEITO := {"": [Color(1, 0.43, 0.081, 1.35), 0.11, 0.030], "ariete": [Color(1, 0.17, 0.035, 1.6), 0.10, 0.013], "muralha": [Color(1, 0.55, 0.16, 1.9), 0.36, 0.024], "vendaval": [Color(0.20, 0.72, 1.0, 1.5), 0.13, 0.036], "farol": [Color(1, 0.74, 0.26, 1.7), 0.09, 0.034]}
 func projeteis(lista: Array, dt: float) -> void:
 	var a: MultiMesh = _mm.risco; var b: MultiMesh = _mm.bola; var na := 0; var nb := 0; var nl := 0; var cam := get_viewport().get_camera_3d(); var cp := cam.global_position if cam else Vector3.ZERO; var perto: Array = []
 	for p: Dictionary in lista:
@@ -88,7 +90,7 @@ func projeteis(lista: Array, dt: float) -> void:
 			"fagulha":
 				if p.get("lanca", false): # a lança de sol: um risco branco e comprido, com um halo quente por fora
 					if na < 198: a.set_instance_transform(na, Transform3D(bs, pos)); a.set_instance_color(na, Color(1.0, 0.86, 0.52, 2.4)); a.set_instance_custom_data(na, Color(0.17, 5.4, 0, s)); na += 1; a.set_instance_transform(na, Transform3D(bs, pos - z * 0.6)); a.set_instance_color(na, Color(1, 0.50, 0.10, 0.9)); a.set_instance_custom_data(na, Color(0.52, 6.6, 0, s)); na += 1
-				elif na < 200: a.set_instance_transform(na, Transform3D(bs, pos)); a.set_instance_color(na, Color(1, 0.43, 0.081, 1.35) if not p.get("pisco", false) else Color(0.62, 1.0, 0.16, 1.2)); a.set_instance_custom_data(na, Color(0.11, clampf(l * 0.030, 0.8, 3.2), 0, s)); na += 1
+				elif na < 200: a.set_instance_transform(na, Transform3D(bs, pos)); a.set_instance_color(na, Color(0.62, 1.0, 0.16, 1.2) if p.get("pisco", false) else JEITO[p.get("jeito", "")][0]); var jt: Array = JEITO[p.get("jeito", "") if not p.get("pisco", false) else ""]; a.set_instance_custom_data(na, Color(jt[1], clampf(l * float(jt[2]), 0.5, 4.4), 0, s)); na += 1
 			"brasa":
 				if nb < 120: b.set_instance_transform(nb, Transform3D(bs.scaled_local(Vector3.ONE * 0.42), pos)); b.set_instance_custom_data(nb, Color(0, s, 0, 0)); b.set_instance_color(nb, Color.WHITE); nb += 1
 				if na < 230: a.set_instance_transform(na, Transform3D(bs, pos)); a.set_instance_color(na, Color(1, 0.18, 0.018, 0.55)); a.set_instance_custom_data(na, Color(0.62, 1.9, 0, s)); na += 1

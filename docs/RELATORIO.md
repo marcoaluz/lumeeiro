@@ -54,6 +54,10 @@ Leitura: **Leve** e **Alta** são jogáveis. **Ultra** deixou de ser inviável, 
 | O jogo não tinha voz | `assets/vozes/` | 238 frases gravadas |
 | Podia estar fácil demais | `noite.gd`, `fase.gd` | Os chefes sobem de dificuldade um a um (`testes/dureza_teste.gd`). Falta uma pessoa jogar no Difícil |
 | Sombra da flor-lampião cara na qualidade Alta | `terra_brejo_copa.gd` | Só existe no Ultra |
+| A coruja (Urutau) parecia inacabada de perto | `ferramentas/chefes/urutau.py`, `chefe_urutau.gd`, shaders `chefe_*` | Penas, rosto e olhos refeitos; o que mudou e como refazer está em `docs/oficina/urutau.md` |
+| Os quatro estilos eram o mesmo besouro com outra cor | `besouro.gd`, `heroi_couraca.gd`, `noite.gd` | Aríete, Muralha, Vendaval e Farol têm carapaça e chifre próprios, tiro próprio e uma força que se acumula de um jeito só dele (`docs/oficina/couracas.md`) |
+| O trailer mostrava a transformação final | fora do projeto, em `trailer-mata` | Refeito sem ela, com a coruja nova e os quatro besouros |
+| Não havia manual | `docs/MECANICAS.md` | Todas as regras, com os números do código e fotos de cada forma, golpe e tela |
 
 ## O que gasta crédito
 
@@ -62,6 +66,7 @@ Leitura: **Leve** e **Alta** são jogáveis. **Ultra** deixou de ser inviável, 
 | Narração completa em inglês, com legenda em português: 156 frases, 7.180 caracteres | ElevenLabs | **feita**, cerca de 7.600 caracteres | Voz B (grave e sussurrada), contada cena a cena, com eco no jogo |
 | 1 pedra de teste, no lugar e tamanho de uma do Campo | Meshy | **feita, 15 créditos** | A forma ficou ótima; a textura veio um cinza liso e foi descartada, usa-se o material de pedra do jogo |
 | Mais 4 formas de pedra (musgosa, rachada, laje, seixo), só a forma, sem textura | Meshy | **feitas, 20 créditos** | As 22 pedras do Campo usam agora as cinco formas, giradas; a colisão não mudou |
+| Carapaças e chifres dos quatro besouros | Meshy | **feitas, 240 créditos** | Com textura; cortadas e ajustadas ao corpo do herói |
 | Casas da colônia e lampiões | Meshy | cerca de 75 créditos | **Não recomendo**: os atuais já estão bonitos e casam com o estilo |
 | Troncos ocos | Meshy | cerca de 45 créditos | **Não recomendo**: voa-se por dentro deles, e a colisão é exata |
 | Efeitos e música | ElevenLabs | 0 | Volume medido em ordem; trocar só o que você ouvir e não gostar |
