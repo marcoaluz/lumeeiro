@@ -25,10 +25,11 @@ func _forma(x: String) -> Dictionary:
 	var v := x.split("/"); var f := {"ja": true}; var n := ["chifre", "casca", "asa", "lanterna", "ouro"]
 	if x == "rei": return {"ja": true, "chifre": 1.0, "casca": 1.0, "asa": 1.0, "lanterna": 1.0, "ouro": 1.0, "rei": float(a.get("--rei", "1"))}
 	for i in 5: f[n[i]] = float(v[mini(i, mini(4, v.size() - 1))])
-	if v.size() > 5: f["estilo"] = v[5]; f["mestre"] = 1.0 # 1/1/1/1/0/ariete
+	if v.size() > 5: f["estilo"] = v[5] if v[5] != "-" else ""; f["mestre"] = 1.0 # 1/1/1/1/0/ariete
+	if v.size() > 6: f["golpe"] = v[6]; f["via"] = v[7] if v.size() > 7 else "" # 1/1/1/1/0/-/raio/prisma
 	return f
 func _heroi(pose: String, extra: String) -> Array:
-	var h := {"pos": Vector3.ZERO, "vel": Vector3(0, 0, -14), "vel_local": Vector3(0, 0, -14), "mira": Vector3(0, 0, -1), "lume": 0.85, "vida": 1.0, "aceso": true, "brilho": 1.0, "investida": 0.0, "atirando": false, "nova": 0.0, "rasante": 0.0, "veloz": 0.3, "morto": 0.0, "t": 1.0}; var p := pose.get_slice("=", 0); var v := float(pose.get_slice("=", 1)) if "=" in pose else 1.0
+	var h := {"pos": Vector3.ZERO, "vel": Vector3(0, 0, -14), "vel_local": Vector3(0, 0, -14), "mira": Vector3(0, 0, -1), "lume": 0.85, "vida": 1.0, "aceso": true, "brilho": 1.0, "investida": 0.0, "atirando": false, "nova": 0.0, "rasante": 0.0, "veloz": 0.3, "morto": 0.0, "t": 1.0, "especial": float(a.get("--carga", "0.6"))}; var p := pose.get_slice("=", 0); var v := float(pose.get_slice("=", 1)) if "=" in pose else 1.0
 	match p:
 		"paira": h.vel = Vector3.ZERO; h.vel_local = Vector3.ZERO; h.veloz = 0.0
 		"veloz": h.vel = Vector3(-10, 0, -42); h.vel_local = Vector3(-10, 0, -42); h.veloz = 1.0; h.rasante = 1.0

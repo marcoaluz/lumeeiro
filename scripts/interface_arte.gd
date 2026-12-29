@@ -18,12 +18,12 @@ const GRAVADOS: Array[String] = ["chifre", "asa", "lanterna", "carapaca", "nova"
 const CEL := 384.0; const MARGEM := 32.0
 ## Nome escrito entre colchetes -> [teclado, controle]. Quem começa com "@" é desenho, o resto é letra na tecla.
 const TECLAS := {
-	"e": ["E", "@X"], "q": ["Q", "@B"], "f": ["F", "@Y"], "p": ["P", "@vista"], "tab": ["Tab", "@direcional"], "c": ["C", "LB"], "shift": ["Shift", "@A"], "espaço": ["Espaço", "RB"], "espaco": ["Espaço", "RB"], "ctrl": ["Ctrl", "LB"],
+	"e": ["E", "@X"], "q": ["Q", "@B"], "f": ["F", "@Y"], "r": ["R", "RS"], "p": ["P", "@vista"], "tab": ["Tab", "@direcional"], "c": ["C", "LB"], "shift": ["Shift", "@A"], "espaço": ["Espaço", "RB"], "espaco": ["Espaço", "RB"], "ctrl": ["Ctrl", "LB"],
 	"esc": ["Esc", "@menu"], "enter": ["Enter", "@A"], "wasd": ["@wasd", "@analogico"], "mouse": ["@rato", "@analogico"], "botão esquerdo": ["@rato_e", "RT"], "botao esquerdo": ["@rato_e", "RT"], "botão direito": ["@rato_d", "@A"], "botao direito": ["@rato_d", "@A"],
 	"aceitar": ["Enter", "@A"], "fechar": ["Esc", "@B"], "aba_e": ["Q", "LB"], "aba_d": ["E", "RB"], "mirar": ["@rato_d", "LT"],
-	"1": ["1", "1"], "2": ["2", "2"], "3": ["3", "3"], "rt": ["RT", "RT"], "lt": ["LT", "LT"], "rb": ["RB", "RB"], "lb": ["LB", "LB"],
+	"1": ["1", "1"], "2": ["2", "2"], "3": ["3", "3"], "rt": ["RT", "RT"], "lt": ["LT", "LT"], "rb": ["RB", "RB"], "lb": ["LB", "LB"], "rs": ["RS", "RS"],
 	"x": ["@X", "@X"], "a": ["@A", "@A"], "b": ["@B", "@B"], "y": ["@Y", "@Y"], "start": ["@menu", "@menu"], "back": ["@vista", "@vista"], "analógico": ["@analogico", "@analogico"], "analogico": ["@analogico", "@analogico"], "direcional": ["@direcional", "@direcional"]}
-const PS := {"@A": "ps_x", "@B": "ps_o", "@X": "ps_q", "@Y": "ps_t", "RT": "R2", "LT": "L2", "RB": "R1", "LB": "L1"}
+const PS := {"@A": "ps_x", "@B": "ps_o", "@X": "ps_q", "@Y": "ps_t", "RT": "R2", "LT": "L2", "RB": "R1", "LB": "L1", "RS": "R3"}
 
 const HALO: GradientTexture2D = preload("res://assets/interface/sombra.tres")
 

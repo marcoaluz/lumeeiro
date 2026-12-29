@@ -28,6 +28,8 @@ Seis terras, uma depois da outra: a Mata, o Brejo, o Campo de Sol, a Gruta das T
 ## O besouro evolui
 Bichos vencidos e pepitas escondidas dão **âmbar**. Com Tab (ou direcional para cima) você gasta âmbar em quatro ramos, de quatro níveis cada: **chifre** (investida mais forte, mais longa, que estoura em volta), **casca** (mais vida, golpes doem menos, vida que volta), **asas** (velocidade e um rastro que corta) e **lanterna** (mais lume, tiro mais forte e rápido, clarão maior).
 
+Na mesma tela, a árvore de **golpes especiais**: Raio de Sol, Abalo, Trovão e Enxame, cada um com dois caminhos. Você escolhe um de cada vez, e o corpo dele muda junto: cristal no chifre, espinhos na casca, hastes nas costas ou a lanterna aberta em pétalas.
+
 No fim de cada terra ele troca de casca: o corpo muda (maior, mais blindado, chifre com mais galhos) e ele ganha uma habilidade nova.
 
 O **Pisco** entra na metade do jogo: atira junto, e segura você no ar uma vez quando a vida acaba.
@@ -44,6 +46,7 @@ O jogo guarda sozinho, e a evolução segue com você. *Escolher a terra*, no t�
 | Investida de chifre | Shift ou botão direito | A |
 | Investida carregada (depois da primeira troca de casca) | segurar depois da investida e soltar | segurar A |
 | Clarão | E | X |
+| Golpe especial | R ou botão do meio | apertar o analógico direito |
 | Apagar ou acender a lanterna | Q | B |
 | Acordar a flor, decidir | F (segurar) | Y |
 | Evoluir | Tab ou T | direcional para cima |

@@ -30,7 +30,9 @@ func _empurra(c: Vector3, r: float) -> void:
 	var d: Vector3 = h.pos - c; var l := d.length(); if l < r and l > 0.01: h.pos = c + d / l * r
 
 ## o peso da mão de cada chefe, acertado com testes/dureza_teste.gd para a jornada subir sempre
-const PESO := {"sapo": 0.55, "teiu": 1.2, "aranha": 1.9, "mariposa": 1.8, "breu": 1.05}
+## a vida a mais de cada chefe das terras, para o golpe especial não encurtar a luta
+const FOLEGO := {"sapo": 1.05, "teiu": 1.15, "aranha": 1.32, "mariposa": 1.15, "breu": 1.12}
+const PESO := {"sapo": 0.55, "teiu": 1.25, "aranha": 2.2, "mariposa": 1.95, "breu": 1.05}
 func machuca(dano: float, de: Vector3, forca := 9.0) -> bool: return super(dano * (1.0 + 0.13 * terra) * (float(PESO[chefe.tipo]) if chefe != null else (aperto(1) if u.is_empty() else 1.0)), de, forca)
 # ---------------------------------------------------------------- passo
 func passo(i: Dictionary) -> void:
@@ -314,7 +316,7 @@ func _bicho_proprio(b: Dictionary, alvo: Vector3, d: Vector3, l: float, na_flor:
 
 # ---------------------------------------------------------------- chefes: o que é comum
 func _comeca_chefe(tipo: String) -> void:
-	etapa = Etapa.CHEFE; _aviso_chefe = 1.0; flor = -1; bichos.clear(); var c := arena(); var v: float = float(T.chefe_vida) * [0.68, 1.0, 1.32][dific]; var d: Vector3 = h.pos - c; d.y = 0; d = d.normalized()
+	etapa = Etapa.CHEFE; _aviso_chefe = 1.0; flor = -1; bichos.clear(); var c := arena(); var v: float = float(T.chefe_vida) * float(FOLEGO.get(tipo, 1.0)) * [0.68, 1.0, 1.32][dific]; var d: Vector3 = h.pos - c; d.y = 0; d = d.normalized()
 	chefe = {"tipo": tipo, "pos": c, "dir": d, "vida": v, "vida_max": v, "fase": 1, "acao": "surge", "k": 0.0, "t": 0.0, "dur": 2.6, "alvo": h.pos, "olhar": d, "abertura": false, "pts": [], "vel": Vector3.ZERO, "conta": 0, "dano_t": 0.0, "fez": false, "cima": Vector3.UP, "ponta": c, "solta": [], "cauda": true, "ancora": c, "luz": 0.35, "roubo": 0.0}
 	match tipo:
 		"teiu": for i in 16: chefe.pts.append(c + Vector3.DOWN * (7.0 + i * 0.3))

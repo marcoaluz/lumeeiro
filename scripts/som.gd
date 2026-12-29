@@ -83,6 +83,9 @@ const E := {
 	# troca de casca, âmbar e poderes. ambar_1..4 sobem de nota; peça só "ambar" que a ordem sai certa
 	"muda_racha": [-2.0, 30.0, 8, 1, 0.02, 1], "muda_estoura": [-2.0, 40.0, 9, 1, 0.0, 1], "muda_pronta": [-5.0, 30.0, 8, 1, 0.0, 1], "ambar_1": [-6.0, 20.0, 3, 3, 0.0, 1], "ambar_2": [-6.0, 20.0, 3, 3, 0.0, 1], "ambar_3": [-6.0, 20.0, 3, 3, 0.0, 1], "ambar_4": [-6.0, 20.0, 3, 3, 0.0, 1], "ambar_gasta": [-4.0, 20.0, 6, 1, 0.0, 1], "ambar_falta": [-5.0, 20.0, 6, 1, 0.0, 1],
 	"chifre_carrega": [-8.0, 20.0, 7, 1, 0.0, 1], "chifre_solta": [-5.0, 30.0, 8, 1, 0.03, 1], "raio_luz": [-3.0, 26.0, 7, 2, 0.04, 1], "espinhos": [-2.0, 26.0, 7, 1, 0.04, 1],
+	# os golpes especiais (Especial): trovao é cada salto ou queda do raio
+	"especial_raio": [-2.0, 40.0, 9, 1, 0.02, 1], "especial_trovao": [-3.0, 40.0, 8, 1, 0.03, 1], "trovao": [-3.0, 60.0, 8, 3, 0.06, 3], "especial_abalo": [0.0, 46.0, 9, 1, 0.03, 1], "especial_abre": [-2.0, 40.0, 9, 1, 0.03, 1], "especial_enxame": [-3.0, 36.0, 8, 1, 0.02, 1], "especial_vaga": [-7.0, 24.0, 5, 3, 0.05, 3], "especial_sol_fim": [-1.0, 60.0, 9, 1, 0.03, 1],
+	"especial_pronto": [-6.0, 20.0, 8, 1, 0.0, 1], "especial_falta": [-8.0, 20.0, 4, 1, 0.0, 1], "especial_aprende": [-3.0, 30.0, 9, 1, 0.0, 1],
 	# as cenas
 	"explosao_luz": [-1.0, 200.0, 9, 1, 0.0, 1], "floresce": [-6.0, 40.0, 7, 1, 0.03, 1], "estatua_acende": [-4.0, 60.0, 9, 1, 0.0, 1], "gaiola_racha": [0.0, 60.0, 8, 2, 0.05, 1], "vigia_golpe": [-2.0, 60.0, 9, 1, 0.0, 1], "gaiola_quebra": [-2.0, 70.0, 9, 1, 0.0, 1], "lanterna_colonia_1": [-1.0, 60.0, 9, 1, 0.0, 1], "lanterna_colonia_2": [-1.0, 60.0, 9, 1, 0.0, 1], "lanterna_colonia_3": [-1.0, 60.0, 9, 1, 0.0, 1]}
 ## laços posicionais: [dB, alcance, tom de base, quantos ao mesmo tempo]

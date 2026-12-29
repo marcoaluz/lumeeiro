@@ -232,7 +232,9 @@
   "pepita": "Gotas de âmbar brilham pelo caminho. Voe até elas.",
   "esquiva": "Invista bem na hora do golpe: o chefe abre a guarda, e aí você bate.",
   "estilo": "Já dá para escolher um estilo de luta. Aperte [Tab].",
-  "estilo_c": "Já dá para escolher um estilo de luta, na evolução do menu de pausa."
+  "estilo_c": "Já dá para escolher um estilo de luta, na evolução do menu de pausa.",
+  "golpes": "Um golpe especial já cabe no seu âmbar. Aperte [tab] e abra os golpes.",
+  "especial": "O golpe especial está carregado. Aperte [r] para soltar."
  },
  "falas": {
   "canto": [
@@ -1669,7 +1671,9 @@
    "pepita": "Tem âmbar pingando da madeira. Não passe reto.",
    "esquiva": "Espere o golpe chegar, e mergulhe nele. É aí que o vigia se abre.",
    "estilo": "Você já pode escolher que tipo de besouro vai ser.",
-   "copa.bebe": "Ela está bebendo a sua luz. Apague a lanterna."
+   "copa.bebe": "Ela está bebendo a sua luz. Apague a lanterna.",
+   "golpes": "Você já pode aprender um golpe especial. Escolha com calma: ele muda o seu corpo.",
+   "especial": "A força está cheia. Solte agora."
   },
   "sempre": {
    "cheia": [
@@ -1697,6 +1701,10 @@
    ],
    "brecha": [
     "Agora. Bata agora."
+   ],
+   "especial": [
+    "Seu golpe está pronto.",
+    "Use a sua força."
    ]
   }
  },
@@ -1821,5 +1829,91 @@
    ],
    []
   ]
+ },
+ "especiais": {
+  "chifre": {
+   "id": "raio",
+   "nome": "Raio de Sol",
+   "desc": "Um feixe de luz sai da ponta do chifre e atravessa tudo na frente.",
+   "custo": 90,
+   "corpo": "O chifre vira cristal.",
+   "vias": [
+    {
+     "id": "prisma",
+     "nome": "Prisma",
+     "desc": "O feixe se abre em três e varre a frente inteira.",
+     "custo": 160
+    },
+    {
+     "id": "agulha",
+     "nome": "Agulha",
+     "desc": "Um feixe só, fino e mais longo. Fura a guarda do chefe.",
+     "custo": 160
+    }
+   ]
+  },
+  "casca": {
+   "id": "abalo",
+   "nome": "Abalo",
+   "desc": "Uma onda de espinhos sai da casca, joga longe quem está perto e abre a guarda do chefe.",
+   "custo": 90,
+   "corpo": "A casca se enche de espinhos.",
+   "vias": [
+    {
+     "id": "espinheiro",
+     "nome": "Espinheiro",
+     "desc": "Os espinhos ficam no chão e machucam quem passar por cima.",
+     "custo": 160
+    },
+    {
+     "id": "casulo",
+     "nome": "Casulo",
+     "desc": "A casca se fecha: por um tempo quase nada dói, e quem bate leva de volta.",
+     "custo": 160
+    }
+   ]
+  },
+  "asas": {
+   "id": "trovao",
+   "nome": "Trovão",
+   "desc": "Um raio salta de inimigo em inimigo, até cinco vezes.",
+   "custo": 90,
+   "corpo": "Nascem hastes nas costas e a nervura das asas acende.",
+   "vias": [
+    {
+     "id": "corrente",
+     "nome": "Corrente",
+     "desc": "O raio salta nove vezes e deixa todos tontos por mais tempo.",
+     "custo": 160
+    },
+    {
+     "id": "tempestade",
+     "nome": "Tempestade",
+     "desc": "Raios caem do céu em volta por quatro segundos.",
+     "custo": 160
+    }
+   ]
+  },
+  "lanterna": {
+   "id": "enxame",
+   "nome": "Enxame",
+   "desc": "Dez vaga-lumes de luz saem da lanterna e perseguem os inimigos.",
+   "custo": 90,
+   "corpo": "A lanterna se abre em pétalas.",
+   "vias": [
+    {
+     "id": "colmeia",
+     "nome": "Colmeia",
+     "desc": "Os vaga-lumes ficam em volta, atacam quem chega e seguram os tiros.",
+     "custo": 160
+    },
+    {
+     "id": "sol",
+     "nome": "Pequeno sol",
+     "desc": "Um sol lento puxa os inimigos, queima e estoura no fim.",
+     "custo": 160
+    }
+   ]
+  }
  }
 }

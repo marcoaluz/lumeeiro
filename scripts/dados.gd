@@ -8,6 +8,7 @@ func _enter_tree() -> void:
 	jogo = {"noite": {}, "venceu": false, "recorde_onda": 0, "mortes": 0, "terra_max": 0, "passaportes": {}, "completou": false}; var d: Variant = _le(caminho); if d is Dictionary: jogo.merge(d, true)
 	_t("frente", [KEY_W, KEY_UP], JOY_AXIS_LEFT_Y, -1); _t("tras", [KEY_S, KEY_DOWN], JOY_AXIS_LEFT_Y, 1); _t("esquerda", [KEY_A, KEY_LEFT], JOY_AXIS_LEFT_X, -1); _t("direita", [KEY_D, KEY_RIGHT], JOY_AXIS_LEFT_X, 1)
 	_t("subir", [KEY_SPACE], -1, 0, JOY_BUTTON_RIGHT_SHOULDER); _t("descer", [KEY_CTRL, KEY_C], -1, 0, JOY_BUTTON_LEFT_SHOULDER); _t("investir", [KEY_SHIFT], -1, 0, JOY_BUTTON_A); _t("nova", [KEY_E], -1, 0, JOY_BUTTON_X); _t("apagar", [KEY_Q], -1, 0, JOY_BUTTON_B); _t("interagir", [KEY_F], -1, 0, JOY_BUTTON_Y); _t("evoluir", [KEY_TAB, KEY_T], -1, 0, JOY_BUTTON_DPAD_UP); _t("pausa", [KEY_ESCAPE], -1, 0, JOY_BUTTON_START); _t("foto", [KEY_P], -1, 0, JOY_BUTTON_BACK); _t("avancar", [KEY_SPACE, KEY_ENTER], -1, 0, JOY_BUTTON_A)
+	_t("especial", [KEY_R], -1, 0, JOY_BUTTON_RIGHT_STICK); _m("especial", MOUSE_BUTTON_MIDDLE)
 	_t("atirar", [], JOY_AXIS_TRIGGER_RIGHT, 1); _t("mirar", [], JOY_AXIS_TRIGGER_LEFT, 1); _m("atirar", MOUSE_BUTTON_LEFT); _m("investir", MOUSE_BUTTON_RIGHT)
 	_t("olhar_e", [], JOY_AXIS_RIGHT_X, -1); _t("olhar_d", [], JOY_AXIS_RIGHT_X, 1); _t("olhar_c", [], JOY_AXIS_RIGHT_Y, -1); _t("olhar_b", [], JOY_AXIS_RIGHT_Y, 1)
 func _m(n: String, b: int) -> void: var e := InputEventMouseButton.new(); e.button_index = b as MouseButton; InputMap.action_add_event(n, e)

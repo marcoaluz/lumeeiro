@@ -46,6 +46,17 @@ Dois toques pulam qualquer uma.
 | Vendaval | Asas | duas investidas seguidas, desviar na hora deixa tudo lento; menos vida | a lentidão dura mais | asas grandes, corpo fino e azul |
 | Farol | Lanterna | fagulha que queima de longe e lança a cada cinco; chifre fraco | o clarão abre a guarda do chefe | dourado |
 
+**Golpes especiais** (a árvore; Tab e depois E, ou RB no controle). Um golpe por ramo e dois caminhos em cada golpe. O golpe abre no primeiro nível do ramo e custa 90 de âmbar; o caminho abre no terceiro e custa 160. Um aceso de cada vez, e trocar entre os que já são dele não custa nada. A força enche batendo e desviando na hora (sozinha, leva 45 segundos); solta com R, botão do meio ou apertando o analógico direito.
+
+| Golpe | Ramo | O que faz | Caminhos | Corpo |
+|---|---|---|---|---|
+| Raio de Sol | Chifre | feixe de luz que atravessa tudo por 1,5 s | **Prisma**: abre em três. **Agulha**: fino e mais longo, abre a guarda do chefe | cristal de âmbar no chifre |
+| Abalo | Casca | onda de espinhos que joga longe e abre a guarda do chefe | **Espinheiro**: os espinhos ficam seis segundos no chão. **Casulo**: quase nada dói por 4,6 s, e no fim estoura | casca cheia de espinhos, ou de placas |
+| Trovão | Asas | raio que salta cinco vezes | **Corrente**: nove saltos, e tontos por mais tempo. **Tempestade**: raios do céu por quatro segundos | hastes nas costas, nervura das asas acesa |
+| Enxame | Lanterna | dez vaga-lumes de luz que perseguem | **Colmeia**: ficam em volta, atacam quem chega e seguram tiros. **Pequeno sol**: puxa, queima e estoura | lanterna em pétalas |
+
+Um golpe tira de 4% a 20% da vida de um chefe. Os chefes das terras ganharam vida para compensar (`FOLEGO` em `fase.gd`).
+
 ## Os chefes: esperar, desviar, abrir, bater
 De guarda fechada o chefe quase não sente (a barra dele fica vermelha). Há dois jeitos de abrir: esperar o golpe grande que o deixa atordoado, ou atravessar um ataque com a investida no instante certo (**esquiva**: dá lume, dano maior por 2,5 s e abre a guarda por um momento). Guarda aberta: barra âmbar e o aviso "Guarda aberta". Cada chefe bate mais forte, prepara mais depressa e abre por menos tempo que o anterior.
 

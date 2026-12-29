@@ -1,8 +1,13 @@
 class_name Robo
 ## Jogador automático: prova que a noite tem fim e anima o título. pericia 0..1
 static func joga(n: Noite, pericia := 0.8) -> Dictionary:
-	if pericia < 0.7: return _humano(n, _joga(n, pericia), pericia)
-	return _joga(n, pericia)
+	var i := _joga(n, pericia); i["especial"] = _especial(n, pericia); return i if pericia >= 0.7 else _humano(n, i, pericia)
+## solta o golpe especial quando há gente em volta ou o chefe está perto (quem é bom espera a guarda abrir)
+static func _especial(n: Noite, pericia: float) -> bool:
+	if not n.gp.pronto() or not n.h.aceso: return false
+	if n.chefe != null and n.chefe.acao != "morre" and n._dist_chefe(n.h.pos) < (13.0 if n.gp.ativo == "abalo" else 34.0): return n._guarda_aberta() or pericia < 0.7 or fmod(n.h.t, 12.0) < 0.5
+	var perto := 0; for b in n.bichos: if b.acao != "morre" and (b.pos as Vector3).distance_to(n.h.pos) < (15.0 if n.gp.ativo == "abalo" else 30.0): perto += 1
+	return perto >= 3
 ## erra a mira, demora a reagir e solta o gatilho de vez em quando
 static func _humano(n: Noite, i: Dictionary, p: float) -> Dictionary:
 	var t: float = n.h.t; var e := deg_to_rad(9.0) * (1.0 - p); i.mira = (i.mira as Vector3 + Vector3(sin(t * 2.3) + sin(t * 5.1), sin(t * 3.1), cos(t * 2.7)) * e).normalized(); i.atirar = i.atirar and fmod(t, 2.6) < 1.5; if i.investir and fmod(t * 0.77, 1.0) > p: i.investir = false

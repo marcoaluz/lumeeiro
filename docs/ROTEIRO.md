@@ -2,7 +2,7 @@
 
 Narrador único. Voz de velho, quente, sem pressa, de quem conta para crianças perto do fogo. Ele fala do besouro na terceira pessoa; só nos avisos de perigo fala direto com quem joga. Até a gruta conta de ouvir dizer ("me contaram"); da Copa em diante, de quem viu. No final descobre-se por quê: quem narra é o Pisco, já velho.
 
-234 frases, 9794 caracteres. Os textos moram em `data/noite.json`; mudou lá, rode `python ferramentas/gerar_vozes.py --roteiro` de novo.
+238 frases, 9945 caracteres. Os textos moram em `data/noite.json`; mudou lá, rode `python ferramentas/gerar_vozes.py --roteiro` de novo.
 
 
 ## Abertura
@@ -454,6 +454,8 @@ Narrador único. Voz de velho, quente, sem pressa, de quem conta para crianças 
 - Espere o golpe chegar, e mergulhe nele. É aí que o vigia se abre.
 - Você já pode escolher que tipo de besouro vai ser.
 - Ela está bebendo a sua luz. Apague a lanterna.
+- Você já pode aprender um golpe especial. Escolha com calma: ele muda o seu corpo.
+- A força está cheia. Solte agora.
 
 ## Guia, na luta
 
@@ -472,6 +474,8 @@ Narrador único. Voz de velho, quente, sem pressa, de quem conta para crianças 
 - Por aqui. Siga a minha luz.
 - Olhe em volta. A luz está chamando.
 - Agora. Bata agora.
+- Seu golpe está pronto.
+- Use a sua força.
 
 ## Os vigilantes
 

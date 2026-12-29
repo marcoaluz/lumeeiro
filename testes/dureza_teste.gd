@@ -1,6 +1,6 @@
 extends SceneTree
 ## O quanto cada chefe é difícil: o robô luta com três mãos (iniciante 0.35, médio 0.6, bom 0.85) nas três dificuldades, com a evolução que se teria ali.
-## godot --headless -s testes/dureza_teste.gd -- chefe=louva [dif=0,1,2] [n=2] [estilo=farol]
+## godot --headless -s testes/dureza_teste.gd -- chefe=louva [dif=0,1,2] [n=2] [estilo=farol] [golpe=nenhum|raio|abalo|trovao|enxame]
 const MUNDO := {"louva": 0, "lacraia": 0, "sapo": 1, "teiu": 2, "aranha": 3, "mariposa": 4, "breu": 5}
 const PAC := ["faisca", "chifre", "lanterna", "asa", "carapaca", "nova", "leque", "escudo", "companheira", "faisca", "vento", "folego", "chifre", "perfura", "eco", "carapaca", "lanterna"]
 func _init() -> void:
@@ -10,7 +10,7 @@ func _init() -> void:
 	for d: String in String(a.dif).split(","): for p: String in String(a.per).split(","):
 		var caiu := 0; var tempo := 0.0; var perdeu := 0.0; var esq := 0; var golpes := 0; var resta := 0.0; var N := int(a.n)
 		for j in N:
-			var n: Noite = Fase.new(dados, int(d), j + 1) if m > 0 else Noite.new(dados, int(d), j + 1); n.robo["estilo"] = a.estilo
+			var n: Noite = Fase.new(dados, int(d), j + 1) if m > 0 else Noite.new(dados, int(d), j + 1); n.robo["estilo"] = a.estilo; if a.has("golpe"): n.robo["golpe"] = a.golpe
 			if m > 0: var t3 := _pac(m); (n as Fase).herda(t3, {"ambar": 380 * m, "mudas": m})
 			else: for q in (1 if tp == "louva" else 3): n._aplica(PAC[q])
 			if m == 0: n.ambar = 70 if tp == "louva" else 190
@@ -32,7 +32,7 @@ func _so_ondas(dados: Dictionary, a: Dictionary, m: int) -> void:
 	for d: String in String(a.dif).split(","): for p: String in String(a.per).split(","):
 		var tempo := 0.0; var perdeu := 0.0; var caiu := 0; var flor := 0; var N := int(a.n); var defesas := 0; var golpes := 0; var frio := 0.0
 		for j in N:
-			var n: Noite = Fase.new(dados, int(d), j + 1) if m > 0 else Noite.new(dados, int(d), j + 1); n.robo["estilo"] = a.estilo
+			var n: Noite = Fase.new(dados, int(d), j + 1) if m > 0 else Noite.new(dados, int(d), j + 1); n.robo["estilo"] = a.estilo; if a.has("golpe"): n.robo["golpe"] = a.golpe
 			if m > 0: (n as Fase).herda(_pac(m), {"ambar": 380 * m, "mudas": m})
 			for f in n.nf:
 				n.ambar += 40; n.compra_auto(); if m == 0 and f > 0: n._aplica(PAC[f - 1])

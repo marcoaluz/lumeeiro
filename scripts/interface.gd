@@ -67,6 +67,11 @@ func evolucao(d: Dictionary) -> void:
 	for i in 4: if d.ramos[i].paga and f == 4: f = i
 	_foca(f, true)
 func evolucao_nova(d: Dictionary) -> void: _args = d; _pulso = 1.0
+## a árvore dos golpes especiais: a outra página da evolução. d.golpes: [{id, nome, desc, corpo, custo, tem, livre, paga, ativo, nivel, vias: [{...}, {...}]}]
+func golpes(d: Dictionary) -> void:
+	_abre_tela("golpes", d); _hud.legenda("", 0.0); var f := 0
+	for i in 4: if d.golpes[i].ativo: f = i; break
+	_foca(f, true)
 func evolucao_viagem() -> bool: return _args.get("viagem", false)
 var _pulso := 0.0
 func legenda_atual() -> String: return _hud._leg.get("texto", "")
@@ -93,7 +98,7 @@ func ajustar() -> void:
 
 func _abre_tela(n: String, args: Dictionary) -> void:
 	_tela = n; _args = args; _t = 0.0; _confirma = ""; _foco = 0; _travado = false; _fila.clear(); _segura = -1.0; _arrasta = -1; _ver = 0.0; _limpa_cartas(); _salva_t = 0.0 if n != "foto" else _salva_t
-	_lente_quer = 1.0 if n in ["pausa", "opcoes", "melhorias", "evolucao"] else 0.0; var escuro := {"pausa": 0.42, "opcoes": 0.55, "melhorias": 0.50, "evolucao": 0.60}; _m_lente.set_shader_parameter("escuro", escuro.get(n, 0.4)); _m_lente.set_shader_parameter("lados", Vector4(0.55, 0, 0, 0) if n in ["pausa", "opcoes"] else Vector4.ZERO)
+	_lente_quer = 1.0 if n in ["pausa", "opcoes", "melhorias", "evolucao", "golpes"] else 0.0; var escuro := {"golpes": 0.66, "pausa": 0.42, "opcoes": 0.55, "melhorias": 0.50, "evolucao": 0.60}; _m_lente.set_shader_parameter("escuro", escuro.get(n, 0.4)); _m_lente.set_shader_parameter("lados", Vector4(0.55, 0, 0, 0) if n in ["pausa", "opcoes"] else Vector4.ZERO)
 	var p := {"titulo": [Vector4(0.86, 0, 0, 0.30), 0.10, 0.0, 0.80, 0.70], "historia": [Vector4.ZERO, 0.18, 0.55, 0.62, 0.6], "morte": [Vector4.ZERO, 0.62, 0.30, 0.62, 0.7], "final": [Vector4(0.96, 0, 0, 0), 0.12, 0.0, 0.80, 0.0], "creditos": [Vector4.ZERO, 0.74, 0.0, 0.62, 0.4], "foto": [Vector4(0, 0, 0, 0.0), 0.0, 0.0, 0.5, 0.0]}.get(n, []) as Array
 	_pen.set_meta("quer", not p.is_empty())
 	if not p.is_empty():
@@ -150,8 +155,14 @@ func _dispoe() -> void:
 		"evolucao":
 			var passo := minf(420 * e, (s.x - 100) / 4.0); var cy := s.y * 0.338; var h := 290 * e
 			for i in 4: var cx := s.x / 2 + (i - 1.5) * passo; _item(Rect2(cx - passo / 2 + 6, cy - h / 2 - 30, passo - 12, h + 296 * e), _acao.bind("compra", i), Vector2(cx + 88 * e, cy - h * 0.50), {"c": Vector2(cx, cy), "h": h, "p": passo})
-			var tx := "Seguir viagem" if _args.get("viagem", false) else "Voltar ao voo"; var w := A.TITULO.get_string_size(tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x; _item(Rect2(s.x / 2 - w / 2 - 60, s.y - 108, w + 120, 84), _acao.bind("fecha_evolucao"), Vector2(s.x / 2 - w / 2 - 34, s.y - 66), {"t": tx, "x": s.x / 2 - w / 2, "y": s.y - 66.0, "corpo": 46})
+			var tx := "Seguir viagem" if _args.get("viagem", false) else "Voltar ao voo"; var w := A.TITULO.get_string_size(tx, HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x; var tg := "Golpes especiais"; var wg := A.TITULO.get_string_size(tg, HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x; var dois: bool = _args.has("golpes"); var xs := s.x / 2 - (w + wg + 150) / 2 if dois else s.x / 2 - w / 2; _item(Rect2(xs - 60, s.y - 108, w + 120, 84), _acao.bind("fecha_evolucao"), Vector2(xs - 34, s.y - 66), {"t": tx, "x": xs, "y": s.y - 66.0, "corpo": 46})
 			if _args.ramos[0].has("estilo"): for i in 4: var cx := s.x / 2 + (i - 1.5) * passo; var ye := s.y - 270 * e; _item(Rect2(cx - passo / 2 + 10, ye, passo - 20, 168 * e), _acao.bind("estilo", i), Vector2(cx, ye + 6), {"y": ye, "cx": cx, "p": passo})
+			if dois and _itens.size() > 8: var xg := xs + w + 150; _item(Rect2(xg - 60, s.y - 108, wg + 120, 84), _acao.bind("golpes"), Vector2(xg - 34, s.y - 66), {"t": tg, "x": xg, "y": s.y - 66.0, "corpo": 46})
+		"golpes": # 0 a 3 os golpes, 4 a 11 os caminhos, 12 voltar
+			var passo := minf(430 * e, (s.x - 100) / 4.0)
+			for i in 4: var c := Vector2(s.x / 2 + (i - 1.5) * passo, s.y * 0.535); var r := 58.0 * e; _item(Rect2(c - Vector2.ONE * (r + 16), Vector2.ONE * (r + 16) * 2), _acao.bind("golpe", i), c, {"c": c, "r": r})
+			for i in 8: var c := Vector2(s.x / 2 + (floori(i / 2.0) - 1.5) * passo + (-0.235 if i % 2 == 0 else 0.235) * passo, s.y * 0.285); var r := 46.0 * e; _item(Rect2(c - Vector2.ONE * (r + 18), Vector2.ONE * (r + 18) * 2), _acao.bind("golpe", 4 + i), c, {"c": c, "r": r})
+			var w := A.TITULO.get_string_size("Voltar", HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x; _item(Rect2(s.x / 2 - w / 2 - 60, s.y - 100, w + 120, 80), _acao.bind("volta_golpes"), Vector2(s.x / 2 - w / 2 - 34, s.y - 60), {"t": "Voltar", "x": s.x / 2 - w / 2, "y": s.y - 60.0, "corpo": 46})
 		"foto":
 			var l: Array = [["Full HD", 1920], ["4K", 3840], ["8K", 7680], ["Fechar", 0]]; var w := 0.0; var ls: Array = []
 			for i: Array in l: var u := A.TITULO.get_string_size(i[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x; ls.append(u); w += u
@@ -204,6 +215,9 @@ func _acao(q: String, i := -1) -> void:
 		"carta": _escolhida = i; _solta(escolheu.emit.bind(i), "aceita", 0.42)
 		"compra": _solta(comprou.emit.bind(_args.ramos[i].id), "muda", 0.03)
 		"estilo": _solta(comprou.emit.bind("estilo:" + String(_args.ramos[i].id)), "muda", 0.03)
+		"golpe": _solta(comprou.emit.bind("golpe:" + String(_no_golpe(i).id)), "muda", 0.03)
+		"golpes": _solta(golpes.bind(_args), "muda", 0.03)
+		"volta_golpes": _solta(evolucao.bind(_args), "volta", 0.03)
 		"fecha_evolucao": _solta(fechou_evolucao.emit, "volta")
 		"foto_0": _solta(voltar.emit, "volta")
 		"foto_1920", "foto_3840", "foto_7680": _salva_t = 0.0; _solta(tirar_foto.emit.bind(int(q.substr(5))))
@@ -222,6 +236,7 @@ func _recua() -> void:
 		"pausa": _acao("desiste" if _confirma != "" else "voltar")
 		"foto": _acao("foto_0")
 		"evolucao": _acao("fecha_evolucao")
+		"golpes": _acao("volta_golpes")
 		"opcoes":
 			if _sujo >= 0: _aplica()
 			if _volta_op == "pausa": toque.emit("volta"); pausa(); _foca(1, true)
@@ -232,14 +247,29 @@ func _aceita() -> void:
 	elif _tela == "opcoes": _lado(1, true)
 	elif _foco < _itens.size() and _itens[_foco].ok.is_valid(): _itens[_foco].ok.call()
 var _guarda_foco := 1
+func _no_golpe(i: int) -> Dictionary: return _args.golpes[i] if i < 4 else _args.golpes[floori((i - 4) / 2.0)].vias[(i - 4) % 2]
 func _direcao(d: Vector2i) -> void:
 	if _itens.is_empty() or _tela == "historia": return
 	if _tela == "evolucao":
 		var tem := _itens.size() > 8; var lin := 0 if _foco < 4 else (2 if _foco == 4 else 1) # cartas, estilos, sair
+		if _foco == 9 or _foco == 4 and d.x != 0 and _itens.size() > 9: _foca((4 if _foco == 9 else 9) if d.x != 0 else (5 + _guarda_foco if d.y < 0 else _foco)); return
 		if d.y != 0: lin = clampi(lin + d.y, 0, 2); if lin == 1 and not tem: lin = clampi(lin + d.y, 0, 2)
 		elif lin != 2: _guarda_foco = wrapi(_guarda_foco + d.x, 0, 4)
 		if d.y != 0 and _foco != 4: _guarda_foco = _foco % 5
 		_foca([_guarda_foco, 5 + _guarda_foco, 4][lin])
+		return
+	if _tela == "golpes":
+		var era := _foco
+		if d.x != 0 and era < 12:
+			_foca(wrapi(era + d.x, 0, 4) if era < 4 else 4 + wrapi(era - 4 + d.x, 0, 8))
+		elif d.y < 0 and era == 12:
+			_foca(_guarda_foco)
+		elif d.y < 0 and era < 4:
+			_foca(4 + era * 2)
+		elif d.y > 0 and era < 4:
+			_guarda_foco = era; _foca(12)
+		elif d.y > 0 and era < 12:
+			_foca(floori((era - 4) / 2.0))
 		return
 	var deitado := _tela in ["melhorias", "foto"]
 	if deitado:
@@ -291,8 +321,8 @@ func _input(ev: InputEvent) -> void:
 		elif k in [KEY_DOWN, KEY_S] and not foto: _direcao(Vector2i(0, 1))
 		elif ev.echo: pass
 		elif k in [KEY_ENTER, KEY_KP_ENTER] or (k == KEY_SPACE and not foto): _aceita()
-		elif k in [KEY_ESCAPE, KEY_BACKSPACE] or k in [KEY_TAB, KEY_T] and _tela == "evolucao": _recua()
-		elif k in [KEY_Q, KEY_E] and (foto or _tela == "opcoes"): _ombro(-1 if k == KEY_Q else 1)
+		elif k in [KEY_ESCAPE, KEY_BACKSPACE] or k in [KEY_TAB, KEY_T] and _tela in ["evolucao", "golpes"]: _recua()
+		elif k in [KEY_Q, KEY_E] and (foto or _tela in ["opcoes", "evolucao", "golpes"]): _ombro(-1 if k == KEY_Q else 1)
 		elif k >= KEY_1 and k <= KEY_4 and _tela in ["melhorias", "foto", "evolucao"]: _numero(k - KEY_1)
 		elif k >= KEY_KP_1 and k <= KEY_KP_4 and _tela in ["melhorias", "foto"]: _numero(k - KEY_KP_1)
 		else: usou = false
@@ -313,6 +343,8 @@ func _input(ev: InputEvent) -> void:
 func _ombro(d: int) -> void:
 	if _tela == "opcoes": _muda_aba(_aba + d)
 	elif _tela == "foto": _foca(wrapi(_foco + d, 0, _itens.size()))
+	elif _tela == "evolucao" and _args.has("golpes"): _acao("golpes")
+	elif _tela == "golpes": _acao("volta_golpes")
 func _numero(i: int) -> void: if i < _itens.size(): _foca(i); _itens[i].ok.call()
 func _entra_historia(ev: InputEvent) -> void:
 	var sim: bool = (ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT) or (ev is InputEventKey and ev.physical_keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE]) or (ev is InputEventJoypadButton and ev.button_index in [JOY_BUTTON_A, JOY_BUTTON_START])
@@ -373,7 +405,7 @@ func passo(dt: float) -> void:
 	for i in _itens.size(): _itens[i].f = move_toward(_itens[i].f, 1.0 if i == _foco and (_tela != "titulo" or _t > 0.8) else 0.0, dt * 6.0)
 	if _tela == "titulo": _pingo.pousa(_ponto_i(), true)
 	_luz.passo(dt); _pingo.passo(dt); _polen.visible = _luz.forca > 0.03; _polen.luz = _luz.pos; _polen.forca = _luz.forca; if _polen.visible: _polen.passo(dt)
-	var l := _luz.ponto(); var q := _pingo.ponto(); var rl: float = {"opcoes": 460.0, "melhorias": 1.0, "evolucao": 1.0, "morte": 420.0, "foto": 190.0}.get(_tela, 330.0); _mt.set_shader_parameter("luz_a", Vector4(l.x, l.y, rl, _luz.forca)); _mt.set_shader_parameter("luz_b", Vector4(q.x, q.y, 560 * _esc(), _pingo.forca * 0.95))
+	var l := _luz.ponto(); var q := _pingo.ponto(); var rl: float = {"opcoes": 460.0, "melhorias": 1.0, "evolucao": 1.0, "golpes": 1.0, "morte": 420.0, "foto": 190.0}.get(_tela, 330.0); _mt.set_shader_parameter("luz_a", Vector4(l.x, l.y, rl, _luz.forca)); _mt.set_shader_parameter("luz_b", Vector4(q.x, q.y, 560 * _esc(), _pingo.forca * 0.95))
 	if _tela == "historia": var s := _tam(); _mt.set_shader_parameter("abre", Vector4(s.x / 2, s.y * 0.46, 420 + smoothstep(0, 1, _revela) * (s.x * 0.62 + 100) - 380 * (1.0 - _revela), 1))
 	_passo_cartas(dt); _folha.modulate.a = smoothstep(0, 1, _ver) if _tela != "" else _ver; _folha.queue_redraw()
 
@@ -428,6 +460,7 @@ func _desenha() -> void:
 			if _segura > 0.12: var k := clampf((_segura - 0.12) / 0.63, 0, 1); _folha.draw_line(Vector2(s.x / 2 - 110 * k, s.y - 58), Vector2(s.x / 2 + 110 * k, s.y - 58), A.AMBAR, 3.5, true)
 		"melhorias": _desenha_cartas(s, e)
 		"evolucao": _desenha_evolucao(s, e)
+		"golpes": _desenha_golpes(s, e)
 		"final": _desenha_final(s, x, e)
 		"creditos": _desenha_creditos(s, e)
 		"opcoes": _desenha_opcoes(s, x, e)
@@ -466,17 +499,42 @@ func _desenha_evolucao(s: Vector2, e: float) -> void:
 		_bloco(r.prox.nome, A.FORTE, 28, Vector2(it.c.x, y), 0.5, Color(M, v), it.p - 40); y += 38; y += _bloco(r.prox.desc, A.TEXTO, 26, Vector2(it.c.x, y), 0.5, Color(M, v * lerpf(0.84, 1.0, f)), it.p - 50) + 26
 		var cu := str(int(r.prox.custo)); var w := _w(cu, A.TITULO, 38); var cc := (A.AMBAR.lerp(M, 0.25) if r.paga else Color(A.BRASA.lightened(0.18), 1.0)); cc.a = v * (1.0 if r.paga else 0.75); A.gota(_folha, Vector2(it.c.x - w / 2 - 14, y + 2), 28, v * (1.0 if r.paga else 0.4)); _folha.draw_string(A.TITULO, Vector2(it.c.x - w / 2 + 10, y + 15), cu, HORIZONTAL_ALIGNMENT_LEFT, -1, 38, cc)
 	if _itens.size() > 8: _desenha_estilos(e)
-	if _itens.size() > 4: var it: Dictionary = _itens[4]; _folha.draw_string(A.TITULO, Vector2(it.x, it.y + 16), it.t, HORIZONTAL_ALIGNMENT_LEFT, -1, 46, Color(M.lerp(A.AMBAR, it.f * 0.5), lerpf(0.8, 1.0, it.f)))
+	for k: int in [4, 9]: if _itens.size() > k: var it: Dictionary = _itens[k]; _folha.draw_string(A.TITULO, Vector2(it.x, it.y + 16), it.t, HORIZONTAL_ALIGNMENT_LEFT, -1, 46, Color(M.lerp(A.AMBAR, it.f * 0.5), lerpf(0.8, 1.0, it.f)))
 ## a escolha do estilo, embaixo de cada ramo: fechada até o segundo nível, livre depois, uma acesa de cada vez
 func _desenha_estilos(e: float) -> void:
 	var M := A.MARFIM
-	for i in range(5, _itens.size()):
+	for i in range(5, mini(9, _itens.size())):
 		var it: Dictionary = _itens[i]; var r: Dictionary = _args.ramos[i - 5]; var es: Dictionary = r.estilo; var meu: bool = r.meu; var y: float = it.y; var f: float = it.f; var a := 1.0 if meu else (lerpf(0.72, 1.0, f) if r.livre else 0.40); var c := A.AMBAR.lerp(M, 0.15) if meu else M.lerp(A.AMBAR, 0.35 * f)
 		_folha.draw_line(Vector2(it.cx - it.p * 0.36, y), Vector2(it.cx + it.p * 0.36, y), Color(c, 0.75 * a if meu else 0.28 * a), 3.0 if meu else 1.5, true); y += 38 * e
 		_esc_txt(es.nome, A.TITULO, int(36 * maxf(e, 0.85)), Vector2(it.cx, y), 0.5, Color(c, a)); y += 16 * e
 		var t: String = es.desc if r.livre else "Abre no segundo nível deste ramo."
 		if meu and int(r.nivel) >= 4: t = es.mestre
 		_bloco(t, A.TEXTO, 23, Vector2(it.cx, y), 0.5, Color(M, 0.92 * a), it.p - 44)
+## a árvore: o tronco no meio, um galho por golpe, dois caminhos em cada galho; embaixo, o que o escolhido faz
+func _desenha_golpes(s: Vector2, e: float) -> void:
+	var M := A.MARFIM; var G := InterfaceGolpes; var a := smoothstep(0.0, 0.35, _t); if _itens.size() < 13: return
+	_esc_txt("Golpes especiais", A.TITULO, int(58 * maxf(e, 0.8)), Vector2(s.x / 2, 92 * e), 0.5, M)
+	var am := str(int(_args.ambar)); var wa := _w(am, A.TITULO, 60); var pa := Vector2(s.x - 92 - wa, 96); A.gota(_folha, pa + Vector2(-34, -20), 46 * (1.0 + 0.18 * _pulso), 1.0); _folha.draw_string(A.TITULO, pa, am, HORIZONTAL_ALIGNMENT_LEFT, -1, 60, M)
+	var pe := Vector2(s.x / 2, s.y * 0.735)
+	for k in 7: # as raízes, que se perdem na terra
+		var u := (k - 3) / 3.0; var pr := PackedVector2Array(); var cr := PackedColorArray()
+		for j in 11: var q := j / 10.0; pr.append(pe + Vector2((u * 26 + u * 190 * q * q + 5 * sin(q * 7 + k)) * e, (-4 + 46 * q * (1.0 - 0.45 * absf(u))) * e)); cr.append(Color(0.24, 0.17, 0.10, 0.9 * (1.0 - q) * a))
+		_folha.draw_polyline_colors(pr, cr, (9.0 - 3.5 * absf(u)) * e, true)
+	for i: int in [0, 3, 1, 2]:
+		var g: Dictionary = _args.golpes[i]; var cor: Color = G.COR[g.id]; var c: Vector2 = _itens[i].c; var base := pe + Vector2((i - 1.5) * 15 * e, 0); G.galho(_folha, base, c, 24 * e, 10 * e, (0.95 if g.ativo else 0.35) if g.tem else 0.0, cor, _t)
+		for j in 2: var v: Dictionary = g.vias[j]; G.galho(_folha, c - Vector2(0, _itens[i].r * 0.7), _itens[4 + i * 2 + j].c, 10 * e, 6 * e, (0.95 if v.ativo and g.ativo else 0.30) if v.tem else 0.0, cor, _t + 0.7)
+	for i in 12:
+		var d := _no_golpe(i); var pai: Dictionary = _args.golpes[i if i < 4 else floori((i - 4) / 2.0)]; var it: Dictionary = _itens[i]; var c: Vector2 = it.c; var r: float = it.r; var vis := d.duplicate(); vis.ativo = d.ativo and pai.ativo; G.no(_folha, vis, pai.id, c, r, it.f, _t, a)
+		var claro: float = 1.0 if d.tem else (0.92 if d.livre else 0.50); var yn := c.y + r + 40 * e if i < 4 else c.y - r - 22 * e; var tn := int((34 if i < 4 else 27) * maxf(e, 0.85))
+		if i < 4: A.sombra(_folha, Rect2(c.x - 90 * e, yn - 26 * e, 180 * e, 30 * e), 0.55)
+		_esc_txt(d.nome, A.TITULO, tn, Vector2(c.x, yn), 0.5, Color(G.COR[pai.id].lerp(M, 0.45) if vis.ativo else M, claro))
+		if not d.tem and d.livre: var cu := str(int(d.custo)); var w := _w(cu, A.TITULO, 26); var pc := c + Vector2(r * 0.78, r * 0.72); A.gota(_folha, pc + Vector2(-2, 0), 24, 1.0 if d.paga else 0.45); _folha.draw_string(A.TITULO, pc + Vector2(14, 9), cu, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, A.AMBAR.lerp(M, 0.25) if d.paga else A.BRASA.lightened(0.18))
+	if _foco < 12:
+		var d := _no_golpe(_foco); var gi := _foco if _foco < 4 else floori((_foco - 4) / 2.0); var pai: Dictionary = _args.golpes[gi]; var ramo: String = _args.ramos.filter(func(x: Dictionary) -> bool: return x.id == Especial.RAMO[pai.id])[0].nome.to_lower(); var ac: bool = d.ativo and pai.ativo; var y := s.y * 0.778; A.sombra(_folha, Rect2(s.x / 2 - 420 * e, y, 840 * e, 130 * e), 0.80)
+		y += _bloco(d.desc, A.TEXTO, 30, Vector2(s.x / 2, y), 0.5, M, minf(s.x - 200, 1000)) + 6 * e; if _foco < 4: y += _bloco(d.corpo, A.TEXTO, 26, Vector2(s.x / 2, y), 0.5, Color(G.COR[pai.id].lerp(M, 0.40), 0.95), 900) + 6 * e
+		var q := "Aceso. Solte com [r] quando a força encher." if ac else ("[aceitar] Usar este" if d.tem else ("[aceitar] Aprender por %d de âmbar" % int(d.custo) if d.paga else ("Faltam %d de âmbar." % (int(d.custo) - int(_args.ambar)) if d.livre else ("Primeiro aprenda %s." % pai.nome if _foco >= 4 and not pai.tem else "Abre no %s nível do ramo %s." % ["primeiro" if _foco < 4 else "terceiro", ramo]))))
+		_bloco(q, A.TEXTO, 28, Vector2(s.x / 2, y + 4 * e), 0.5, Color(A.AMBAR.lerp(M, 0.35), 0.98), 900)
+	var it: Dictionary = _itens[12]; _folha.draw_string(A.TITULO, Vector2(it.x, it.y + 16), it.t, HORIZONTAL_ALIGNMENT_LEFT, -1, 46, Color(M.lerp(A.AMBAR, it.f * 0.5), lerpf(0.8, 1.0, it.f)))
 func _desenha_final(s: Vector2, x: float, e: float) -> void:
 	var T := Color(0.045, 0.105, 0.090); var y := s.y * 0.36; _folha.draw_string(A.TITULO, Vector2(x - 6, y), "Amanheceu", HORIZONTAL_ALIGNMENT_LEFT, -1, int(168 * e), T); y += 64 * e
 	y += _bloco("Ele carregou a luz até o fim. A mata inteira está acesa.", A.TEXTO, 36, Vector2(x, y), 0, T, 900) + 34 * e; var m := int(_args.get("mortes", 0)); var d := int(_args.get("derrotados", 0)); var q := int(_args.get("melhor_sequencia", 0)); var ls: Array = [["lanterna", "A jornada durou %s." % _tempo(float(_args.get("tempo", 0.0)))], ["asa", "Você não caiu nenhuma vez." if m == 0 else ("Você caiu uma vez e levantou." if m == 1 else "Você caiu %d vezes e levantou em todas." % m)], ["chifre", "Derrotou %d inimigos." % d if d != 1 else "Derrotou um inimigo."], ["faisca", "Sua melhor sequência foi de %d." % q]]
@@ -518,7 +576,7 @@ func _desenha_opcoes(s: Vector2, x: float, e: float) -> void:
 	if _foco > 0: var o: Dictionary = _itens[_foco].op; ex = o.x[_indice(o)] if o.has("v") else o.x[0]
 	if ex != "": _bloco(ex, A.TEXTO, 30, Vector2(x, _itens[-1].y + 74 * e), 0, Color(M, 0.92), 980)
 func _ponto_luz(p: Vector2, f: float) -> void: _folha.draw_texture_rect(A.HALO, Rect2(p - Vector2(22, 22), Vector2(44, 44)), false, Color(1, 0.72, 0.3, 0.4 + 0.3 * f)); _folha.draw_circle(p, 3.6, Color(1, 0.9, 0.7), true, -1, true)
-const COMANDOS: Array = [["Voar", "wasd", "analógico"], ["Olhar", "mouse", "analógico"], ["Subir e descer", "espaço+ctrl", "rb+lb"], ["Atirar luz", "botão esquerdo", "rt"], ["Investida de chifre", "shift+botão direito", "a"], ["Explosão de luz", "e", "x"], ["Apagar ou acender", "q", "b"], ["Interagir", "f", "y"], ["Evoluir", "tab", "direcional"], ["Mirar com calma", "", "lt"], ["Modo foto", "p", "back"], ["Pausa", "esc", "start"]]
+const COMANDOS: Array = [["Voar", "wasd", "analógico"], ["Olhar", "mouse", "analógico"], ["Subir e descer", "espaço+ctrl", "rb+lb"], ["Atirar luz", "botão esquerdo", "rt"], ["Investida de chifre", "shift+botão direito", "a"], ["Explosão de luz", "e", "x"], ["Golpe especial", "r", "rs"], ["Apagar ou acender", "q", "b"], ["Interagir", "f", "y"], ["Evoluir", "tab", "direcional"], ["Mirar com calma", "", "lt"], ["Modo foto", "p", "back"], ["Pausa", "esc", "start"]]
 func _desenha_controles(s: Vector2, x: float, y: float) -> void:
 	var M := A.MARFIM; var alt := minf((s.y - 116 - y - 52) / COMANDOS.size(), 56); var tk := clampf(alt * 0.52, 20, 27); var c1 := x + 390; var c2 := x + 800; var cc := maxi(_controle, 1); y += 24
 	_folha.draw_string(A.TEXTO, Vector2(c1, y), "Teclado e mouse", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(M, 0.7)); _folha.draw_string(A.TEXTO, Vector2(c2, y), "Controle", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(M, 0.7)); y += 14 + alt / 2

@@ -10,7 +10,7 @@ var _beira: ColorRect; var _olho: ColorRect; var _arco: ColorRect; var _pinta: C
 var _m_beira: ShaderMaterial; var _m_olho: ShaderMaterial; var _m_arco: ShaderMaterial; var _m_aviso: ShaderMaterial
 var _vida := 1.0; var _vida_alvo := 1.0; var _rastro := 1.0; var _t_vida := 0.0; var _v_vida := 0.0; var _ferida := 0.0; var _cura := 0.0
 var _lume := 1.0; var _lume_ref := 1.0; var _t_lume := 0.0; var _v_lume := 0.0; var _aceso := 1.0; var _placas := 5.0
-var _hab := {"investida": [1.0, 0.0, 0.0], "nova": [1.0, 0.0, 0.0]} # pronta, presença, clarão
+var _hab := {"investida": [1.0, 0.0, 0.0], "nova": [1.0, 0.0, 0.0], "especial": [0.0, 0.0, 0.0]}; var _golpe := "" # pronta, presença, clarão
 var _seq := 0; var _seq_v := 0.0; var _seq_pulo := 0.0
 var _abre := 0.0; var _olho_v := 0.0; var _olhar := Vector2.ZERO; var _frio := 0.0; var _lembretes := 0; var _lembrando := false; var _lemb_v := 0.0
 var _onda_ref := Vector2i(-1, -1); var _t_onda := 0.0; var _onda_v := 0.0; var _flor_v := 0.0; var _flor := 1.0; var _flor_ref := 1.0; var _flor_dor := 0.0; var _onda_txt := ""; var _resta_txt := ""
@@ -59,6 +59,7 @@ func recebe(d: Dictionary) -> void:
 		if p < 0.999: _t_lume = maxf(_t_lume, 0.8)
 		if p >= 0.999 and _hab[n][0] < 0.999: _hab[n][2] = 1.0; _t_lume = maxf(_t_lume, 1.6)
 		_hab[n][0] = p
+	_golpe = d.get("especial_id", "")
 	var s: int = d.get("sequencia", 0)
 	if s > _seq or (s != _seq and s >= 3): _seq_pulo = 1.0
 	if s >= 3: _seq = s
@@ -157,12 +158,16 @@ func _brilho(p: Vector2, r: float, f: float, cor := Color(1.0, 0.72, 0.3)) -> vo
 func _habilidades() -> void:
 	# chifre à esquerda, clarão à direita, nas pontas do arco
 	var i := 0
-	for n: String in ["investida", "nova"]:
-		var h: Array = _hab[n]; var v: float = maxf(h[1], _v_lume * 0.85) * _k; var p := Vector2(size.x / 2 + (-312 if i == 0 else 312), size.y - 56); i += 1
+	for n: String in ["investida", "nova", "especial"]:
+		if n == "especial" and _golpe == "": continue
+		var h: Array = _hab[n]; var v: float = maxf(h[1], _v_lume * 0.85) * _k; var p := Vector2(size.x / 2 + [-312, 312, 402][i], size.y - 56); i += 1
 		if v < 0.01: continue
 		var pronta: bool = h[0] >= 0.999; A.sombra(_pinta, Rect2(p - Vector2(10, 10), Vector2(20, 20)), 0.5 * v); var c := A.MARFIM.lerp(A.AMBAR, h[2]); c.a = v * (0.95 if pronta else 0.42)
 		if h[2] > 0: _pinta.draw_texture_rect(A.HALO, Rect2(p - Vector2(70, 70), Vector2(140, 140)), false, Color(1, 0.7, 0.3, 0.5 * h[2] * v))
-		A.icone(_pinta, "chifre" if n == "investida" else "nova", p, 38 + 8 * h[2], c)
+		if n == "especial":
+			var cg: Color = InterfaceGolpes.COR[Especial.golpe_de(_golpe)]; if pronta: _pinta.draw_texture_rect(A.HALO, Rect2(p - Vector2(62, 62), Vector2(124, 124)), false, Color(cg, (0.34 + 0.12 * sin(Time.get_ticks_msec() * 0.005)) * v)); c = Color(cg.lerp(A.MARFIM, 0.3), v)
+			InterfaceGolpes.glifo(_pinta, _golpe, p, 42 + 9 * h[2], c)
+		else: A.icone(_pinta, "chifre" if n == "investida" else "nova", p, 38 + 8 * h[2], c)
 		if n == "investida" and float(_d.get("carga", 0.0)) > 0.05: var g: float = clampf(_d.carga, 0, 1); _pinta.draw_arc(p, 40, -PI / 2, -PI / 2 + TAU * g, 48, Color(A.AMBAR if g < 1.0 else Color(1, 0.95, 0.8), v), 4 + 2 * g, true)
 		if not pronta: _pinta.draw_arc(p, 31, 0, TAU, 48, Color(A.MARFIM, 0.16 * v), 2, true); _pinta.draw_arc(p, 31, -PI / 2, -PI / 2 + TAU * h[0], 48, Color(A.AMBAR, 0.95 * v), 3, true)
 

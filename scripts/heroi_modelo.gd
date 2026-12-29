@@ -25,10 +25,13 @@ var _pf := {"chifre": [], "casca": [], "asa": [], "lanterna": [], "ouro": [], "r
 ## muda a aparência aos poucos; o que não vier fica como está. "ja": true troca na hora (ao carregar um jogo salvo)
 func forma(f: Dictionary) -> void:
 	if f.has("estilo"): _estilo = String(f.estilo); _mestre = float(f.get("mestre", 0.0))
+	if f.has("golpe"): golpes.golpe = String(f.golpe); golpes.via = String(f.get("via", ""))
+	_gja = _gja or f.get("ja", false)
 	for k: String in _alvo:
 		if f.has(k): _alvo[k] = clampf(float(f[k]), 0.0, 1.0)
 	if f.get("ja", false) or _ultima == Vector3.INF:
 		for k: String in _alvo: _fm[k] = _alvo[k]
+var golpes := HeroiGolpes.new(); var _gja := false
 func _forma_peca(pai: Node, nome: String, m: Material, grupo: String) -> void: var i := HeroiOficina.peca(pai, "forma_" + nome, m); i.visible = false; _pf[grupo].append(i)
 func _poe(chave: String, ms: Array[ShaderMaterial], nome: StringName, v: float) -> void: # só fala com a placa quando o valor muda
 	if float(_posto.get(chave, -99.0)) == v: return
@@ -41,6 +44,7 @@ func _evolui(dt: float, muda: float) -> void:
 		for k: String in _es: _es[k] = HeroiOficina.soma(_es[k], (0.72 + 0.28 * _mestre) if k == _estilo else 0.0, dt, vel)
 	var f := _fm.duplicate(); var a: float = _es.ariete; var u: float = _es.muralha; var v: float = _es.vendaval; var l: float = _es.farol
 	f.chifre = maxf(f.chifre, minf(1.0, a * 1.2)); f.casca = maxf(f.casca, minf(1.0, u * 1.2)); f.asa = maxf(f.asa, minf(1.0, v * 1.2)); f.lanterna = maxf(f.lanterna, minf(1.0, l * 1.2))
+	var gp := golpes.peso; f.chifre = maxf(f.chifre, 0.5 * float(gp.raio)); f.lanterna = maxf(f.lanterna, 0.45 * float(gp.enxame)); f.asa = maxf(f.asa, 0.45 * float(gp.trovao)); _poe("raio", [_ma, _ma2], &"raio", gp.trovao)
 	var soma := a + u + v + l; var cor := Vector3(1.0, 0.13, 0.05) * a + Vector3(0.42, 0.50, 0.20) * u + Vector3(0.16, 0.42, 1.0) * v + Vector3(1.0, 0.50, 0.10) * l
 	if absf(float(_posto.get("es", -1.0)) - (a + u * 10.0 + v * 100.0 + l * 1000.0)) > 0.002:
 		_posto["es"] = a + u * 10.0 + v * 100.0 + l * 1000.0
@@ -101,10 +105,12 @@ func montar() -> void:
 	propria = OmniLight3D.new(); propria.position = Vector3(0, -0.45, 0.85); propria.light_color = Color(1, 0.50, 0.16); propria.omni_range = 2.6; propria.light_cull_mask = CAMADA; propria.light_volumetric_fog_energy = 0.0; corpo.add_child(propria)
 	farol = SpotLight3D.new(); farol.position = Vector3(0, 0.1, -0.7); farol.light_color = Color(1, 0.76, 0.46); farol.spot_range = 46; farol.spot_angle = 34; farol.spot_angle_attenuation = 0.7; farol.spot_attenuation = 0.9; farol.light_cull_mask = 0xFFFFF & ~CAMADA; farol.light_volumetric_fog_energy = 0.7; add_child(farol)
 	po = GPUParticles3D.new(); po.amount = 46; po.lifetime = 1.5; po.local_coords = false; var pm := ParticleProcessMaterial.new(); pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE; pm.emission_sphere_radius = 0.14; pm.gravity = Vector3(0, -0.25, 0); pm.initial_velocity_min = 0.05; pm.initial_velocity_max = 0.35; pm.spread = 180; pm.scale_min = 0.35; pm.scale_max = 1.1; pm.turbulence_enabled = true; pm.turbulence_noise_strength = 0.35; pm.turbulence_noise_scale = 2.0; var cv := Curve.new(); cv.add_point(Vector2(0, 0)); cv.add_point(Vector2(0.12, 1)); cv.add_point(Vector2(1, 0)); var ct := CurveTexture.new(); ct.curve = cv; pm.scale_curve = ct; pm.color = Color(1, 0.44, 0.09, 1.6); po.process_material = pm; var qm := QuadMesh.new(); qm.size = Vector2.ONE * 0.030; qm.material = O.mat("fx_part", {"risco": false}, false); po.draw_pass_1 = qm; po.transform_align = GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD; po.position = Vector3(0, -0.07, 0.42); po.visibility_aabb = AABB(Vector3.ONE * -12, Vector3.ONE * 24); po.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; corpo.add_child(po)
+	golpes.montar(corpo, cabeca, abdome, _elitro)
 	for n in find_children("*", "VisualInstance3D", true, false): if not n is Light3D: (n as VisualInstance3D).layers = CAMADA
 	for n in find_children("pelo*", "MeshInstance3D", true, false): (n as MeshInstance3D).visibility_range_end = 14.0
 	_todos = _cascas.duplicate(); _todos.append_array([_mcoroa, _ml, _mo, _mp, _mpa, _mg, _ma, _ma2])
 	for q: Dictionary in _pano: _todos.append((q.m as MeshInstance3D).material_override)
+	for m: ShaderMaterial in golpes.materiais(): _todos.append(m)
 	_aplica(0.0, 1.0)
 func _brilho(pai: Node, pos: Vector3, tam: float, forma: float) -> MeshInstance3D:
 	var q := QuadMesh.new(); q.size = Vector2.ONE; var m := MeshInstance3D.new(); m.mesh = q; m.material_override = HeroiOficina.mat_de("brilho", "fx_brilho", {"ruido": HeroiOficina.tex("ruido")}, false); m.position = pos; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.extra_cull_margin = 1.0; pai.add_child(m); m.set_instance_shader_parameter("par", Vector4(tam, forma, randf(), 1.0)); m.set_instance_shader_parameter("cor", Vector4(1, 0.6, 0.2, 0)); return m
@@ -115,7 +121,7 @@ func mostrar(h: Dictionary, dt: float) -> void:
 	_dano = maxf(0, _dano - dt * 3.2); _coice = maxf(0, _coice - dt * 9.0); _cura = maxf(0, _cura - dt * 1.4); _tv += (-_tranco * 260.0 - _tv * 17.0) * dt; _tranco += _tv * dt
 	var muda: float = h.get("muda", 0.0); _queima = h.get("queima", 0.0); var dq: float = h.get("deitado", 0.0); _deita = dq if primeiro else S.soma(_deita, dq, dt, 5.0)
 	if _deita < 0.001: _deita = 0.0
-	_evolui(dt, muda); _troca_casca(dt, muda); var treme := smoothstep(0.1, 0.5, muda) * float(muda < 0.5) + _queima * (1.0 - _queima) * 2.0; brilho *= 1.0 + 0.7 * _queima
+	golpes.mostrar(dt, h.get("especial", 0.0), h.get("solta", 0.0), _fm.rei, _p.apag, primeiro or _gja); _gja = false; _evolui(dt, muda); _troca_casca(dt, muda); var treme := smoothstep(0.1, 0.5, muda) * float(muda < 0.5) + _queima * (1.0 - _queima) * 2.0; brilho *= 1.0 + 0.7 * _queima
 	var viva: float = 1.0 - _p.morto; var ac := (vl - _vl) / maxf(dt, 0.001); _vl = vl; var parado: float = (1.0 - smoothstep(2.0, 9.0, vl.length())) * viva
 	# corpo: inclina com o avanço, rola na curva, respira parado
 	var alvo_i: float = lerpf(lerpf(0.46, 0.13, smoothstep(2.0, 16.0, -vl.z)), -0.04, _p.veloz) + clampf(vl.y * 0.022, -0.4, 0.4); alvo_i = lerpf(alvo_i, 0.0, _p.inv); alvo_i = lerpf(alvo_i, 0.16, _p.apag * (1.0 - _p.inv)); alvo_i += 0.22 * _p.nova; alvo_i = lerpf(alvo_i, -0.9, _p.morto)
