@@ -64,5 +64,6 @@ func monta(n: String) -> void:
 		"opcoes_imagem": ui.opcoes("pausa"); ui._muda_aba(1); ui._foca(2, true); anda(30)
 		"opcoes_som": ui.opcoes("pausa"); ui._muda_aba(2); ui._foca(1, true); anda(30)
 		"opcoes_controles": ui.opcoes("pausa"); ui._muda_aba(3); anda(30)
+		"opcoes_trocadas": Dados.troca_tecla("frente", KEY_I); Dados.troca_tecla("tras", KEY_DOWN); Dados.troca_tecla("investir", KEY_K); ui.opcoes("pausa"); ui._muda_aba(3); ui._foca(3, true); ui._captura = "esquerda"; anda(30)
 		"opcoes_ps": ui._controle = 2; ui.opcoes("pausa"); ui._muda_aba(3); anda(30)
 		"foto": ui.foto_modo(true); anda(20); ui.foto_salva("user://fotos/lumeeiro_2026-12-23_4k.png"); anda(10)

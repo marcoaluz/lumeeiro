@@ -97,7 +97,7 @@ func ajustar() -> void:
 	if _tela != "": _dispoe(); if _foco < _itens.size() and _tela != "titulo": _luz.pousa(_itens[_foco].luz, true)
 
 func _abre_tela(n: String, args: Dictionary) -> void:
-	_tela = n; _args = args; _t = 0.0; _confirma = ""; _foco = 0; _travado = false; _fila.clear(); _segura = -1.0; _arrasta = -1; _ver = 0.0; _limpa_cartas(); _salva_t = 0.0 if n != "foto" else _salva_t
+	_tela = n; _args = args; _t = 0.0; _confirma = ""; _captura = ""; _foco = 0; _travado = false; _fila.clear(); _segura = -1.0; _arrasta = -1; _ver = 0.0; _limpa_cartas(); _salva_t = 0.0 if n != "foto" else _salva_t
 	_lente_quer = 1.0 if n in ["pausa", "opcoes", "melhorias", "evolucao", "golpes"] else 0.0; var escuro := {"golpes": 0.66, "pausa": 0.42, "opcoes": 0.55, "melhorias": 0.50, "evolucao": 0.60}; _m_lente.set_shader_parameter("escuro", escuro.get(n, 0.4)); _m_lente.set_shader_parameter("lados", Vector4(0.55, 0, 0, 0) if n in ["pausa", "opcoes"] else Vector4.ZERO)
 	var p := {"titulo": [Vector4(0.86, 0, 0, 0.30), 0.10, 0.0, 0.80, 0.70], "historia": [Vector4.ZERO, 0.18, 0.55, 0.62, 0.6], "morte": [Vector4.ZERO, 0.62, 0.30, 0.62, 0.7], "final": [Vector4(0.96, 0, 0, 0), 0.12, 0.0, 0.80, 0.0], "creditos": [Vector4.ZERO, 0.74, 0.0, 0.62, 0.4], "foto": [Vector4(0, 0, 0, 0.0), 0.0, 0.0, 0.5, 0.0]}.get(n, []) as Array
 	_pen.set_meta("quer", not p.is_empty())
@@ -171,6 +171,7 @@ func _dispoe() -> void:
 		"opcoes":
 			var y := 250 * e; _item(Rect2(x, y - 34, 900, 66), Callable(), Vector2(x, y + 34), {"abas": true, "y": y}); var l := _linhas_op(); var py := y + 116 * e; var cc := 430.0 if s.x > 1500 else 400.0
 			var pl := (90.0 if l.size() < 6 else 74.0) * e # lista comprida aperta um pouco, para a explicação caber embaixo
+			if _aba == 3: for i in 15: var g := _lugar_tecla(i); var p: Vector2 = g[0]; _item(Rect2(p.x - 16, p.y - g[2] * 0.5, g[1] - 24, g[2]), Callable(), p - Vector2(32, 0), {"y": p.y})
 			for i in l.size(): _item(Rect2(x - 20, py + i * pl - pl * 0.47, 1120, pl * 0.93), Callable(), Vector2(x - 32, py + i * pl), {"op": l[i], "y": py + i * pl, "cx": x + cc})
 	_foco = clampi(_foco, 0, maxi(_itens.size() - 1, 0))
 func _lista(l: Array, x: float, y: float, passo: float, corpo: int, centro := false) -> void:
@@ -276,11 +277,15 @@ func _direcao(d: Vector2i) -> void:
 		if d.x != 0: _foca(wrapi(_foco + d.x, 0, _itens.size()))
 	elif d.y != 0: _foca(wrapi(_foco + d.y, 0, _itens.size()))
 	elif _tela == "opcoes": _lado(d.x)
-func _muda_aba(a: int) -> void: _aba = wrapi(a, 0, 4); var f := mini(_foco, 1); _itens.clear(); _dispoe(); _foca(f); _posa_aba(); toque.emit("muda")
+func _muda_aba(a: int) -> void: _captura = ""; _aba = wrapi(a, 0, 4); var f := mini(_foco, 1); _itens.clear(); _dispoe(); _foca(f); _posa_aba(); toque.emit("muda")
 func _posa_aba() -> void: if _tela == "opcoes" and _foco == 0 and not _itens.is_empty(): var r := _rets_abas(); _itens[0].luz = Vector2(r[_aba].get_center().x, _itens[0].y + 38); _luz.pousa(_itens[0].luz)
 func _lado(d: int, gira := false) -> void:
 	if _foco == 0: if not gira: _muda_aba(_aba + d)
 	if _foco == 0: return
+	if _aba == 3:
+		if gira: _troca_ou_padrao()
+		else: _pula_coluna(d)
+		return
 	var o: Dictionary = _itens[_foco].op
 	if o.has("v"):
 		var i := _indice(o); var n := wrapi(i + d, 0, o.v.size()) if gira else clampi(i + d, 0, o.v.size() - 1)
@@ -305,6 +310,7 @@ func _input(ev: InputEvent) -> void:
 	if c == 0: Dados.pad = -1
 	elif ev is InputEventJoypadButton or (ev is InputEventJoypadMotion and absf(ev.axis_value) > 0.5): Dados.pad = ev.device
 	if _tela == "" : return
+	if _captura != "": _escuta(ev); return
 	if ev is InputEventJoypadMotion:
 		if ev.axis == JOY_AXIS_LEFT_X: _vara.x = ev.axis_value
 		elif ev.axis == JOY_AXIS_LEFT_Y: _vara.y = ev.axis_value
@@ -321,7 +327,7 @@ func _input(ev: InputEvent) -> void:
 		elif k in [KEY_DOWN, KEY_S] and not foto: _direcao(Vector2i(0, 1))
 		elif ev.echo: pass
 		elif k in [KEY_ENTER, KEY_KP_ENTER] or (k == KEY_SPACE and not foto): _aceita()
-		elif k in [KEY_ESCAPE, KEY_BACKSPACE] or k in [KEY_TAB, KEY_T] and _tela in ["evolucao", "golpes"]: _recua()
+		elif k in [KEY_ESCAPE, KEY_BACKSPACE] or (k in [KEY_TAB, KEY_T] or ev.is_action("evoluir")) and _tela in ["evolucao", "golpes"]: _recua()
 		elif k in [KEY_Q, KEY_E] and (foto or _tela in ["opcoes", "evolucao", "golpes"]): _ombro(-1 if k == KEY_Q else 1)
 		elif k >= KEY_1 and k <= KEY_4 and _tela in ["melhorias", "foto", "evolucao"]: _numero(k - KEY_1)
 		elif k >= KEY_KP_1 and k <= KEY_KP_4 and _tela in ["melhorias", "foto"]: _numero(k - KEY_KP_1)
@@ -372,6 +378,7 @@ func _entra_rato(ev: InputEventMouse) -> void:
 			var r := _rets_abas()
 			for i in 4: if r[i].has_point(p) and i != _aba: _muda_aba(i); return
 			return
+		if _aba == 3: _aceita(); return
 		var o: Dictionary = _itens[em].op
 		if o.has("v"):
 			var r := _rets_palavras(_itens[em])
@@ -562,8 +569,8 @@ func _desenha_opcoes(s: Vector2, x: float, e: float) -> void:
 	var M := A.MARFIM; _folha.draw_string(A.TITULO, Vector2(x - 4, 168 * e), "Opções", HORIZONTAL_ALIGNMENT_LEFT, -1, int(96 * e), M); var y: float = _itens[0].y; var r := _rets_abas()
 	A.tecla(_folha, "aba_e", Vector2(x, y), 24, _controle, Color(M, 0.7)); A.tecla(_folha, "aba_d", Vector2(r[3].end.x + 14, y), 24, _controle, Color(M, 0.7))
 	for i in 4: var on := i == _aba; _folha.draw_string(A.TITULO, Vector2(r[i].position.x + 20, y + 13), ABAS[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 38, A.AMBAR if on else Color(M, 0.62))
-	_rodape("[fechar] Voltar")
-	if _aba == 3: _desenha_controles(s, x, y + 62 * e); return
+	_rodape("[fechar] Voltar" if _aba < 3 or _foco == 0 else ("[fechar] Desistir" if _captura != "" else "[fechar] Voltar     [aceitar] Trocar a tecla"))
+	if _aba == 3: _desenha_controles(); return
 	for i in range(1, _itens.size()):
 		var it: Dictionary = _itens[i]; var o: Dictionary = it.op; var f: float = it.f; _folha.draw_string(A.TEXTO, Vector2(x + 6 * f, it.y + 12), o.n, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Color(M, lerpf(0.86, 1.0, f)))
 		if o.has("v"):
@@ -576,14 +583,39 @@ func _desenha_opcoes(s: Vector2, x: float, e: float) -> void:
 	if _foco > 0: var o: Dictionary = _itens[_foco].op; ex = o.x[_indice(o)] if o.has("v") else o.x[0]
 	if ex != "": _bloco(ex, A.TEXTO, 30, Vector2(x, _itens[-1].y + 74 * e), 0, Color(M, 0.92), 980)
 func _ponto_luz(p: Vector2, f: float) -> void: _folha.draw_texture_rect(A.HALO, Rect2(p - Vector2(22, 22), Vector2(44, 44)), false, Color(1, 0.72, 0.3, 0.4 + 0.3 * f)); _folha.draw_circle(p, 3.6, Color(1, 0.9, 0.7), true, -1, true)
-const COMANDOS: Array = [["Voar", "wasd", "analógico"], ["Olhar", "mouse", "analógico"], ["Subir e descer", "espaço+ctrl", "rb+lb"], ["Atirar luz", "botão esquerdo", "rt"], ["Investida de chifre", "shift+botão direito", "a"], ["Explosão de luz", "e", "x"], ["Golpe especial", "r", "rs"], ["Apagar ou acender", "q", "b"], ["Interagir", "f", "y"], ["Evoluir", "tab", "direcional"], ["Mirar com calma", "", "lt"], ["Modo foto", "p", "back"], ["Pausa", "esc", "start"]]
-func _desenha_controles(s: Vector2, x: float, y: float) -> void:
-	var M := A.MARFIM; var alt := minf((s.y - 116 - y - 52) / COMANDOS.size(), 56); var tk := clampf(alt * 0.52, 20, 27); var c1 := x + 390; var c2 := x + 800; var cc := maxi(_controle, 1); y += 24
-	_folha.draw_string(A.TEXTO, Vector2(c1, y), "Teclado e mouse", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(M, 0.7)); _folha.draw_string(A.TEXTO, Vector2(c2, y), "Controle", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(M, 0.7)); y += 14 + alt / 2
-	for l: Array in COMANDOS:
-		_folha.draw_string(A.TEXTO, Vector2(x, y + 11), l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 30, M)
-		for k in 2:
-			var px := c1 if k == 0 else c2
-			for n: String in String(l[k + 1]).split("+", false): var ct := 0 if k == 0 else cc; A.tecla(_folha, n, Vector2(px, y), tk, ct, Color(M, 0.95)); px += A.largura_tecla(n, tk, ct) + 12
-			if String(l[k + 1]) == "": _folha.draw_string(A.TEXTO, Vector2(px, y + 10), "só no controle", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(M, 0.6))
-		y += alt
+## o que se troca no teclado: [nome, ação em Dados.PADRAO, botão do controle]. Nove linhas por coluna; as FIXAS e o padrão fecham a segunda
+const TROCAVEIS: Array = [["Para a frente", "frente", "analógico"], ["Para trás", "tras", "analógico"], ["Esquerda", "esquerda", "analógico"], ["Direita", "direita", "analógico"], ["Subir", "subir", "rb"], ["Descer", "descer", "lb"], ["Atirar luz", "atirar", "rt"], ["Investida de chifre", "investir", "a"], ["Explosão de luz", "nova", "x"], ["Golpe especial", "especial", "rs"], ["Apagar ou acender", "apagar", "b"], ["Interagir", "interagir", "y"], ["Evoluir", "evoluir", "direcional"], ["Modo foto", "foto", "back"]]
+const FIXAS: Array = [["Olhar", "mouse", "analógico"], ["Mirar com calma", "", "lt"], ["Pausa", "esc", "start"]]
+var _captura := "" # a ação que espera a tecla nova
+## onde fica a linha i: 0 a 13 as trocáveis, 14 "Voltar ao padrão", 15 a 17 as fixas. Devolve [ponto, largura, altura]
+func _lugar_tecla(i: int) -> Array:
+	var s := _tam(); var x := _x0(); var y := (250 + 62) * _esc() + 40; var alt := minf((s.y - 116 - y - 20) / 9.0, 62.0); var w := minf((s.x - x - 70) / 2, 850.0); var c := 0 if i < 9 else 1; var l := i if i < 9 else (i - 9 if i < 14 else (8 if i == 14 else i - 10))
+	return [Vector2(x + c * w, y + (l + 0.5) * alt), w, alt]
+func _troca_ou_padrao() -> void:
+	if _foco == TROCAVEIS.size() + 1: Dados.teclas_padrao(); toque.emit("aceita"); _aplica()
+	elif _foco > 0: _captura = TROCAVEIS[_foco - 1][1]; toque.emit("foco")
+func _pula_coluna(d: int) -> void:
+	var i := _foco - 1
+	if d > 0 and i < 9: _foca(1 + (9 + i if i < 5 else (13 if i < 7 else 14)))
+	elif d < 0 and i >= 9: _foca(1 + (i - 9 if i < 14 else 8))
+## a próxima tecla ou botão do mouse vira a da ação; Esc e o controle desistem
+func _escuta(ev: InputEvent) -> void:
+	var c := 0
+	if ev is InputEventKey and ev.pressed and not ev.echo: c = ev.physical_keycode if ev.physical_keycode != 0 else ev.keycode
+	elif ev is InputEventMouseButton and ev.pressed and not ev.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]: c = -ev.button_index
+	elif ev is InputEventJoypadButton and ev.pressed: c = KEY_ESCAPE
+	if c == 0: return
+	get_viewport().set_input_as_handled(); var a := _captura; _captura = ""
+	if c == KEY_ESCAPE: toque.emit("volta"); return
+	Dados.troca_tecla(a, c); toque.emit("aceita"); _aplica()
+func _desenha_controles() -> void:
+	var M := A.MARFIM; var cc := maxi(_controle, 1)
+	for i in 18:
+		var g := _lugar_tecla(i); var p: Vector2 = g[0]; var w: float = g[1]; var tk := clampf(g[2] * 0.50, 19, 27); var c1 := p.x + w * 0.38; var c2 := p.x + w * 0.80; var f: float = _itens[i + 1].f if i < 15 else 0.0; var cor := Color(M, lerpf(0.86, 1.0, f)) if i < 15 else Color(M, 0.6)
+		if i in [0, 9]: for q: Array in [[c1, "Teclado e mouse"], [c2, "Controle"]]: _folha.draw_string(A.TEXTO, Vector2(q[0], p.y - g[2] * 0.5 - 8), q[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(M, 0.6))
+		if i == 14: _folha.draw_string(A.TEXTO, Vector2(p.x + 6 * f, p.y + 11), "Voltar ao padrão", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, cor.lerp(A.AMBAR, f)); continue
+		var l: Array = TROCAVEIS[i] if i < 14 else FIXAS[i - 15]; _folha.draw_string(A.TEXTO, Vector2(p.x + 6 * f, p.y + 11), l[0], HORIZONTAL_ALIGNMENT_LEFT, int(w * 0.37), 30, cor); var px := c1
+		if i < 14 and _captura == l[1]: _folha.draw_string(A.TEXTO, Vector2(px, p.y + 10), "aperte a tecla nova", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color(A.AMBAR, 0.7 + 0.3 * sin(_t * 6.0)))
+		elif l[1] == "": _folha.draw_string(A.TEXTO, Vector2(px, p.y + 10), "só no controle", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, cor)
+		else: for n: String in (Dados.teclas(l[1]).map(func(c: int) -> String: return "=" + A.rotulo(c)) if i < 14 else [l[1]]): A.tecla(_folha, n, Vector2(px, p.y), tk, 0, cor, f > 0.5); px += A.largura_tecla(n, tk, 0) + 12
+		A.tecla(_folha, l[2], Vector2(c2, p.y), tk, cc, Color(M, 0.86 if i < 15 else 0.6))

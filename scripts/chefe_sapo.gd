@@ -6,7 +6,7 @@ const MALHA := "res://assets/malhas/chefe_sapo.res"; const REL := "res://assets/
 const MIST := {"surge": 0.12, "espera": 0.5, "lingua": 0.22, "salto": 0.16, "coaxa": 0.35, "mergulha": 0.25, "nada": 0.5, "cospe": 0.25, "atordoado": 0.35, "morre": 0.4}
 const AMBAR := Color(1.0, 0.56, 0.17); const ACIDO := Color(0.45, 1.0, 0.30)
 static var _cache := {}
-var esq := Skeleton3D.new(); var corpo := MeshInstance3D.new(); var lingua := MeshInstance3D.new(); var olhos: Array[MeshInstance3D] = []; var lids: Array[MeshInstance3D] = []; var luz := OmniLight3D.new()
+var esq := Skeleton3D.new(); var corpo := MeshInstance3D.new(); var lingua: MeshInstance3D; var olhos: Array[MeshInstance3D] = []; var lids: Array[MeshInstance3D] = []; var luz := OmniLight3D.new()
 var m: ShaderMaterial; var m_pl: ShaderMaterial; var m_ol: ShaderMaterial; var m_li: ShaderMaterial; var mats: Array[ShaderMaterial] = []
 var ix := {}; var rep: Array[Vector3] = []; var L := PackedFloat32Array(); var fr := {}; var pose := PackedFloat32Array(); var de := PackedFloat32Array(); var alvo := PackedFloat32Array(); var mist := 1.0; var acao := ""; var t := 0.0; var pri := true; var pisca := 0.0; var tranco := 0.0
 var olho_p := Vector3.ZERO; var olho_d := Vector3.ZERO; var boca := Vector3.ZERO; var fecha := 0.44; var papo_a := Vector3.ZERO; var papo_e := Vector3.ZERO; var raio := 1.8

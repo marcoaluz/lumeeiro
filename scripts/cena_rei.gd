@@ -1,6 +1,6 @@
 class_name CenaRei
 extends Cena
-## O Besouro Rei. A luz emprestada acabou e os dois caíram. No escuro ele se lembra da família; a voz que o guiou a jornada inteira diz quem é;
+## O Besouro Rei. A luz emprestada acabou e os dois caíram. No escuro ele se lembra da família; a voz que o guiou a jornada inteira desce e diz quem é: a mata;
 ## tudo o que ele acendeu nas cinco terras volta para ele, e ele se levanta de ouro. Depois falta um golpe só (Fase._rei). Textos: terras.cerne.rei.
 const TERRAS := [Color(1.0, 0.52, 0.14), Color(0.35, 1.0, 0.62), Color(1.0, 0.84, 0.28), Color(0.70, 0.46, 1.0), Color(0.55, 0.76, 1.0)]
 var _q := Vector3.ZERO; var _h0 := Vector3.ZERO; var _br: ChefeModelo; var _bp := Vector3.ZERO; var F := Vector3.FORWARD; var D := Vector3.RIGHT; var _fam := {}; var _mrio: ShaderMaterial; var _luz: OmniLight3D; var _ouro := 0.0; var _g: Guia; var _sv := 0.05; var _apg := 0.3
@@ -30,17 +30,22 @@ func _p_escuro(s: float, k: float, dt: float) -> void: # só o rosto dele, e a l
 	_rio(0.0); _apg = 0.92; _h.pos = _q; _h.vel = Vector3.ZERO; var pisca := 0.12 + 0.10 * maxf(0.0, sin(s * 3.1)) * maxf(0.0, sin(s * 7.7)); _h.mais = {"deitado": 1.0, "vida": 0.08}; _h.brilho = pisca * (1.0 - _entre(3.6, 4.8, s)); _breu_ali("atordoado", 0.5, 0.05, dt); _luz.global_position = _q + Vector3.UP * 1.6 + F * 1.2; _luz.omni_range = 5.0; _luz.light_energy = 0.30
 	if s > 4.0 and _uma("a"): Som.tocar("apaga", _q)
 	var a := lerpf(0.75, 0.40, _suave(k)); _cam(_q + F.rotated(Vector3.UP, a) * lerpf(4.4, 3.5, _suave(k)) + Vector3.UP * lerpf(1.0, 0.7, k), _q + F * 0.35 + Vector3.UP * 0.02, 27.0)
-func _p_familia(s: float, k: float, dt: float) -> void: # um a um, de luz; a guia desce, e é a mãe
+func _p_familia(s: float, k: float, dt: float) -> void: # um a um, de luz; a mãe é a última e chega perto. Depois a guia desce sobre ele: a voz é a mata, não é ninguém da família
 	_rio(0.0); _apg = lerpf(0.92, 0.62, _entre(1.0, 9.0, s)); _h.pos = _q; _h.mais = {"deitado": 1.0, "vida": lerpf(0.08, 0.3, k)}; _h.brilho = 0.10 * _entre(0.4, 2.0, s) + 0.34 * _entre(10.0, 13.5, s); _breu_ali("atordoado", 0.5, 0.04, dt)
 	var va := func(de: float) -> float: return _entre(de, de + 1.8, s)
-	_alma("irma", va.call(0.5), dt); _alma("filhote", va.call(1.6), dt); _alma("pai", va.call(3.6), dt); _alma("irmao", va.call(4.6), dt); _alma("mae", va.call(7.6), dt, 0.34 * _suave(clampf((s - 10.6) / 2.8, 0, 1)), 0.0, 1.0 + 0.3 * _entre(10.0, 12.0, s))
+	var ma: float = textos[_i][2][0]; var gu: float = textos[_i][3][0] # quando a voz fala da mãe, e quando diz quem é
+	_alma("irma", va.call(0.5), dt); _alma("filhote", va.call(1.6), dt); _alma("pai", va.call(3.6), dt); _alma("irmao", va.call(4.6), dt); _alma("mae", va.call(ma - 0.6), dt, 0.34 * _suave(clampf((s - ma - 0.8) / 2.8, 0, 1)), 0.0, 1.0 + 0.2 * _entre(ma + 0.8, ma + 2.6, s) - 0.3 * _entre(gu - 1.0, gu + 0.6, s))
 	for x: Array in [["1", 0.6], ["2", 3.7]]: if s > float(x[1]) and _uma(x[0]): Som.tocar("lanterna_colonia_" + x[0], _q)
-	if s > 7.8 and _uma("m"): Som.tocar("pisco_da_luz", _q)
-	var mae: Vector3 = _fam.mae.pos; var desce := _suave(clampf((s - 5.0) / 3.2, 0, 1)); _g.por((mae + Vector3(0, 7.0, 0) + D * 2.0).lerp(mae + Vector3.UP * 0.55, desce) + D * sin(s * 2.0) * 0.5 * (1.0 - desce), _entre(5.0, 6.0, s) * (1.0 - _entre(8.4, 10.0, s)), dt)
+	if s > ma - 0.2 and _uma("m"): Som.tocar("pisco_da_luz", _q)
+	if s > gu - 1.4 and _uma("g"): Som.tocar("cristal_acende", _q, -6.0)
+	_g.por(_paira(s, _suave(clampf((s - gu + 1.8) / 2.6, 0, 1))), _entre(gu - 1.8, gu - 0.4, s), dt)
 	_luz.omni_range = 12.0; _luz.global_position = _q + F * 1.6 + Vector3.UP * 2.4; _luz.light_energy = 0.3 + 1.3 * _entre(0.6, 9.0, s); var perto := _suave(clampf((s - 9.6) / 3.6, 0, 1)); var a := lerpf(2.75, 2.15, _suave(k))
 	_cam(_q + F.rotated(Vector3.UP, a) * lerpf(5.4, 3.7, perto) + Vector3.UP * lerpf(2.7, 1.35, perto), (_q + F * lerpf(1.7, 1.15, perto) + Vector3.UP * lerpf(0.35, 0.22, perto)), lerpf(48.0, 42.0, perto))
+## a guia desce do alto e fica pairando logo acima dele
+func _paira(s: float, desce: float) -> Vector3: return _q + Vector3.UP * lerpf(6.5, 1.05, desce) + F * lerpf(2.4, 0.35, desce) + D * (sin(s * 1.6) * lerpf(1.1, 0.16, desce))
 func _p_floresta(s: float, k: float, dt: float) -> void: # as cinco terras devolvem um pouco do que receberam
 	if _uma("mu"): p._musica("rei"); Som.tocar("floresce", _q)
+	_g.por(_paira(s + 15.6, 1.0) + Vector3.UP * 3.0 * _suave(clampf(s / 4.0, 0, 1)), 1.0 - _entre(1.6, 4.2, s), dt) # ela se desfaz no rio de luz: a mata inteira é ela
 	var e := _suave(k); _rio(_entre(0.0, 2.2, s)); _sv = _entre(0.2, 5.0, s); _apg = lerpf(0.62, 0.0, _entre(0.5, 5.0, s)); _h.pos = _q + Vector3.UP * 3.2 * _suave(clampf((s - 2.4) / 5.0, 0, 1)); _h.vel = Vector3.UP * 0.6; _h.mais = {"deitado": 1.0 - _entre(2.4, 5.0, s), "vida": lerpf(0.3, 1.0, k), "queima": 0.12 * _entre(3.0, 7.0, s)}; _h.brilho = lerpf(0.44, 1.0, k); _breu_ali("atordoado", 0.6, 0.25 * e, dt)
 	for nome: String in _fam: _alma(nome, 1.0 - _entre(4.2, 7.0, s), dt, 0.34 if nome == "mae" else 0.0, 2.6 * _entre(2.8, 7.0, s), 1.2)
 	_luz.omni_range = 26.0; _luz.global_position = (_h.pos as Vector3) + Vector3.UP; _luz.light_energy = 1.6 + 3.0 * e; var a := lerpf(2.6, 1.5, e); _cam(_q + F.rotated(Vector3.UP, a) * lerpf(6.0, 9.5, e) + Vector3.UP * lerpf(1.8, 4.6, e), (_h.pos as Vector3) + Vector3.UP * lerpf(0.4, 1.2, e), lerpf(50.0, 62.0, e))

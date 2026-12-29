@@ -40,18 +40,19 @@ Leitura: **Leve** e **Alta** são jogáveis. **Ultra** deixou de ser inviável, 
 - **Cenas narradas**: resgate, rapto e final aparecem inteiras na placa.
 - **Clarão**: não cega a tela em nenhuma terra.
 
-## Ainda precisa melhorar
+## Resolvido em 29 de dezembro
 
-| Problema | Onde | Gravidade | Como resolver | Precisa de |
-|---|---|---|---|---|
-| O jogo não tem voz: 156 falas só em legenda | `assets/vozes/` (vazia) | Alta | Escolher a voz e gravar | **ElevenLabs** |
-| O robô (perícia 0,8) termina tudo sem morrer nenhuma vez, até no Difícil: pode estar fácil demais | `noite.gd`, `fase.gd` | Média | Uma pessoa jogar no Difícil antes de mexer em número | Só código |
-| Alta em combate no Brejo e na Copa fica abaixo de 45 qps | `terra_brejo_copa.gd` | Média | A sombra da flor-lampião custa de 2 a 4 ms (redesenha o cenário em seis direções): usar uma versão simples das plantas só para ela. Trocar para duas direções foi testado e ficou **pior** | Só código |
-| Brejo muito escuro em combate, entre as taboas | `clima_brejo.gd` | Média | Subir um pouco a luz ambiente nas ondas; é gosto seu, por isso não mexi | Só código |
-| Sem troca de teclas | `dados.gd`, `interface.gd` | Média | Tela de remapear; atende canhotos e teclado diferente | Só código |
-| Cipós terminam em toco cortado no ar | `ferramentas/mata_semeia.py`, `cipos()` | Baixa | Afinar a ponta e refazer a malha na oficina | Só código |
-| Pontilhado visível no chapéu dos cogumelos de perto | `shaders/mata_cogumelo.gdshader` | Baixa | Suavizar o relevo de perto | Só código |
-| Avisos de memória não liberada ao fechar | `principal.gd` | Baixa | Soltar nós e recursos na saída; não afeta quem joga | Só código |
+| Problema | Onde | O que foi feito |
+|---|---|---|
+| A voz do jogo era a mãe do besouro | `noite.json`, `cena_rei.gd`, `epilogo.gd`, `guia.gd` | Agora é o **espírito da mata**, a guia de quem joga. Seis frases novas, duas cenas regravadas inteiras, e a luz da guia ficou verde e ouro. A mãe é só lembrança |
+| Sem troca de teclas | `dados.gd`, `interface.gd` | Opções > Controles virou tela de remapear teclado e mouse. Tecla repetida troca de lugar com a outra, a pausa é fixa, e as dicas mostram a tecla nova |
+| Brejo muito escuro em combate, entre as taboas | `clima_brejo.gd` | Mais luz ambiente no jogo inteiro da terra; o amanhecer dela não mudou |
+| Pontilhado no chapéu dos cogumelos de perto | `mata_cogumelo.gdshader` | O relevo é lido da textura, ponto a ponto, e não mais de dois em dois pixels |
+| Cipós terminavam em toco cortado no ar | `ferramentas/cipos_ponta.gd`, `mata_semeia.py` | 91 cipós afinam até a ponta |
+| Memória não liberada ao fechar | `chefe_sapo.gd`, `chefe_teiu.gd` | Eram três nós criados e nunca usados. O aviso que ainda aparece é do próprio Godot: um script vazio também o mostra |
+| O jogo não tinha voz | `assets/vozes/` | 238 frases gravadas |
+| Podia estar fácil demais | `noite.gd`, `fase.gd` | Os chefes sobem de dificuldade um a um (`testes/dureza_teste.gd`). Falta uma pessoa jogar no Difícil |
+| Sombra da flor-lampião cara na qualidade Alta | `terra_brejo_copa.gd` | Só existe no Ultra |
 
 ## O que gasta crédito
 

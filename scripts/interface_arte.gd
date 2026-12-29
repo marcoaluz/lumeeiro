@@ -48,15 +48,34 @@ static func _caixa(cor: Color, fundo: Color, raio: float) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new(); s.bg_color = fundo; s.border_color = cor; s.set_border_width_all(2); s.border_width_bottom = 4; s.set_corner_radius_all(int(raio)); s.corner_detail = 10; s.anti_aliasing_size = 1.0
 	return s
 
+## teclas trocadas nas opções: as dicas escritas com o nome de sempre ([Q], [Shift]...) mostram a que vale agora
+const DE_QUEM := {"e": "nova", "q": "apagar", "f": "interagir", "r": "especial", "p": "foto", "tab": "evoluir", "shift": "investir", "botão direito": "investir", "botao direito": "investir", "botão esquerdo": "atirar", "botao esquerdo": "atirar", "espaço": "subir", "espaco": "subir", "ctrl": "descer", "c": "descer"}
+const ESCRITO := {KEY_SPACE: "Espaço", KEY_CTRL: "Ctrl", KEY_SHIFT: "Shift", KEY_ALT: "Alt", KEY_TAB: "Tab", KEY_ENTER: "Enter", KEY_KP_ENTER: "Enter", KEY_BACKSPACE: "Backspace", KEY_CAPSLOCK: "Caps", KEY_UP: "Cima", KEY_DOWN: "Baixo", KEY_LEFT: "Esq.", KEY_RIGHT: "Dir.", KEY_DELETE: "Del", KEY_INSERT: "Ins", KEY_PAGEUP: "PgUp", KEY_PAGEDOWN: "PgDn"}
+static var _trocas := {}; static var _voo: Array = ["W", "A", "S", "D"]
+static func renomeia(mudou: Dictionary) -> void:
+	_trocas = {}; for n: String in DE_QUEM: if mudou.has(DE_QUEM[n]): _trocas[n] = rotulo(mudou[DE_QUEM[n]][0])
+	_voo = ["W", "A", "S", "D"]; var d := ["frente", "esquerda", "tras", "direita"]
+	for i in 4: if mudou.has(d[i]): _voo[i] = rotulo(mudou[d[i]][0])
+## o que vai escrito na tecla: código positivo é tecla física, negativo é botão do mouse
+static func rotulo(c: int) -> String:
+	if c < 0: return {1: "@rato_e", 2: "@rato_d", 3: "Meio"}.get(-c, "Mouse %d" % (-c - 4 if -c > 7 else -c))
+	if ESCRITO.has(c): return ESCRITO[c]
+	var k := DisplayServer.keyboard_get_label_from_physical(c as Key) if DisplayServer.get_name() != "headless" else c as Key # o que está impresso nela, seja qual for o teclado
+	return OS.get_keycode_string(k if k != KEY_NONE else c as Key)
+## nome começado por "=" já é o que se escreve
 static func resolve(nome: String, controle: int) -> String:
+	if nome.begins_with("="): return nome.substr(1)
+	if controle == 0 and _trocas.has(nome.to_lower()): return _trocas[nome.to_lower()]
 	var par: Variant = TECLAS.get(nome.to_lower(), null)
 	if par == null: return nome
 	var t: String = par[0] if controle == 0 else par[1]
 	return PS[t] if controle == 2 and PS.has(t) and not String(PS[t]).begins_with("ps_") else t
 
+static func _larga_voo(q: String, tam: float) -> float: return tam * 1.36 * 0.92 if q.length() < 2 or q.begins_with("@") else FORTE.get_string_size(q, HORIZONTAL_ALIGNMENT_LEFT, -1, int(tam * 0.7)).x + tam * 0.6
+static func _soma_voo(tam: float) -> float: return _voo.reduce(func(s: float, q: String) -> float: return s + _larga_voo(q, tam), 12.0)
 static func largura_tecla(nome: String, tam: float, controle: int) -> float:
 	var t := resolve(nome, controle); var h := tam * 1.36
-	if t == "@wasd": return h * 0.92 * 4 + 12
+	if t == "@wasd": return _soma_voo(tam)
 	if t.begins_with("@"): return h * (1.0 if not t.begins_with("@rato") else 0.86)
 	return maxf(h, FORTE.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, int(tam * 0.78)).x + tam * 0.74)
 
@@ -65,7 +84,11 @@ static func tecla(ci: CanvasItem, nome: String, p: Vector2, tam: float, controle
 	var t := resolve(nome, controle); var h := tam * 1.36; var w := largura_tecla(nome, tam, controle); var a := cor.a; var c := AMBAR if viva else cor; c.a = a
 	var fundo := Color(NOITE, 0.78 * a) if cor.get_luminance() > 0.4 else Color(1.0, 0.95, 0.84, 0.45 * a)
 	if t == "@wasd":
-		for i in 4: _cap(ci, "WASD"[i], Rect2(p.x + i * (h * 0.92 + 4), p.y - h * 0.46, h * 0.92, h * 0.92), tam * 0.9, c, fundo)
+		var x := p.x
+		for q: String in _voo:
+			var l := _larga_voo(q, tam); var r := Rect2(x, p.y - h * 0.46, l, h * 0.92); x += l + 4
+			if q.begins_with("@"): icone(ci, q.substr(1), r.get_center(), h * 0.92, c)
+			else: _cap(ci, q, r, tam * 0.9, c, fundo)
 		return
 	if t.begins_with("@"):
 		var m := p + Vector2(w / 2, 0); var n := t.substr(1)

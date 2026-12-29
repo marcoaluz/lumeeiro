@@ -610,7 +610,7 @@ func _fila_da_voz(dt: float) -> void:
 func _musica(t: String) -> void: if t != _tema: _tema = t; Som.musica(t)
 func _texto(k: String) -> String:
 	if n is Fase and _T().dicas.has(k): return _T().dicas[k]
-	return dados.dicas.get(k + "_c", dados.dicas[k]) if _controle() else dados.dicas[k]
+	return dados.dicas.get(k + "_c", dados.dicas[k]) if _controle() or k == "investir" and Dados.teclas(k).size() < 2 else dados.dicas[k] # tecla trocada é uma só: "[K] ou [K]" não
 func _diz(k: String, s := 6.0) -> bool:
 	if _ditas.has(k) or _dica_t > 0: return false
 	_ditas[k] = true; _dica_t = s + 0.8; ui.dica(_texto(k), s); _guia_dica(k); return true

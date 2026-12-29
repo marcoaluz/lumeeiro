@@ -8,7 +8,7 @@ Ele parte por vingança. No meio do caminho, dentro do vidro da Tecelã, encontr
 
 A luz emprestada não basta: o besouro cai junto com o Breu. É aí que a família dele volta, feita de luz, e a mata que ele reacendeu devolve um pouco do que recebeu. Ele se levanta como o **Besouro Rei**, dourado, com um golpe só. E vive.
 
-Quem narra é uma voz só, de mulher. Ela conta, ensina e avisa, e uma luz pequena aparece perto dele quando ela fala. No fim se entende por quê: é a mãe, que deixava a lanterna acesa até o último voltar.
+Quem narra é uma voz só, de mulher: o espírito da mata, a guia de quem joga. Ela conta, ensina e avisa, e uma luz pequena, verde e ouro, aparece perto dele quando ela fala. No Cerne, com ele caído, ela diz quem é: "Eu sou a mata, pequeno. Voei com você desde o começo". A mãe do besouro é outra coisa: uma lembrança, a que deixava a lanterna acesa até o último voltar.
 
 **Falas-chave.** "Eles não faziam luz. Carregavam." (abertura) volta em "Ele não faz luz. Besouro não faz. Mas já pediu para carregar." (última frase do jogo). "O pai foi o primeiro a voar contra o Breu. Não para ganhar. Para dar tempo." prepara o sacrifício.
 

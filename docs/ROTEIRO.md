@@ -1,8 +1,8 @@
 # Lumeeiro: roteiro da narração
 
-Narrador único. Voz de velho, quente, sem pressa, de quem conta para crianças perto do fogo. Ele fala do besouro na terceira pessoa; só nos avisos de perigo fala direto com quem joga. Até a gruta conta de ouvir dizer ("me contaram"); da Copa em diante, de quem viu. No final descobre-se por quê: quem narra é o Pisco, já velho.
+Uma voz só, de mulher, grave e sussurrada: o espírito da mata. É a guia de quem joga. Quando conta a história, fala do besouro na terceira pessoa; quando ensina e avisa, fala direto com quem joga. Antiga, calma, perto do ouvido. Não é parente dele: a mãe é só uma lembrança que ela conta. No Cerne, com ele caído, ela diz quem é: "Eu sou a mata".
 
-238 frases, 9945 caracteres. Os textos moram em `data/noite.json`; mudou lá, rode `python ferramentas/gerar_vozes.py --roteiro` de novo.
+238 frases, 9974 caracteres. Os textos moram em `data/noite.json`; mudou lá, rode `python ferramentas/gerar_vozes.py --roteiro` de novo.
 
 
 ## Abertura
@@ -326,13 +326,13 @@ Narrador único. Voz de velho, quente, sem pressa, de quem conta para crianças 
 - O Breu passou a vida com medo de ser visto.
 - Foi a última coisa que aconteceu com ele.
 
-*a voz da mãe; AQUI ELA SE DESPEDE: a voz falha um pouco em "O último voltou"*
+*a mata conta a despedida da família; terno, quase um sussurro em "O último voltou"*
 
 - Ele desceu devagar. Vivo.
 - O pai dele não disse nada. Nunca foi de falar.
-- Eu deixava a lanterna acesa até o último voltar.
+- A mãe dele deixava a lanterna acesa até o último voltar.
 - O último voltou.
-- Agora eu posso apagar a minha.
+- Agora ela pode apagar a dela.
 
 *olhando para cima*
 
@@ -362,7 +362,7 @@ Narrador único. Voz de velho, quente, sem pressa, de quem conta para crianças 
 
 *a última do jogo: baixinho, quase no ouvido*
 
-- Boa noite, meu filho.
+- Boa noite, pequeno rei.
 
 ## Pisco ajuda
 
@@ -496,7 +496,7 @@ Narrador único. Voz de velho, quente, sem pressa, de quem conta para crianças 
 - E tem alguém preso ali dentro.
 - Ela já amou a luz. Depois aprendeu a beber.
 - Apague-se, e ela engasga.
-- Foi aqui que a nossa luz acabou.
+- Foi aqui que a luz deles acabou.
 - É aqui que ela volta.
 
 ## O Besouro Rei
@@ -516,14 +516,14 @@ Narrador único. Voz de velho, quente, sem pressa, de quem conta para crianças 
 - Da irmã, contando vaga-lumes.
 - Do pai, voando na frente.
 - E da mãe, que nunca apagou a lanterna.
-- Era eu, filho. Sou eu desde o começo.
+- Eu sou a mata, pequeno. Voei com você desde o começo.
 
 *terno, crescendo*
 
 - Cada flor que você acendeu guardou um pouco de luz para você.
 
-*firme, com orgulho de mãe*
+*firme, antiga, a mata inteira falando*
 
 - Agora levanta.
-- Levanta, meu rei.
+- Levanta, rei da mata.
 - Um golpe só. Por todos nós.

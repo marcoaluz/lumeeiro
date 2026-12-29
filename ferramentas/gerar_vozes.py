@@ -7,6 +7,7 @@ Opções: --simular (só lista e conta caracteres)  --roteiro (escreve docs/ROTE
         --ingles (a voz fala inglês, com as frases de data/narracao_en.json; a legenda continua em português)
         --contada CAMINHO (o jeito escolhido pelo dono: grava cada cena de uma vez, como história contada, guarda o bruto em CAMINHO e corta por frase. Pede numpy, scipy e soundfile.
                   Cena que já tem bruto não gasta de novo: apague o .wav dela para regravar)
+        --cena NOMES (com --contada: só estas cenas, separadas por vírgula, inteiras. É o certo quando muda uma frase no meio de uma cena: a entonação corre junto)
                   Com --faltam, só grava as frases que ainda não têm arquivo: é o que se usa depois de mudar ou somar texto.)
         --pasta CAMINHO (grava em outro lugar; use nas amostras, para não deixar meia narração dentro do jogo)
 A chave fica só no .env ou na variável de ambiente. NUNCA a escreva em código, log ou relatório."""
@@ -25,20 +26,20 @@ for k,(t,nome) in enumerate([('brejo','O Brejo'),('campo','O Campo de Sol'),('gr
     diz(nome,[T['arena'][1],T['chefe'][1],*T['chefe_fase']],'tenso'); diz(nome,[T['chefe_morre'],*T['fim']],'alívio')
     if 'cena' in T: diz('Resgate do Pisco' if t=='gruta' else 'O rapto',fr(T['cena']),'terno, devagar' if t=='gruta' else 'da calma ao susto')
 C=E['cerne']; diz('A luta final',C['refaz'],'grave'); diz('A decisão',C['escolha']['fala'],'quase parando'); diz('A decisão',C['escolha']['nao'],'com um meio sorriso'); diz('Última luz',fr(C['sacrificio']),'firme, crescendo')
-for k,d in [('clarao','silêncio em volta, pausado'),('adeus','a voz da mãe; AQUI ELA SE DESPEDE: a voz falha um pouco em "O último voltou"'),('seiva','olhando para cima'),('manha','aliviado, claro'),('mata','sorrindo'),('estatua','orgulho, com humor leve em "grande demais"'),('ovo','ternura; a última frase sem pressa'),('nome','a última do jogo: baixinho, quase no ouvido')]: diz('Final',fr(D['epilogo'][k]),d)
+for k,d in [('clarao','silêncio em volta, pausado'),('adeus','a mata conta a despedida da família; terno, quase um sussurro em "O último voltou"'),('seiva','olhando para cima'),('manha','aliviado, claro'),('mata','sorrindo'),('estatua','orgulho, com humor leve em "grande demais"'),('ovo','ternura; a última frase sem pressa'),('nome','a última do jogo: baixinho, quase no ouvido')]: diz('Final',fr(D['epilogo'][k]),d)
 diz('Pisco ajuda',['O Pisco segurou ele no ar.'],'aliviado'); diz('Caiu',D['mortes'],'sem pena, com carinho')
 # a guia ensina durante o jogo; os vigilantes têm uma cena curta antes da luta; o Rei é a última volta da história
 for k,(t,nome) in enumerate([('brejo','O Brejo'),('campo','O Campo de Sol'),('gruta','A Gruta das Teias'),('copa','A Copa'),('cerne','O Cerne')]): diz('Guia, '+nome,[x for x in E[t]['dicas'].values() if '[' not in x],'ensinando, perto do ouvido')
 diz('Guia',D['guia']['dicas'].values(),'ensinando, perto do ouvido'); diz('Guia, na luta',[x for l in D['guia']['sempre'].values() for x in l],'ensinando, com pressa mansa')
 for c,pls in D['vigias'].items(): diz('Os vigilantes',[x[1] for pl in pls for x in pl],'tenso')
-for pl,d in zip(C['rei'],['triste, sem chorar','sussurro','terno, uma lembrança de cada vez','terno, crescendo','firme, com orgulho de mãe']): diz('O Besouro Rei',fr(pl),d)
-diz('O Besouro Rei',[C['golpe'][1]],'firme, com orgulho de mãe')
+for pl,d in zip(C['rei'],['triste, sem chorar','sussurro','terno, uma lembrança de cada vez','terno, crescendo','firme, antiga, a mata inteira falando']): diz('O Besouro Rei',fr(pl),d)
+diz('O Besouro Rei',[C['golpe'][1]],'firme, antiga, a mata inteira falando')
 vistos=set(); R_=[x for x in R_ if not (x[1] in vistos or vistos.add(x[1]))]; falas=[x[1] for x in R_]
 # --ingles: a voz fala inglês (data/narracao_en.json) e a legenda segue em português. O arquivo leva o nome da frase em português, que é o que o jogo procura.
 EN=json.load(open(R+'/data/narracao_en.json',encoding='utf-8')) if '--ingles' in A else {}; falta=[t for t in falas if t not in EN] if EN else []; dito=lambda t: EN.get(t,t)
 if falta: sys.exit('Sem tradução em data/narracao_en.json: '+' | '.join(falta))
 if '--roteiro' in A: # escreve docs/ROTEIRO.md: o texto inteiro, na ordem, com a direção de cada trecho
-    o=['# Lumeeiro: roteiro da narração','','Narrador único. Voz de velho, quente, sem pressa, de quem conta para crianças perto do fogo. Ele fala do besouro na terceira pessoa; só nos avisos de perigo fala direto com quem joga. Até a gruta conta de ouvir dizer ("me contaram"); da Copa em diante, de quem viu. No final descobre-se por quê: quem narra é o Pisco, já velho.','',f'{len(falas)} frases, {sum(map(len,falas))} caracteres. Os textos moram em `data/noite.json`; mudou lá, rode `python ferramentas/gerar_vozes.py --roteiro` de novo.','']; ant=None
+    o=['# Lumeeiro: roteiro da narração','','Uma voz só, de mulher, grave e sussurrada: o espírito da mata. É a guia de quem joga. Quando conta a história, fala do besouro na terceira pessoa; quando ensina e avisa, fala direto com quem joga. Antiga, calma, perto do ouvido. Não é parente dele: a mãe é só uma lembrança que ela conta. No Cerne, com ele caído, ela diz quem é: "Eu sou a mata".','',f'{len(falas)} frases, {sum(map(len,falas))} caracteres. Os textos moram em `data/noite.json`; mudou lá, rode `python ferramentas/gerar_vozes.py --roteiro` de novo.','']; ant=None
     for c,t,d in R_:
         if c!=ant: o+=['',f'## {c}','']; ant=c; dant=None
         if d!=dant and d: o+=['',f'*{d}*','']; dant=d
@@ -65,6 +66,7 @@ if '--listar' in A:
     for v in json.loads(api('voices'))['voices']: print(v['voice_id'],v['name'],v.get('labels'))
     sys.exit()
 if '--faltam' in A: R_=[x for x in R_ if not os.path.exists(f"{R}/assets/vozes/{hashlib.md5(x[1].encode()).hexdigest()[:10]}.ogg")]; print(len(R_),'frases novas,',sum(len(dito(x[1])) for x in R_),'caracteres')
+if '--cena' in A: so=A[A.index('--cena')+1].split(','); R_=[x for x in R_ if x[0] in so]; print(len(R_),'frases nestas cenas,',sum(len(dito(x[1])) for x in R_),'caracteres')
 if '--so-conta' in A: sys.exit()
 if '--contada' in A: import narracao_contada; narracao_contada.faz(R_,dito,api,A[A.index('--voz')+1],A[A.index('--contada')+1],R+'/assets/vozes'); sys.exit()
 voz=A[A.index('--voz')+1] if '--voz' in A else sys.exit('Escolha a voz com --voz ID (veja as opções com --listar).')

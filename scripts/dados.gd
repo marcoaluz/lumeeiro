@@ -1,16 +1,43 @@
 extends Node
 ## Autoload: progresso, opções e controles.
 var caminho := "user://lumeeiro.json"; var caminho_opcoes := "user://lumeeiro_opcoes.json"
-var opcoes := {"musica": 0.7, "efeitos": 0.85, "narracao": 1.0, "qualidade": 1, "escala": 1.0, "brilho": 1.0, "tela_cheia": false, "sincronia": true, "limite": 0, "sensibilidade": 1.0, "inverter_y": false, "tremor": true, "vibracao": true, "aracno": false, "dificuldade": 1}
+var opcoes := {"musica": 0.7, "efeitos": 0.85, "narracao": 1.0, "qualidade": 1, "escala": 1.0, "brilho": 1.0, "tela_cheia": false, "sincronia": true, "limite": 0, "sensibilidade": 1.0, "inverter_y": false, "tremor": true, "vibracao": true, "aracno": false, "dificuldade": 1, "teclas": {}}
+## o que dá para trocar no teclado e no mouse. Código positivo é tecla física; negativo é botão do mouse. O que a pessoa trocou mora em opcoes.teclas
+const PADRAO := {"frente": [KEY_W, KEY_UP], "tras": [KEY_S, KEY_DOWN], "esquerda": [KEY_A, KEY_LEFT], "direita": [KEY_D, KEY_RIGHT], "subir": [KEY_SPACE], "descer": [KEY_CTRL, KEY_C], "atirar": [-MOUSE_BUTTON_LEFT], "investir": [KEY_SHIFT, -MOUSE_BUTTON_RIGHT], "nova": [KEY_E], "especial": [KEY_R, -MOUSE_BUTTON_MIDDLE], "apagar": [KEY_Q], "interagir": [KEY_F], "evoluir": [KEY_TAB, KEY_T], "foto": [KEY_P]}
 var jogo := {}
 func _enter_tree() -> void:
 	var o: Variant = _le(caminho_opcoes); if o is Dictionary: opcoes.merge(o, true)
 	jogo = {"noite": {}, "venceu": false, "recorde_onda": 0, "mortes": 0, "terra_max": 0, "passaportes": {}, "completou": false}; var d: Variant = _le(caminho); if d is Dictionary: jogo.merge(d, true)
-	_t("frente", [KEY_W, KEY_UP], JOY_AXIS_LEFT_Y, -1); _t("tras", [KEY_S, KEY_DOWN], JOY_AXIS_LEFT_Y, 1); _t("esquerda", [KEY_A, KEY_LEFT], JOY_AXIS_LEFT_X, -1); _t("direita", [KEY_D, KEY_RIGHT], JOY_AXIS_LEFT_X, 1)
-	_t("subir", [KEY_SPACE], -1, 0, JOY_BUTTON_RIGHT_SHOULDER); _t("descer", [KEY_CTRL, KEY_C], -1, 0, JOY_BUTTON_LEFT_SHOULDER); _t("investir", [KEY_SHIFT], -1, 0, JOY_BUTTON_A); _t("nova", [KEY_E], -1, 0, JOY_BUTTON_X); _t("apagar", [KEY_Q], -1, 0, JOY_BUTTON_B); _t("interagir", [KEY_F], -1, 0, JOY_BUTTON_Y); _t("evoluir", [KEY_TAB, KEY_T], -1, 0, JOY_BUTTON_DPAD_UP); _t("pausa", [KEY_ESCAPE], -1, 0, JOY_BUTTON_START); _t("foto", [KEY_P], -1, 0, JOY_BUTTON_BACK); _t("avancar", [KEY_SPACE, KEY_ENTER], -1, 0, JOY_BUTTON_A)
-	_t("especial", [KEY_R], -1, 0, JOY_BUTTON_RIGHT_STICK); _m("especial", MOUSE_BUTTON_MIDDLE)
-	_t("atirar", [], JOY_AXIS_TRIGGER_RIGHT, 1); _t("mirar", [], JOY_AXIS_TRIGGER_LEFT, 1); _m("atirar", MOUSE_BUTTON_LEFT); _m("investir", MOUSE_BUTTON_RIGHT)
-	_t("olhar_e", [], JOY_AXIS_RIGHT_X, -1); _t("olhar_d", [], JOY_AXIS_RIGHT_X, 1); _t("olhar_c", [], JOY_AXIS_RIGHT_Y, -1); _t("olhar_b", [], JOY_AXIS_RIGHT_Y, 1)
+	_t("frente", [], JOY_AXIS_LEFT_Y, -1); _t("tras", [], JOY_AXIS_LEFT_Y, 1); _t("esquerda", [], JOY_AXIS_LEFT_X, -1); _t("direita", [], JOY_AXIS_LEFT_X, 1)
+	_t("subir", [], -1, 0, JOY_BUTTON_RIGHT_SHOULDER); _t("descer", [], -1, 0, JOY_BUTTON_LEFT_SHOULDER); _t("investir", [], -1, 0, JOY_BUTTON_A); _t("nova", [], -1, 0, JOY_BUTTON_X); _t("apagar", [], -1, 0, JOY_BUTTON_B); _t("interagir", [], -1, 0, JOY_BUTTON_Y); _t("evoluir", [], -1, 0, JOY_BUTTON_DPAD_UP); _t("pausa", [KEY_ESCAPE], -1, 0, JOY_BUTTON_START); _t("foto", [], -1, 0, JOY_BUTTON_BACK); _t("avancar", [KEY_SPACE, KEY_ENTER], -1, 0, JOY_BUTTON_A)
+	_t("especial", [], -1, 0, JOY_BUTTON_RIGHT_STICK)
+	_t("atirar", [], JOY_AXIS_TRIGGER_RIGHT, 1); _t("mirar", [], JOY_AXIS_TRIGGER_LEFT, 1)
+	_t("olhar_e", [], JOY_AXIS_RIGHT_X, -1); _t("olhar_d", [], JOY_AXIS_RIGHT_X, 1); _t("olhar_c", [], JOY_AXIS_RIGHT_Y, -1); _t("olhar_b", [], JOY_AXIS_RIGHT_Y, 1); aplica_teclas()
+## os códigos que valem agora para uma ação (do arquivo vêm com vírgula: voltam a ser inteiros)
+func teclas(a: String) -> Array:
+	var t: Variant = opcoes.get("teclas"); var l: Variant = t.get(a) if t is Dictionary else null
+	return (l as Array).map(func(c: Variant) -> int: return int(c)) if l is Array and not l.is_empty() else (PADRAO[a] as Array).duplicate()
+func aplica_teclas() -> void:
+	var mudou := {}
+	for a: String in PADRAO:
+		for e in InputMap.action_get_events(a): if e is InputEventKey or e is InputEventMouseButton: InputMap.action_erase_event(a, e)
+		var l := teclas(a)
+		for c: int in l:
+			if c < 0: _m(a, -c)
+			else: var e := InputEventKey.new(); e.physical_keycode = c as Key; InputMap.action_add_event(a, e)
+		if l != PADRAO[a]: mudou[a] = l
+	preload("res://scripts/interface_arte.gd").renomeia(mudou)
+## a tecla nova passa a ser a única da ação; se já era de outra, a outra fica com a antiga desta. Nada fica sem tecla
+func troca_tecla(a: String, c: int) -> void:
+	if c == 0 or c in teclas(a): return
+	var t := {}; for b: String in PADRAO: t[b] = teclas(b)
+	var velha: int = t[a][0]; t[a] = [c]
+	for b: String in t:
+		if b == a or not c in t[b]: continue
+		(t[b] as Array).erase(c); if t[b].is_empty(): t[b] = [velha]
+	var novo := {}; for b: String in t: if t[b] != PADRAO[b]: novo[b] = t[b]
+	opcoes.teclas = novo; aplica_teclas()
+func teclas_padrao() -> void: opcoes.teclas = {}; aplica_teclas()
 func _m(n: String, b: int) -> void: var e := InputEventMouseButton.new(); e.button_index = b as MouseButton; InputMap.action_add_event(n, e)
 func _t(n: String, teclas: Array, eixo := -1, lado := 0, botao := -1) -> void:
 	if not InputMap.has_action(n): InputMap.add_action(n, 0.18)

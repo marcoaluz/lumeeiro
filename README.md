@@ -53,6 +53,8 @@ O jogo guarda sozinho, e a evolução segue com você. *Escolher a terra*, no t�
 | Modo foto (até 8K) | P | Select |
 | Pausa | Esc | Start |
 
+Em *Opções > Controles* dá para trocar qualquer tecla ou botão do mouse, menos a pausa. As dicas na tela mostram a tecla nova.
+
 ## Exportar
 `godot --headless --export-release "Windows" construido/windows/Lumeeiro.exe`
 
@@ -60,7 +62,7 @@ O jogo guarda sozinho, e a evolução segue com você. *Escolher a terra*, no t�
 O jogo grava um registro em `%APPDATA%\Godot\app_userdata\Lumeeiro\logs`. O arquivo `godot.log` diz a placa de vídeo, a qualidade e qualquer erro.
 
 ## Gravar a narração (ElevenLabs)
-O jogo já roda inteiro com legendas. São 234 frases curtas, de uma narradora só, e todas já estão gravadas. O roteiro completo, na ordem e com a direção de cada trecho, está em `docs/ROTEIRO.md`.
+O jogo já roda inteiro com legendas. São 238 frases curtas, de uma narradora só (o espírito da mata, que guia quem joga), e todas já estão gravadas. O roteiro completo, na ordem e com a direção de cada trecho, está em `docs/ROTEIRO.md`.
 
 Ponha a chave no arquivo `.env`, na raiz do projeto, numa linha `ELEVENLABS_API_KEY=...`. Depois, no terminal, na pasta do projeto:
 

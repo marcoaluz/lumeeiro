@@ -28,15 +28,15 @@ func _p_adeus(s: float, k: float, dt: float) -> void: # ele pousa, vivo; a famí
 	_cor_veu = Color(0.02, 0.018, 0.012); _br.visible = false; _am = 0.0; _expo = 1.0; _apg = lerpf(0.55, 0.42, _entre(0.0, 6.0, s)); _prog = 0.35; _ab.fill(0.0); _sv = 0.10; var u := _suave(clampf(s / 5.0, 0, 1)); var fr := Vector3(_h.dir.x, 0, _h.dir.z).normalized(); var chao := _q + Vector3.UP * 0.55; _h.pos = (_q + Vector3.UP * 8.0).lerp(chao, u); _h.vel = Vector3.DOWN * 1.6 * (1.0 - u); _h.mais = {"vida": 1.0}; _h.brilho = lerpf(0.8, 0.40, _entre(1.0, 6.0, s)); _h.aceso = true; var lado := fr.cross(Vector3.UP)
 	if _fam.is_empty():
 		for x: Array in [["pai", 0.50, 3.0], ["mae", -0.05, 2.7], ["irma", -0.62, 3.0], ["filhote", -0.36, 2.2], ["irmao", 0.92, 3.3]]: var b := BesouroPovo.criar(x[0]); _ator(b); var v: Vector3 = _q + fr.rotated(Vector3.UP, x[1]) * float(x[2]); _fam[x[0]] = {"b": b, "pos": _chao(Vector2(v.x, v.z), 0.0)}
-	var vai := {"irmao": 13.2, "irma": 14.4, "filhote": 15.4, "pai": 17.0, "mae": 21.6}
+	var ap: float = textos[_i][4][0] + 0.8; var ma: float = textos[_i][2][0]; var vai := {"irmao": ap - 7.4, "irma": ap - 6.2, "filhote": ap - 5.2, "pai": ap - 3.6, "mae": ap + 0.8} # `ap`: a mãe apaga a lanterna quando a voz conta; `ma`: chega perto quando fala dela
 	for nome: String in _fam:
-		var x: Dictionary = _fam[nome]; var b: BesouroPovo = x.b; var some := _entre(float(vai[nome]), float(vai[nome]) + 2.6, s); var pos: Vector3 = (x.pos as Vector3) + Vector3.UP * 3.0 * some * some; if nome == "mae": pos = (x.pos as Vector3).lerp(Vector3(_q.x, x.pos.y, _q.z), 0.40 * _suave(clampf((s - 9.6) / 3.0, 0, 1))) + Vector3.UP * 2.0 * some * some
+		var x: Dictionary = _fam[nome]; var b: BesouroPovo = x.b; var some := _entre(float(vai[nome]), float(vai[nome]) + 2.6, s); var pos: Vector3 = (x.pos as Vector3) + Vector3.UP * 3.0 * some * some; if nome == "mae": pos = (x.pos as Vector3).lerp(Vector3(_q.x, x.pos.y, _q.z), 0.40 * _suave(clampf((s - ma) / 3.0, 0, 1))) + Vector3.UP * 2.0 * some * some
 		b.alma(_entre(2.0, 4.6, s) * (1.0 - some)); if not b.visible: continue
-		var br := 1.0 if nome != "mae" else 1.0 - _entre(20.4, 21.3, s); var olha: Vector3 = _h.pos; if nome == "pai" and s > 6.0 and s < 9.4: olha += Vector3.DOWN * 3.0 * sin((s - 6.0) / 3.4 * PI) # o pai só abaixa a cabeça
+		var br := 1.0 if nome != "mae" else 1.0 - _entre(ap - 0.1, ap + 0.8, s); var olha: Vector3 = _h.pos; if nome == "pai" and s > 6.0 and s < 9.4: olha += Vector3.DOWN * 3.0 * sin((s - 6.0) / 3.4 * PI) # o pai só abaixa a cabeça
 		_poe(b, pos, Vector3(_q.x - pos.x, 0, _q.z - pos.z)); _anima(b, {"vel": Vector3.ZERO, "brilho": br, "caido": 0.0, "t": _tt, "humor": "voa" if some > 0.02 else "anda", "olhar": olha}, dt); if some > 0.05 and _uma("s" + nome): Som.tocar("lanterna_colonia_%d" % (1 + absi(nome.hash()) % 3), pos, -4.0)
-	if s > 20.5 and _uma("ap"): Som.tocar("apaga", _q)
+	if s > ap and _uma("ap"): Som.tocar("apaga", _q)
 	var pq: Vector3 = (_h.pos as Vector3) + lado * 1.7 + Vector3.UP * (1.15 + sin(s * 1.7) * 0.10) - fr * 0.1; _mostra_pisco(_pi, pq, fr - lado * 0.3, Vector3.ZERO, 0.7, "olha" if s > 4.0 else "voa", dt)
-	_luz.global_position = _q + fr * 1.6 + Vector3.UP * 2.6; _luz.omni_range = 14.0; _luz.light_energy = 1.7 - 0.9 * _entre(14.0, 23.0, s); var a := lerpf(2.45, 1.55, _suave(k)); var perto := _suave(clampf((s - 8.5) / 4.5, 0, 1)) * (1.0 - _suave(clampf((s - 20.0) / 5.0, 0, 1)))
+	_luz.global_position = _q + fr * 1.6 + Vector3.UP * 2.6; _luz.omni_range = 14.0; _luz.light_energy = 1.7 - 0.9 * _entre(ap - 6.5, ap + 2.5, s); var a := lerpf(2.45, 1.55, _suave(k)); var perto := _suave(clampf((s - ma + 1.1) / 4.5, 0, 1)) * (1.0 - _suave(clampf((s - ap + 0.5) / 4.5, 0, 1)))
 	_cam(_q + fr.rotated(Vector3.UP, a) * lerpf(5.8, 3.9, perto) + Vector3.UP * lerpf(2.0, 1.15, perto), _q + fr * lerpf(1.2, 1.0, perto) + Vector3.UP * lerpf(0.75, 0.55, perto), lerpf(48.0, 42.0, perto))
 func _p_seiva(s: float, k: float, dt: float) -> void: # a luz sai dele, corre pela madeira e sobe
 	if _uma("m"): p._musica("epilogo"); Som.tocar("floresce", _q)
