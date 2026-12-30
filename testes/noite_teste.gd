@@ -1,8 +1,10 @@
 extends SceneTree
-## O robô joga a noite inteira. timeout 300 godot --headless -s testes/noite_teste.gd -- [dificuldade] [n] [semfim]
+## O robô joga a noite inteira. timeout 300 godot --headless -s testes/noite_teste.gd -- [dificuldade] [n] [perícia] [semfim] [so=3: joga só a terceira das n noites, para dividir em processos]
 func _init() -> void:
 	var a := OS.get_cmdline_user_args(); var dif := int(a[0]) if a.size() > 0 else 1; var nn := int(a[1]) if a.size() > 1 else 2; var dados: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/noite.json")); var ruins := 0; var per := float(a[2]) if a.size() > 2 else 0.8
+	var so := 0; for x in a: if x.begins_with("so="): so = int(x.get_slice("=", 1))
 	for j in nn:
+		if so > 0 and j + 1 != so: continue
 		var n := Noite.new(dados, dif, j + 1); if "semfim" in a: n.comeca_sem_fim()
 		var t := 0; var et := -1; var ini := 0; var cont := {}; var us0 := Time.get_ticks_usec(); var maxb := 0; var dano := {}; var ondas := []
 		while t < 60 * 60 * 40 and n.etapa != Noite.Etapa.AMANHECE:

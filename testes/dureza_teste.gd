@@ -11,7 +11,7 @@ func _init() -> void:
 		var caiu := 0; var tempo := 0.0; var perdeu := 0.0; var esq := 0; var golpes := 0; var resta := 0.0; var N := int(a.n)
 		for j in N:
 			var n: Noite = Fase.new(dados, int(d), j + 1) if m > 0 else Noite.new(dados, int(d), j + 1); n.robo["estilo"] = a.estilo; if a.has("golpe"): n.robo["golpe"] = a.golpe
-			if m > 0: var t3 := _pac(m); (n as Fase).herda(t3, {"ambar": 380 * m, "mudas": m})
+			if m > 0: (n as Fase).herda(_pac(m, 3), {"ambar": 420 * m + 330, "mudas": m}) # chega ao chefe com as três cartas e o âmbar da própria terra
 			else: for q in (1 if tp == "louva" else 3): n._aplica(PAC[q])
 			if m == 0: n.ambar = 70 if tp == "louva" else 190
 			n.compra_auto(); var k0 := {"louva": 2, "lacraia": 4}.get(tp, n.nf) as int; if tp == "urutau": n._aplica(PAC[3])
@@ -26,8 +26,9 @@ func _init() -> void:
 			elif t >= 60 * 420: print("  passou de sete minutos: ", tp)
 		print("DUREZA %-8s dif %s mão %s | %3.0f s | golpes %.1f | vida perdida %3.0f%% | esquivas %.1f | caiu %d de %d%s" % [tp, d, p, tempo / N, float(golpes) / N, 100.0 * perdeu / N, float(esq) / N, caiu, N, " (faltava %.0f%% do chefe)" % (100.0 * resta / caiu) if caiu > 0 else ""])
 	quit()
-func _pac(m: int) -> Dictionary:
-	var r := {}; for q in 4 + (m - 1) * 4: if q < PAC.size(): r[PAC[q]] = int(r.get(PAC[q], 0)) + 1
+## as cartas que vieram das terras de trás, mais `propria` cartas ganhas nesta (uma por flor acesa)
+func _pac(m: int, propria := 0) -> Dictionary:
+	var r := {}; for q in 4 + (m - 1) * 4 + propria: if q < PAC.size(): r[PAC[q]] = int(r.get(PAC[q], 0)) + 1
 	return r
 ## só a defesa das flores, uma atrás da outra: o quanto a terra aperta sem contar o chefe
 func _so_ondas(dados: Dictionary, a: Dictionary, m: int) -> void:
@@ -36,9 +37,9 @@ func _so_ondas(dados: Dictionary, a: Dictionary, m: int) -> void:
 		var tempo := 0.0; var perdeu := 0.0; var caiu := 0; var flor := 0; var N := int(a.n); var defesas := 0; var golpes := 0; var frio := 0.0
 		for j in N:
 			var n: Noite = Fase.new(dados, int(d), j + 1) if m > 0 else Noite.new(dados, int(d), j + 1); n.robo["estilo"] = a.estilo; if a.has("golpe"): n.robo["golpe"] = a.golpe
-			if m > 0: (n as Fase).herda(_pac(m), {"ambar": 380 * m, "mudas": m})
+			if m > 0: (n as Fase).herda(_pac(m), {"ambar": 420 * m, "mudas": m})
 			for f in n.nf:
-				n.ambar += 40; n.compra_auto(); if m == 0 and f > 0: n._aplica(PAC[f - 1])
+				n.ambar += 40; n.compra_auto(); if f > 0: var q := f - 1 + 4 * m; if q < PAC.size(): n._aplica(PAC[q]) # cada flor acesa dá uma carta
 				n._recalcula(); n.h.vida = n.h.vida_max; n.h.lume = n.h.lume_max; n.bichos.clear(); n.tiros.clear(); n.flor = f; n.flor_vida = 100; n.onda = 0; n.espera = 1.0; n.etapa = Noite.Etapa.ONDAS; n.h.pos = n.chao(Mapa.FLORES[f] + Vector2(10, 10), 5.0); n._volta = n.h.pos; defesas += 1; var t := 0
 				while t < 60 * 240 and n.etapa == Noite.Etapa.ONDAS:
 					t += 1; var v: float = n.h.vida; n.passo(Robo.joga(n, float(p))); var pg: float = maxf(0.0, v - float(n.h.vida)) / n.h.vida_max; perdeu += pg; var levou := false
