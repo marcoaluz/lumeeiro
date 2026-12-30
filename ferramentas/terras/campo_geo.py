@@ -16,6 +16,13 @@ def normal(p, e=.7): return nrm(np.stack([alt(p[:, 0] - e, p[:, 2]) - alt(p[:, 0
 def normais(V, I):
     """Normais de vértice pela média das faces."""
     g = np.cross(V[I[:, 1]] - V[I[:, 0]], V[I[:, 2]] - V[I[:, 0]]); N = np.zeros_like(V, dtype=float); [np.add.at(N, I[:, i], g) for i in range(3)]; return nrm(N)
+def desce_pe(V, N, uv, cor, uvc=6., folga=1.6, passo=.8):
+    """Prolonga o primeiro anel de um tubo (V[0]) para baixo até o chão mais baixo em volta, com folga: em ladeira o pé ficava cortado no ar. O que já existia não muda."""
+    a = V[0]; desce = float((a[:, 1] - alt(a[:, 0], a[:, 2])).max()) + folga
+    if desce <= folga: return V, N, uv, cor
+    q = np.linspace(desce, 0, int(np.ceil(desce / passo)) + 1)[:-1, None]; W = np.repeat(a[None], len(q), 0); W[..., 1] -= q; T = np.repeat(uv[:1], len(q), 0); T[..., 1] -= q / uvc; K = np.repeat(cor[:1], len(q), 0)
+    s = lambda y: .35 + .65 * ss(-.4, 3.5, y); K[..., 0] *= s(W[..., 1] - alt(W[..., 0], W[..., 2])) / s(a[:, 1] - alt(a[:, 0], a[:, 2])); K[..., 0] = np.clip(K[..., 0], 0, 1)
+    return np.concatenate([W, V]), np.concatenate([np.repeat(N[:1], len(q), 0), N]), np.concatenate([T, uv]), np.concatenate([K, cor])
 def relevo_menor(M, nome):
     """544 amostras de 1 unidade, casadas com altura_chao() de mata_comum."""
     p = np.arange(544) - 271.75; x, z = np.meshgrid(p, p); alt(x, z, M).astype(f4).tofile(f'{CON}/{nome}.f32')

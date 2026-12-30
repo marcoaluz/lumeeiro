@@ -1,6 +1,6 @@
 extends Node3D
 ## Palco das terras do Campo, da Gruta e do Cerne, do ponto de vista do jogo (câmera 5 atrás do herói). Args depois de "--":
-## --terra=campo|gruta|cerne --cams=a,b,c (ou tudo) --saida=/pasta --nome=prefixo --prog=0..1 --ameaca=0..1 --sol=0..1 --qualidade=0..2 --quadros=5 --passar=40 --fov=0 --semheroi --remonta (monta, solta e monta de novo) --mede   No Campo, pedra0 a pedra21 olha cada pedra
+## --terra=campo|gruta|cerne --cams=a,b,c (ou tudo) --saida=/pasta --nome=prefixo --prog=0..1 --ameaca=0..1 --sol=0..1 --qualidade=0..2 --quadros=5 --passar=40 --fov=0 --semheroi --remonta (monta, solta e monta de novo) --mede   --cams=pe12 mostra o pé do obstáculo 12   No Campo, pedra0 a pedra21 olha cada pedra
 ## Só no Cerne: --seiva=0..1 --apagao=0..1 --gk=0..1 (gaiola rachada) --gb=0..1 (brilho do Pisco) --acesas (os três lampiões) --livre=px,py,pz,ox,oy,oz (câmera solta). Estado por câmera: --cams=arena,arena@acesas+seiva:1,voo@apagao:1
 var a := {}; var t := 0.0; var q := 1; var cam: Camera3D; var terra: Node3D; var clima: Clima; var nome_t := "campo"
 func _alt(v: Vector2, h: float) -> Vector3: return Vector3(v.x, Mapa.altura(v.x, v.y) + h, v.y)
@@ -50,6 +50,15 @@ func _ready() -> void:
 func _todas() -> Array: return ["inicio", "voo", "alto", "rasante", "costas", "papoula", "margarida", "girassol", "dente", "campanula", "cupim", "pedra", "tora", "arena", "borda", "flor0", "aberta0", "aberta1", "aberta2", "gaviao"] if nome_t == "campo" else ["inicio", "voo", "alto", "rasante", "coluna", "druza0", "druza1", "druza2", "raiz", "teia", "perto_teia", "rasga", "arena", "cupula", "borda", "flor0", "aberta0", "aberta1", "aberta2"] if nome_t == "gruta" else ["inicio", "voo", "olhos", "fibra", "vila0", "arena", "gaiola", "flor2", "aberta0", "ambar", "galeria", "dentro", "costela", "casa", "cascas", "subida", "mapa"]
 ## [herói, direção, câmera, olha para, esconde o herói, fov, extra]
 func _atras(hp: Vector3, dir: Vector3, fov := 68.0, cima := 1.55) -> Array: dir = dir.normalized(); return [hp, dir, hp - dir * 5.1 + Vector3.UP * cima, hp + dir * 9.0 + Vector3.UP * 0.5, false, fov, 0]
+## pe12: o pé do obstáculo de id 12, visto do lado em que o chão é mais baixo
+func _pe(id: int) -> Array:
+	for x: Dictionary in Mapa.obstaculos():
+		if int(x.id) != id: continue
+		var pe := Vector2(x.pts[0].x, x.pts[0].z); var rr: float = x.r[0]; var lado := Vector2.RIGHT; var fundo := 1e9
+		for i in 48:
+			var v := Vector2.from_angle(TAU * i / 48.0); var y := Mapa.altura(pe.x + v.x * rr * 1.1, pe.y + v.y * rr * 1.1); if y < fundo: fundo = y; lado = v
+		var b := pe + lado * rr; var l := pe + lado * (rr + maxf(4.0, rr * 1.4)) + lado.orthogonal() * rr * 0.5; var o := Vector3(b.x, fundo + rr * 0.3, b.y); var p := Vector3(l.x, maxf(Mapa.altura(l.x, l.y) + 1.6, fundo + rr * 0.3), l.y); return [p, (o - p).normalized(), p, o, true, 64.0, 0]
+	return []
 func _camera(c: String) -> Array:
 	var ini := Mapa.INICIO; var are := Mapa.ARENA; var rumo := (are - ini).normalized(); var r3 := Vector3(rumo.x, 0, rumo.y); var campo := nome_t == "campo"
 	if nome_t == "cerne": var k := _camera_cerne(c); if not k.is_empty(): return k
@@ -68,6 +77,7 @@ func _camera(c: String) -> Array:
 		"margarida", "girassol", "papoula", "campanula", "dente": var fam: int = {"margarida": 0, "girassol": 1, "dente": 2, "papoula": 3, "campanula": 4}[c.rstrip("0123456789")]; return _flor_de(fam, int("0" + c.lstrip("abcdefghijklmnopqrstuvwxyz")))
 		"cupim": return _perto(_acha(func(o: Dictionary) -> bool: return o.t == Mapa.TRONCO), 24.0, 9.0)
 		"coluna": return _perto(_acha(func(o: Dictionary) -> bool: return o.t == Mapa.TRONCO and o.r[1] > 4.0), 20.0, 10.0)
+		"pe": return _pe(int(c.trim_prefix("pe")))
 		"pedra" when c != "pedra": return _pedra(int(c.trim_prefix("pedra")))
 		"pedra": return _perto(_acha(func(o: Dictionary) -> bool: return o.t == Mapa.PEDRA and o.r[0] > 5.0), 15.0, 4.5)
 		"druza": var fm := int(c.right(1)); return _perto(_acha(func(o: Dictionary) -> bool: return o.t == Mapa.CRISTAL and o.familia == fm and o.r[0] > 1.6), 15.0, 5.5)
