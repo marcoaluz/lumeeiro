@@ -49,6 +49,8 @@ Jogo em Godot 4.5.1, GDScript, Forward+ (só PC). Textos e nomes em português.
 - Atalhos de cena: `--luta=louva|lacraia|espreita` junto de `--etapa=N`; `--etapa=5 --altura=20` começa na fuga; `--limpo` esconde a interface e a legenda das cenas; `--qualidade=0..2`.
 - Final do jogo: `--robo --terra=5 --etapa=9 --sobra=0.05` começa no Breu quase vencido, com a decisão logo depois (`--sobra` é a vida que resta a qualquer chefe). `--robo --cenas --terra=5 --cena=final` toca só o epílogo; `--plano=5,8` escolhe planos (a mata só existe com o 5 junto) e `--depois` segue até placar, créditos e título.
 - Pixels inválidos: `godot --resolution 960x540 res://testes/patrulha.tscn -- --quadros=640` passa por todos os personagens e conta; `--pecas` testa malha por malha; no jogo, `--robo --contar`.
+- Filmar habilidades: `testes/habilidades.tscn` monta cada golpe de herói, bicho ou chefe dentro do jogo (`--robo --limpo --terra=1 --tomadas=sapo_lingua,sapo_salto`; os nomes estão nas tabelas do topo do script) e imprime `TOMADA nome início fim`. Filme, corte em mp4 e gif e página: `D:/DEV/lumeeiro/filme-habilidades/oficina` (`hab.py`, `corta.py`, `monta.py`); os gifs ficam em `D:/DEV/lumeeiro/gifs-das-habilidades`.
+- Nome de evento é único entre mata e terras: o temporal da Copa é `trovao_longe`; `trovao` é só o golpe especial (`PalcoTerras.evento` engole o que reconhece).
 - Modelos isolados: `testes/atelie.tscn` (argumentos no topo de `atelie.gd`).
 
 ## Regras da casa

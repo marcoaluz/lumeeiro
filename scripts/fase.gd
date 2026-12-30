@@ -229,7 +229,7 @@ func _espreita() -> void:
 			Mapa.GRUTA:
 				if vibra >= 1.0 and calmo and n_acesas() >= 1: vibra = 0.0; _tecela_desce()
 			Mapa.COPA:
-				temporal -= DT if calmo and n_acesas() >= 1 else 0.0; if temporal <= 0.0: temporal = _rg.randf_range(17, 27); _e("trovao", h.pos + Vector3(0, 40, -60)); for i in 5 + dific: _raio((h.pos as Vector3) + (h.vel as Vector3) * (0.9 + i * 0.32) + Vector3(_rg.randf_range(-7, 7), 0, _rg.randf_range(-7, 7)), 1.25 + i * 0.34)
+				temporal -= DT if calmo and n_acesas() >= 1 else 0.0; if temporal <= 0.0: temporal = _rg.randf_range(17, 27); _e("trovao_longe", h.pos + Vector3(0, 40, -60)); for i in 5 + dific: _raio((h.pos as Vector3) + (h.vel as Vector3) * (0.9 + i * 0.32) + Vector3(_rg.randf_range(-7, 7), 0, _rg.randf_range(-7, 7)), 1.25 + i * 0.34)
 		return
 	u.t += DT; u.k = clampf(u.t / u.dur, 0, 1); var d: Vector3 = h.pos - u.pos; var fim: bool = u.t >= u.dur
 	match String(u.passo):
@@ -721,7 +721,7 @@ func _rei(i: Dictionary) -> void:
 	_vira(c, 1.6); var d: Vector3 = (c.pos as Vector3) + Vector3.UP * 5.0 - h.pos
 	if rei_t > REI: h.mira = d.normalized(); h.vel = h.mira * 46.0; h.inv = maxf(h.inv, 0.2); h.pos += h.vel * DT * 0.6
 	var investiu: bool = float(h.inv) > 0.0 or float(h.inv_cd) > float(h.get("inv_cd_max", 0.85)) - 0.3 # o casco dele rebate a investida no mesmo passo em que ela encosta
-	if d.length() >= 14.5 or not (investiu or i.get("interagir", false) and rei_t > 1.0): _empurra(c.pos + Vector3.UP * 5.0, 11.0)
+	if d.length() >= 19.0 or not (investiu or i.get("interagir", false) and rei_t > 1.0): _empurra(c.pos + Vector3.UP * 5.0, 11.0)
 	else:
 		etapa = Etapa.VENCIDA; festa = 0.0; c.passo = ""; c.vida = 0.0; _c_acao("morre", 7.0); tiros.clear(); _e("golpe_rei", (c.pos as Vector3) + Vector3.UP * 5.0, d.normalized()); _e("explosao_luz", h.pos)
 ## a cena acabou: os dois de pé, um de cada lado do salão

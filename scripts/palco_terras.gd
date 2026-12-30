@@ -5,7 +5,7 @@ var J: Node; var _got := 0; var _asa := 0.0; var _festa_k := 0; var _gav := 0.0;
 const COR: Array[Color] = [Color(1, 0.7, 0.35), Color(0.40, 1.0, 0.72), Color(1.0, 0.80, 0.36), Color(0.72, 0.62, 1.0), Color(0.80, 0.90, 1.0), Color(1.0, 0.62, 0.28)]
 const FLOR_SOM := ["flor_acende", "ninfeia_acende", "girassol_acende", "cristal_acende", "flor_da_lua_acende", "lanterna_colonia"]
 ## evento -> som (o mesmo nome quando falta) ; evento -> [efeito, força]
-const SOM := {"prepara_libelula": "libelula_prepara", "prepara_abelha": "abelha_prepara", "prepara_mutuca": "", "prepara_gafanhoto": "", "prepara_aranhinha": "", "prepara_barata": "", "trovao": "trovao_longe", "barata_pula": "gafanhoto_pula", "teia_rompe": "teia_rompe", "mariposa_bebe": "", "breu_come": "", "sapo_mira": "sapo_mira"}
+const SOM := {"prepara_libelula": "libelula_prepara", "prepara_abelha": "abelha_prepara", "prepara_mutuca": "", "prepara_gafanhoto": "", "prepara_aranhinha": "", "prepara_barata": "", "trovao_longe": "trovao_longe", "barata_pula": "gafanhoto_pula", "teia_rompe": "teia_rompe", "mariposa_bebe": "", "breu_come": "", "sapo_mira": "sapo_mira"}
 const FX := {"breu_crava": ["poeira", 1.6], "breu_some": ["po_nuvem", 1.6], "breu_come": ["cura", 1.0], "breu_solta": ["impacto_casca", 2.0], "teia_rompe": ["teia_rompe", 0.6], "teia_gruda": ["teia_gruda", 1.0], "terra": ["terra", 1.0], "vidro_racha": ["impacto_casca", 3.0], "cauda_solta": ["terra", 1.0], "corrente_completa": ["polen", 2.0], "estrela_some": ["impacto", 1.5], "escudo_quebra": ["impacto_casca", 1.6], "escudo_volta": ["cura", 0.5], "papo_estoura": ["respingo", 1.2], "teiu_brasa": ["brasa_explode", 2.0], "mariposa_engasga": ["po_nuvem", 2.0], "mariposa_po": ["po_nuvem", 1.0], "pousa": ["poeira", 0.3]}
 const TREME := {"breu_crava": 0.6, "breu_risada": 0.3, "breu_corre": 0.25, "breu_varre": 0.3, "breu_solta": 0.3, "sapo_coaxa": 0.55, "sapo_salto": 0.2, "teiu_irrompe": 0.6, "vidro_racha": 0.7, "teiu_rabada": 0.25, "raio_cai": 0.5, "cauda_solta": 0.4, "papo_estoura": 0.4, "aranha_bote": 0.15, "mariposa_canto": 0.2}
 const MUDOS := ["prepara_mutuca", "aranha_teia_"]
@@ -188,7 +188,7 @@ func evento(e: Array, mudo: bool) -> bool:
 		"sapo_coaxa": fx.solta("coaxo", p, Vector3.UP, v); _agua(Vector3(p.x, 0, p.z), 1.4)
 		"raio_cai": fx.solta("raio_cai", p); Som.tocar("raio_cai", p); J.cam.treme(0.6 * clampf(1.0 - l / 50.0, 0.1, 1)); if m() == Mapa.COPA: _relampago(p, 0.28)
 		"raio_avisa": if randf() < 0.6: Som.tocar("raio_avisa", p)
-		"trovao": if m() == Mapa.COPA: _relampago(p, 0.6)
+		"trovao_longe": if m() == Mapa.COPA: _relampago(p, 0.6)
 		"gaviao_grita", "aranha_fio": if n.chefe == null: J._conta(T.perigo, 4.0)
 		"bolhas": J._conta(T.perigo, 2.6)
 		"espreita_passou": J._conta(T.passou[J._rg.randi() % T.passou.size()], 3.0)
