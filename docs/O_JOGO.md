@@ -129,6 +129,7 @@ O número ao lado de cada ataque é a vida que ele tira no nível Cavaleiro (o n
 | Salto | 20 |
 | Some e reaparece golpeando | 22 |
 | Espinhos das garras, quando você está alto ou longe | 12 cada |
+| Salto longo, quando você foge | 17 |
 
 *Quando bater:* depois do giro, do salto e da última leva de espinhos.
 
@@ -414,6 +415,10 @@ O jogo é **difícil desde o primeiro chefe**, de propósito, como Dark Souls. E
 | **Lenda** | quem quer sofrer | 155% | 130% | cerca de 135% | menor |
 
 O nível se troca a qualquer hora em *Opções*.
+
+**A Mata ensina.** No Vaga-lume e no Cavaleiro, os três primeiros chefes dão mais tempo a quem luta de perto: ficam abertos por mais tempo e, no Cavaleiro, avisam os golpes com mais folga. Depois da Mata essa ajuda acaba.
+
+**Não há lugar seguro.** Quem fica longe do chefe por uns três segundos é perseguido fora da arena, e a fagulha chega fraca de muito longe. Voar em círculos também não resolve: parte dos golpes mira onde você vai estar. A saída é mudar de direção e voltar para perto.
 
 ### Quanto cada chefe cobra
 Medido com um jogador simulado de habilidade média, no nível Cavaleiro. 100% é uma barra de vida inteira: passar disso só é possível se curando durante a luta.

@@ -233,15 +233,33 @@ Ficar parado lá em cima não é mais lugar seguro.
 
 | Golpe | Quando vem | O que faz | Como escapar |
 |---|---|---|---|
-| **Espinhos** (Louva-a-Deus) | besouro alto ou longe | três levas de três espinhos, mais uma leva a cada fase; 14 de dano cada | sair da linha a cada leva; no fim ele fica tonto 1,6 s |
-| **Bola** (Lacraia) | 2,6 s voando alto, e de vez em quando | enrola e persegue rolando, no chão e no ar, por 6,4 s; 24 de dano. Da segunda fase em diante, pinga gosma | ela vira devagar: espere chegar perto e mude de lado. No fim fica aberta 2,3 s |
+| **Espinhos** (Louva-a-Deus) | besouro alto ou longe | três levas de três espinhos, mais uma leva a cada fase; 14 de dano cada | sair da linha a cada leva; no fim ele fica tonto 1,6 s (2,2 s para quem está perto) |
+| **Bola** (Lacraia) | 2,6 s voando alto, e de vez em quando | enrola e persegue rolando, no chão e no ar, por 6,4 s; 24 de dano. Da segunda fase em diante, pinga gosma | ela vira devagar: espere chegar perto e mude de lado. No fim fica aberta 2,3 s (3,6 s para quem está perto) |
 | **Gosma** (Lacraia) | toda vez que ela cospe | a poça fica e **cresce** até 4,2 m. Encostou, estoura: de 12 a 26 de dano, e deixa lento | estourar de longe com fagulhas, clarão ou golpe especial. Estourar perto dela machuca ela |
 | **Grito** (Urutau) | a cada três ataques | círculo de 24 m. Quem está dentro fica **tonto 1,7 s**, sem atacar nem investir, e ele mergulha em cima na hora | sair do círculo antes do grito, ou investir no instante dele |
 | **Jato de água** (Sapo-Boi) | a cada quatro ataques, ou besouro alto | jato que acompanha o voo; 20 de dano e empurra | voar de lado sem parar |
 | **Sopro** (Teiú) | 2 s voando alto | rajada de ar até 48 m; 15 de dano, joga no chão e **prende perto dele por 1,6 s**, com uma arrancada em seguida | descer antes, ou sair do cone |
 | **Luz do ferrão** (Breu) | a cada cinco ataques, ou besouro alto | carrega e atira **três ou cinco vezes** (sorteado); 30 de dano por tiro | o risco vermelho é a mira: quando ele trava, saia da linha |
 
-Os números são do Normal, antes do peso de cada chefe.
+Os números são do Normal, antes do peso de cada chefe. Uma leva de espinhos vai aonde você está e a seguinte aonde você vai estar: voar sempre na mesma curva não basta, é preciso mudar de direção.
+
+### Quem foge para longe
+
+Ficar a mais de 26 m do chefe por 3 s (4 s no Vaga-lume, 2,5 s na Lenda) faz ele sair do cercado atrás de você por 6 s. Depois ele volta para a arena. Todo golpe de perseguição avisa antes, erra quem muda de direção e deixa o chefe aberto no fim.
+
+| Chefe | O que ele faz | Como escapar |
+|---|---|---|
+| **Louva-a-Deus** | se abaixa, trava o ponto onde você vai passar e dá um **salto longo** com as asas abertas | mudar de direção depois que ele se abaixa |
+| **Lacraia** | uma vez cospe na sua rota, na outra a **bola sai do cercado** e corta o caminho | virar quando ela chega perto |
+| **Urutau** | não termina a volta: mergulha antes, mirando à frente | investir ou virar no fim do mergulho |
+| **Teiú** | cava e **sai do chão na frente da sua rota**, ou sopra até 80 m, num cone mais estreito | mudar de rumo quando a terra treme; sair do cone |
+| **A Tecelã** | sobe ao teto, atira **três levas de fio** lá de cima e despenca. Também faz isso com quem passa 3 s no alto | sair da marca no chão antes de ela cair |
+
+A **fagulha** bate inteira até 45 m do chefe e vai perdendo força: a 64 m só faz 30% do dano. O estilo **Farol** não perde nada.
+
+### A Mata ensina
+
+No Cavaleiro, os três chefes da Mata avisam cada golpe por mais tempo (Louva-a-Deus 25%, Lacraia 35%, Urutau 20%) e, no Vaga-lume e no Cavaleiro, ficam abertos por mais tempo (35%, 55% e 40%). Só vale para quem luta de perto, a até 30 m. Na Lenda e nas outras terras não há essa folga.
 
 ### Os vencidos ficam
 
