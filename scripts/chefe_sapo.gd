@@ -3,7 +3,7 @@ extends Node3D
 ## Toda pose é um vetor de números (enum abaixo); a troca de ação guarda a pose anterior e mistura. Por cima, uma mola dá o peso. Ângulos: positivo = focinho para cima.
 enum { ALT, REC, PIT, ROL, CUR, HPI, HYA, HRO, BOC, PAP, LUZ, PUP, PAL, PAI, PER, BRA, ALC, ESM, PEC, GAR, TRE, MIR, REM, NP }
 const MALHA := "res://assets/malhas/chefe_sapo.res"; const REL := "res://assets/texturas/chefe_sapo_rel.webp"
-const MIST := {"surge": 0.12, "espera": 0.5, "lingua": 0.22, "salto": 0.16, "coaxa": 0.35, "mergulha": 0.25, "nada": 0.5, "cospe": 0.25, "atordoado": 0.35, "morre": 0.4}
+const MIST := {"surge": 0.12, "espera": 0.5, "lingua": 0.22, "salto": 0.16, "coaxa": 0.35, "mergulha": 0.25, "nada": 0.5, "cospe": 0.25, "jorro": 0.22, "atordoado": 0.35, "morre": 0.4}
 const AMBAR := Color(1.0, 0.56, 0.17); const ACIDO := Color(0.45, 1.0, 0.30)
 static var _cache := {}
 var esq := Skeleton3D.new(); var corpo := MeshInstance3D.new(); var lingua: MeshInstance3D; var olhos: Array[MeshInstance3D] = []; var lids: Array[MeshInstance3D] = []; var luz := OmniLight3D.new()
@@ -60,11 +60,14 @@ func _alvos(a: String, k: float, fase: int, ligeiro: bool) -> void:
 		"cospe": # bochechas cheias de água acesa, boca para o alto, jatos
 			var en := smoothstep(0.0, 0.26, k); var ab := smoothstep(0.32, 0.38, k); var fi := smoothstep(0.88, 1.0, k); var ja := maxf(0.0, sin((k - 0.35) * 46.0)) * ab * (1.0 - smoothstep(0.80, 0.9, k))
 			_p({PIT: (0.10 * en + 0.20 * ab) * (1.0 - fi), CUR: 0.12 * ab * (1.0 - fi), HPI: (-0.12 * en * (1.0 - ab) + 0.50 * ab) * (1.0 - fi) - 0.05 * ja, BOC: (0.72 * ab + 0.16 * ja) * (1.0 - fi), PAP: (0.34 * en - 0.24 * ab + 0.12 * ja) * (1.0 - fi), GAR: (0.5 * en + 1.0 * ab) * (1.0 - fi), PEC: maxf(alvo[PEC], 1.25 * en * (1.0 - fi)), ALT: (-0.7 * en * (1.0 - ab) + 0.4 * ab - 0.5 * ja) * (1.0 - fi), ESM: 0.07 * en * (1.0 - ab), PAL: 0.3 * en, PUP: 0.2, TRE: 0.8 * en * (1.0 - ab) + 0.7 * ja, MIR: 0.25})
+		"jorro": # estufa, trava as patas, e a água sai de uma vez só; o corpo recua com a força
+			var en := smoothstep(0.0, 0.24, k); var ja := smoothstep(0.29, 0.33, k) * (1.0 - smoothstep(0.82, 0.88, k)); var fi := smoothstep(0.88, 1.0, k); var tr := sin(t * 47.0) * ja
+			_p({REC: (0.8 * en + 1.1 * ja) * (1.0 - fi), ALT: (-0.8 * en * (1.0 - ja) - 1.2 * ja) * (1.0 - fi), HPI: (-0.10 * en * (1.0 - ja) + 0.16 * ja) * (1.0 - fi), BOC: (0.05 * en + 0.62 * ja + 0.03 * tr) * (1.0 - fi), PAP: (0.80 * en * (1.0 - smoothstep(0.30, 0.86, k)) + 0.04 * tr), GAR: 0.7 * en * (1.0 - fi), PEC: maxf(alvo[PEC], 0.8 * en * (1.0 - fi)), ESM: 0.08 * en * (1.0 - ja) + 0.05 * ja, PAL: 0.30 * en, PUP: 0.08, TRE: 0.6 * en * (1.0 - ja) + 0.9 * ja, MIR: 0.9})
 		"atordoado": # abertura: barriga no chão, papo aceso e mole, língua de fora
 			var r := sin(t * 1.5); _p({ALT: -1.75 + 0.10 * resp, REC: 0.5, PIT: -0.05, ROL: 0.09 + 0.03 * r, HPI: -0.10 + 0.05 * sin(t * 2.1), HYA: 0.22 * r, HRO: 0.24 + 0.09 * sin(t * 1.5 + 0.8), BOC: 0.30 + 0.05 * sin(t * 2.7), PAP: 0.62 + 0.07 * sin(t * 2.7), LUZ: 1.05 + 0.25 * sin(t * 5.0), PUP: 0.85 + 0.12 * sin(t * 3.1), PAL: 0.46 + 0.10 * sin(t * 1.9), PAI: 0.18, ESM: 0.13 + 0.02 * resp, TRE: 0.15, MIR: 0.0, PEC: 0.0})
 		"morre":
-			var g := smoothstep(0.0, 0.10, k) * (1.0 - smoothstep(0.26, 0.40, k)); var ca := smoothstep(0.30, 0.52, k); var af := smoothstep(0.56, 1.0, k); var fl := 0.5 + 0.5 * sin(k * 90.0) * sin(k * 37.0)
-			_p({PAP: 0.95 * g + 0.22 * ca * (1.0 - af), LUZ: (1.5 * g * (0.4 + 0.6 * fl) + 0.5 * ca * fl) * (1.0 - smoothstep(0.5, 0.72, k)), PIT: 0.22 * g + 0.10 * ca + 0.42 * af, ALT: 0.8 * g - 1.9 * ca - 15.5 * af * af, ROL: 0.16 * ca + 0.25 * af, HPI: 0.25 * g - 0.15 * ca + 0.25 * af, HRO: 0.22 * ca, HYA: 0.12 * sin(t * 2.0) * (1.0 - af), BOC: 0.30 * g + 0.22 * ca, PUP: 0.3 + 0.65 * ca, PAL: 0.1 + 0.35 * ca + 0.55 * smoothstep(0.66, 0.84, k), PAI: 0.1 + 0.6 * smoothstep(0.66, 0.84, k), ESM: 0.14 * ca, TRE: 1.4 * g, MIR: 0.0, PEC: 0.0, BRA: 0.5 * af, PER: 0.25 * af})
+			var g := smoothstep(0.0, 0.10, k) * (1.0 - smoothstep(0.26, 0.40, k)); var ca := smoothstep(0.30, 0.52, k); var af := smoothstep(0.50, 0.86, k); var fl := 0.5 + 0.5 * sin(k * 90.0) * sin(k * 37.0)
+			_p({PAP: 0.95 * g + 0.22 * ca * (1.0 - af), LUZ: (1.5 * g * (0.4 + 0.6 * fl) + 0.5 * ca * fl) * (1.0 - smoothstep(0.5, 0.72, k)), PIT: 0.22 * g - 0.04 * ca, ALT: 0.8 * g - 1.9 * ca - 0.5 * af, ROL: 0.16 * ca + 0.22 * af, HPI: 0.25 * g - 0.15 * ca - 0.10 * af, HRO: 0.22 * ca + 0.14 * af, HYA: 0.12 * sin(t * 2.0) * (1.0 - af), BOC: 0.30 * g + 0.22 * ca, PUP: 0.3 + 0.65 * ca, PAL: 0.1 + 0.35 * ca + 0.55 * smoothstep(0.66, 0.84, k), PAI: 0.1 + 0.6 * smoothstep(0.66, 0.84, k), ESM: 0.14 * ca, TRE: 1.4 * g, MIR: 0.0, PEC: 0.0, BRA: 0.35 * af})
 func mostrar(c: Dictionary, dt: float) -> void:
 	t = c.get("t", t + dt); dt = clampf(dt, 0.0005, 0.1); var a: String = c.acao; var k: float = clampf(c.k, 0, 1)
 	if a != acao: de = pose.duplicate(); mist = 1.0 if pri else 0.0; acao = a
@@ -118,7 +121,7 @@ func _rosto(c: Dictionary, _dt: float, a: String, k: float) -> void:
 	var pa := p[PAP]; var an := (quei_t * papo_a).lerp(pei_t * papo_a, 0.5); papo_c = an + (pei_t.basis.orthonormalized() * papo_e) * (0.6 + 2.7 * pa) + Vector3(0, -0.35 * pa, 0) + mola * Vector3(1.6, 1.5, 1.8) * pa
 	# língua: nasce na frente da mandíbula, como nos sapos de verdade
 	var e := 0.0; if a == "lingua": e = smoothstep(0.44, 0.47, k) * (1.0 - smoothstep(0.72, 0.84, k))
-	var mole := a == "atordoado" or (a == "morre" and k > 0.3 and k < 0.9); lingua.visible = e > 0.01 or (mole and mist > 0.4)
+	var mole := a == "atordoado" or (a == "morre" and k > 0.3); lingua.visible = e > 0.01 or (mole and mist > 0.4)
 	if lingua.visible:
 		var g := global_transform; var b0 := g * (quei_t * Vector3(0, 6.05, -5.6)); var fz := (g.basis * (quei_t.basis * Vector3(0, 0.25, -1))).normalized(); var ce := (g.basis * (quei_t.basis * Vector3.UP)).normalized()
 		if e > 0.01: var po: Vector3 = c.get("ponta", c.get("alvo", b0 + fz * 14.0)); var pt := b0.lerp(po, e); var d := b0.distance_to(pt); _ling(b0, b0 + fz * d * 0.30 + Vector3.UP * d * 0.05, b0.lerp(pt, 0.70) + Vector3.UP * d * (0.10 * (1.0 - e) - 0.02), pt, ce, lerpf(0.85, 1.0, e) + 0.004 * d, smoothstep(5.0, 40.0, d), 0.30 * (1.0 - smoothstep(0.55, 0.68, k)) * smoothstep(3.0, 14.0, d))

@@ -24,7 +24,7 @@ func _init(d: Dictionary, dificuldade := 1, semente := 0) -> void:
 	else: _rg.randomize()
 	for p: Vector3 in Mapa.sementes(): sementes.append({"pos": p, "tem": true})
 	for p: Vector3 in Mapa.pepitas(): pepitas.append({"pos": p, "tem": true})
-	h = {"pos": chao(Mapa.INICIO, 3.0), "vel": Vector3.ZERO, "mira": Vector3(0, 0, -1), "vida": 100.0, "vida_max": 100.0, "lume": 70.0, "lume_max": 100.0, "aceso": true, "brilho": 1.0, "inv": 0.0, "inv_dir": Vector3.FORWARD, "inv_cd": 0.0, "nova": 0.0, "nova_cd": 0.0, "tiro_cd": 0.0, "atirando": false, "rasante": 0.0, "imune": 0.0, "morto": 0.0, "livre": 9.0, "lento": 0.0, "tranco": Vector3.ZERO, "t": 0.0, "carga": 0.0, "forte": false, "rajada": 0, "inv_cd_max": 0.85, "pisco_ok": true, "eco_t": 0.0, "cego": 0.0, "calmo": 9.0, "muda": 0.0, "queima": 0.0, "deitado": 0.0, "esq": 0.0, "esq_cd": 0.0, "foco": 0.0, "embalo": 0, "embalo_t": 0.0, "garra": 0.0}; _volta = h.pos
+	h = {"pos": chao(Mapa.INICIO, 3.0), "vel": Vector3.ZERO, "mira": Vector3(0, 0, -1), "vida": 100.0, "vida_max": 100.0, "lume": 70.0, "lume_max": 100.0, "aceso": true, "brilho": 1.0, "inv": 0.0, "inv_dir": Vector3.FORWARD, "inv_cd": 0.0, "nova": 0.0, "nova_cd": 0.0, "tiro_cd": 0.0, "atirando": false, "rasante": 0.0, "imune": 0.0, "morto": 0.0, "livre": 9.0, "lento": 0.0, "tranco": Vector3.ZERO, "t": 0.0, "carga": 0.0, "forte": false, "rajada": 0, "inv_cd_max": 0.85, "pisco_ok": true, "eco_t": 0.0, "cego": 0.0, "calmo": 9.0, "muda": 0.0, "queima": 0.0, "deitado": 0.0, "esq": 0.0, "esq_cd": 0.0, "foco": 0.0, "embalo": 0, "embalo_t": 0.0, "garra": 0.0, "tonto": 0.0, "prensa": 0.0}; _volta = h.pos
 static func chao(p: Vector2, alt := 0.0) -> Vector3: return Vector3(p.x, Mapa.altura(p.x, p.y) + alt, p.y)
 func tem(m: String) -> int: return int(melh.get(m, 0))
 func ramo(r: String) -> int: return int(arv[r])
@@ -64,7 +64,7 @@ func progresso() -> float:
 	var s := 0.0; for a in abert: s += a
 	return s / nf
 func _e(nome: String, pos: Vector3, dir := Vector3.UP, valor := 1.0) -> void: ev.append([nome, pos, dir, valor])
-func guardar() -> Dictionary: return {"fase": Mapa.mundo, "acesas": acesas.duplicate(), "melh": melh.duplicate(), "tempo": tempo, "mortes": mortes, "derrotados": derrotados, "melhor": melhor_seq, "dific": dific, "pegas": pegas, "ambar": ambar, "arv": arv.duplicate(), "mudas": mudas, "estilo": estilo, "gp": gp.guarda(), "pep": pepitas.map(func(p: Dictionary) -> bool: return p.tem), "sem": sementes.map(func(s: Dictionary) -> bool: return s.tem), "x": _volta.x, "y": _volta.y, "z": _volta.z}
+func guardar() -> Dictionary: return {"fase": Mapa.mundo, "acesas": acesas.duplicate(), "melh": melh.duplicate(), "tempo": tempo, "mortes": mortes, "derrotados": derrotados, "melhor": melhor_seq, "dific": dific, "pegas": pegas, "ambar": ambar, "arv": arv.duplicate(), "mudas": mudas, "estilo": estilo, "corpos": corpos.map(_corpo_guarda), "gp": gp.guarda(), "pep": pepitas.map(func(p: Dictionary) -> bool: return p.tem), "sem": sementes.map(func(s: Dictionary) -> bool: return s.tem), "x": _volta.x, "y": _volta.y, "z": _volta.z}
 func evolui_de(s: Dictionary) -> void:
 	ambar = int(s.get("ambar", 0)); mudas = int(s.get("mudas", 0)); var a: Dictionary = s.get("arv", {}); for r: String in arv: arv[r] = int(a.get(r, 0))
 	estilo = String(s.get("estilo", "")); gp.volta(s.get("gp", {}))
@@ -74,6 +74,7 @@ func retomar(s: Dictionary) -> void:
 	for i in nf: acesas[i] = bool(s.acesas[i]); abert[i] = float(acesas[i])
 	for k: String in s.melh: for i in int(s.melh[k]): _aplica(k)
 	pegas = int(s.get("pegas", 0)); for i in mini(sementes.size(), s.get("sem", []).size()): sementes[i].tem = bool(s.sem[i]); _guarda[i] = not sementes[i].tem
+	corpos.clear(); for x: Dictionary in s.get("corpos", []): corpos.append(_corpo_volta(x))
 	tempo = s.tempo; mortes = int(s.mortes); derrotados = int(s.derrotados); melhor_seq = int(s.melhor); dific = int(s.dific); _volta = Vector3(s.x, s.y, s.z); h.pos = _volta; h.vida = h.vida_max
 	if n_acesas() == nf: _comeca_final()
 
@@ -85,7 +86,8 @@ func passo(i: Dictionary) -> void:
 	if etapa == Etapa.MORTO:
 		h.morto = minf(1, h.morto + DT / 1.6); h.vel = h.vel * 0.97 + Vector3.DOWN * 12 * DT; h.pos += h.vel * DT; h.pos = Mapa.colide(h.pos, 0.4)[0]; h.brilho = maxf(0, h.brilho - DT); return
 	freio = maxf(0.0, freio - DT); _meio = freio > 0.0 and int(h.t * 60.0) % 2 == 0 # na lentidão, bichos, tiros e chefe andam passo sim, passo não
-	_heroi(i); gp.passo(self, i); _tiros(); _gotas(); _pepitas(); _cortes()
+	if h.tonto > 0.0: i = Ataques.entrada_tonta(self, i)
+	_heroi(i); _nos_corpos(); Ataques.gosmas(self); gp.passo(self, i); _tiros(); _gotas(); _pepitas(); _cortes()
 	if not _meio: _bichos()
 	_espreita(); seq_t -= DT
 	if seq_t <= 0: seq = 0
@@ -96,7 +98,7 @@ func passo(i: Dictionary) -> void:
 		Etapa.CHEFE: if not _meio: _chefe()
 		Etapa.FINAL: _urutau_final()
 		Etapa.FUGA: _fuga()
-		Etapa.AMANHECE: sol = minf(1, sol + DT / 14.0)
+		Etapa.AMANHECE: sol = minf(1, sol + DT / 14.0); _cai_urutau()
 	ameaca = move_toward(ameaca, _ameaca_alvo(), DT * 0.55)
 
 func _heroi(i: Dictionary) -> void:
@@ -120,6 +122,7 @@ func _heroi(i: Dictionary) -> void:
 		if h.inv <= 0: h.vel = h.inv_dir * vmax
 		_chifrada()
 	else: h.vel = (h.vel as Vector3).lerp(mv.limit_length(1.0) * vmax, 1.0 - exp(-DT * (4.6 if mv.length() > 0.1 else 3.0)))
+	if h.prensa > 0.0: Ataques.prensa(h)
 	h.vel += h.tranco; h.tranco = Vector3.ZERO; h.pos += h.vel * DT; _colide_heroi()
 	if h.forte and h.inv <= 0.0: _fim_forte()
 	Besouro.passo(self)
@@ -140,6 +143,7 @@ func _heroi(i: Dictionary) -> void:
 			_e("nova", h.pos, Vector3.UP, r); h.vida = minf(h.vida_max, h.vida + 11.0 * tem("eco"))
 			for b in bichos: var dist: float = b.pos.distance_to(h.pos); if dist < r and b.acao != "morre": b.vel = (b.pos - h.pos).normalized() * 18.0; b.acao = "atordoado"; b.k = 0; b.dur = 1.1; _fere(b, 46.0 * rev, (b.pos - h.pos).normalized())
 			for t in tiros: if t.tipo != "fagulha" and t.pos.distance_to(h.pos) < r: t.t = 0
+			Ataques.varre_gosmas(self, h.pos, r)
 			if chefe != null and _dist_chefe(h.pos) < r: _fere_chefe(60.0 * rev, h.pos); if mestre("farol"): _brecha(1.5)
 ## investida carregada (primeira troca de casca): continue segurando depois do bote e solte
 func _carrega(i: Dictionary) -> void:
@@ -198,6 +202,10 @@ func _alvo_mira() -> Array:
 		if b.acao == "morre": continue
 		var d: Vector3 = b.pos - h.pos; var l := d.length(); if l > 75: continue
 		var c := (d / l).dot(h.mira); var lim := cos(deg_to_rad(7.0) + atan(float(TIPOS[b.tipo].raio) * 1.4 / l)); if c > lim and c - l * 0.0004 > nota: nota = c - l * 0.0004; melhor = b; mp = b.pos + b.vel * (l / 88.0)
+	for g in gosmas:
+		if g.acao == "morre" or g.r < 1.2: continue
+		var alto: Vector3 = (g.pos as Vector3) + Vector3.UP * float(g.r) * 0.45; var d: Vector3 = alto - h.pos; var l := d.length(); if l > 45.0 or l < 0.1: continue
+		var c := (d / l).dot(h.mira); if c > cos(deg_to_rad(2.5) + atan(float(g.r) * 0.8 / l)) and c - 0.002 > nota: nota = c - 0.002; melhor = g; mp = alto # o meio da bolha: na base, o tiro morre no chão
 	if chefe != null and _mira_chefe():
 		for p: Vector3 in alvos_chefe(): var d: Vector3 = p - h.pos; var l := d.length(); var c := (d / l).dot(h.mira); if l < 90 and c > cos(deg_to_rad(8.0)) and c > nota: nota = c; melhor = chefe; mp = p
 	return [melhor, mp]
@@ -222,13 +230,13 @@ func _embala() -> void:
 func _chifre() -> float: return (1.0 + 0.25 * float(h.embalo)) * (0.7 if estilo == "farol" else 1.0) * (1.35 if h.foco > 0.0 else 1.0) * (1.0 + 0.4 * tem("chifre") + [0.0, 0.25, 0.5, 0.5, 0.8][ramo("chifre")]) * (2.2 if h.forte else 1.0)
 func _fogo() -> float: return 11.5 * (1.35 if h.foco > 0.0 else 1.0) * (1.0 + 0.3 * tem("faisca") + (0.2 if ramo("lanterna") >= 2 else 0.0)) * _mult()
 func _explode(p: Vector3, r: float, dano: float) -> void:
-	_e("brasa_explode", p, Vector3.UP, r)
+	_e("brasa_explode", p, Vector3.UP, r); Ataques.varre_gosmas(self, p, r)
 	for b in bichos: if b.acao != "morre" and b.pos.distance_to(p) < r: _fere(b, dano, (b.pos - p).normalized())
 func machuca(dano: float, de: Vector3, forca := 9.0) -> bool:
 	if h.imune > 0 and h.esq > 0.0: _esquiva(de)
 	if h.imune > 0 or etapa in [Etapa.MORTO, Etapa.AMANHECE, Etapa.MELHORIA, Etapa.ESCOLHA, Etapa.ULTIMA, Etapa.REI]: return false
 	if tem("escudo") > 0 and float(h.get("escudo", 0.0)) >= 1.0: h["escudo"] = 0.0; h.imune = 0.6; _e("escudo_quebra", h.pos, (de - h.pos).normalized()); return false
-	h.vida -= dano * [0.5, 1.0, 1.55][dific] * (lerpf(1.0, 1.3, _grau()) if chefe != null else 1.0) * (0.85 if estilo == "muralha" else 1.0) * (0.88 if ramo("casca") >= 2 else 1.0) * (0.9 if mudas >= 2 else 1.0) * (0.3 if gp.casulo > 0.0 else 1.0); h.imune = 0.75; h.calmo = 0.0; h.carga = 0.0; _espeta = mudas >= 2 or gp.casulo > 0.0; h.tranco = ((h.pos as Vector3) - de).normalized() * forca; seq = 0; Besouro.guarda(self, 0.5); _e("dano", h.pos, (de - h.pos).normalized(), dano)
+	h.vida -= dano * [0.5, 1.0, 1.55][dific] * (lerpf(1.0, 1.3, _grau()) * float(MAO.get(chefe.tipo, 1.0)) if chefe != null else 1.0) * (0.85 if estilo == "muralha" else 1.0) * (0.88 if ramo("casca") >= 2 else 1.0) * (0.9 if mudas >= 2 else 1.0) * (0.3 if gp.casulo > 0.0 else 1.0); h.imune = 0.75; h.calmo = 0.0; h.carga = 0.0; h.tonto = 0.0; _espeta = mudas >= 2 or gp.casulo > 0.0; h.tranco = ((h.pos as Vector3) - de).normalized() * forca; seq = 0; Besouro.guarda(self, 0.5); _e("dano", h.pos, (de - h.pos).normalized(), dano)
 	if h.vida <= 0 and pisco_aqui() and h.pisco_ok: h.pisco_ok = false; h.vida = h.vida_max * 0.45; h.imune = 2.4; h.lume = h.lume_max; _e("pisco_salva", h.pos); return true
 	if h.vida <= 0: h.vida = 0; h.morto = 0; etapa_morte = etapa; etapa = Etapa.MORTO; mortes += 1; _e("morte", h.pos)
 	return true
@@ -246,15 +254,15 @@ func _brecha(s: float) -> void:
 	if chefe == null or chefe.acao in ["morre", "surge", "some"]: return
 	if float(chefe.get("brecha", 0.0)) <= 0.0 and not chefe.abertura: _e("brecha", _perto_chefe(h.pos))
 	chefe["brecha"] = maxf(float(chefe.get("brecha", 0.0)), s)
-## 0 no primeiro chefe, 1 no último
-func _grau() -> float: return clampf(maxi(0, ORDEM.find(String(chefe.tipo))) / 7.0 * [0.6, 1.0, 1.15][dific], 0.0, 1.15) if chefe != null else 0.0
+## o primeiro chefe já vem na metade do aperto (0,5); o último está em 1
+func _grau() -> float: return clampf((0.5 + 0.5 * maxi(0, ORDEM.find(String(chefe.tipo))) / 7.0) * [0.55, 1.0, 1.15][dific], 0.0, 1.15) if chefe != null else 0.0
 ## quanto o chefe sente: cada um protege mais o corpo do que o anterior, e paga mais caro quando abre a guarda
 func _guarda_aberta() -> bool: return chefe.abertura or float(chefe.get("brecha", 0.0)) > 0.0
 func _sente() -> float: return lerpf(1.7, 2.1, _grau()) if _guarda_aberta() else lerpf(0.55, 0.36 if chefe.tipo == "breu" else 0.27, _grau())
 ## depois da tela de morte
 func renascer() -> void:
 	if etapa_morte == Etapa.ONDAS and not sem_fim: pegas = preciso # caiu defendendo a flor: as sementes voltam com ele
-	var guarda := [acesas.duplicate(), flor]; bichos.clear(); tiros.clear(); gotas.clear(); gp.apaga(); chefe = null; u.clear(); u_espera = 26; exposto = 0; ameaca = 0; sol = 0; h.pos = _volta; h.vel = Vector3.ZERO; h.vida = h.vida_max; h.lume = maxf(h.lume_max * 0.7, h.lume); h.aceso = true; h.morto = 0.0; h.imune = 2.0; h.inv = 0; h.forte = false; h.carga = 0.0; h.cego = 0.0; h.pisco_ok = true; cortes.clear(); flor = -1; onda = 0; _pend.clear(); etapa = Etapa.VOO; _e("renasce", h.pos)
+	var guarda := [acesas.duplicate(), flor]; bichos.clear(); tiros.clear(); gotas.clear(); gp.apaga(); chefe = null; u.clear(); u_espera = 26; exposto = 0; ameaca = 0; sol = 0; h.pos = _volta; h.vel = Vector3.ZERO; h.vida = h.vida_max; h.lume = maxf(h.lume_max * 0.7, h.lume); h.aceso = true; h.morto = 0.0; h.imune = 2.0; h.inv = 0; h.forte = false; h.carga = 0.0; h.cego = 0.0; h.pisco_ok = true; cortes.clear(); gosmas.clear(); h.tonto = 0.0; h.prensa = 0.0; flor = -1; onda = 0; _pend.clear(); etapa = Etapa.VOO; _e("renasce", h.pos)
 	if sem_fim: _comeca_sem_fim()
 	elif n_acesas() == nf:
 		_comeca_final(); if na_fuga: _nasce_urutau(); h.pos = chao(Vector2(0, 34), 7.0); _comeca_fuga()  # quem já feriu o Urutau recomeça da subida
@@ -277,19 +285,25 @@ func _tiros() -> void:
 					else: _e("impacto", t.pos, -t.vel.normalized())
 					_fere(b, dano, t.vel.normalized()); if t.get("furou", []).size() < (tem("perfura") + Besouro.fura(t) if not t.get("lanca", false) else 99): t["furou"] = t.get("furou", []) + [b.id]; t.alvo = null; continue
 					Besouro.bateu(self, t, dano); foi = true; break
+			if not foi and not gosmas.is_empty() and Ataques.tiro_na_gosma(self, t.pos, _fogo() * longe * float(t.get("forca", 1.0))): foi = true
 			if not foi and chefe != null and _dist_chefe(t.pos) < 0.6: _fere_chefe(_fogo() * longe * float(t.get("forca", 1.0)), t.pos); _e("impacto", t.pos, -t.vel.normalized()); Besouro.bateu(self, t, 0.0); foi = true
 			if foi: t.t = 0; continue
 		else:
-			if not t.tipo in ["farpa", "ferrao"]: t.vel.y -= 15.0 * DT
+			if not t.tipo in ["farpa", "ferrao", "espinho"]: t.vel.y -= 15.0 * DT
 			t.pos += t.vel * DT
 			if t.pos.distance_to(h.pos) < 1.3: _estoura(t); continue
 			if flor >= 0 and etapa == Etapa.ONDAS and t.pos.distance_to(centro_flor()) < 4.0: flor_vida -= 2.6 * [0.6, 1.0, 1.4][dific]; _e("flor_dano", t.pos); _estoura(t); continue
 		if (_id + int(t.id)) % 2 == 0 or t.tipo != "fagulha":
-			var c := Mapa.colide(t.pos, 0.12); if (c[1] as Vector3).length() > 0.01: if t.tipo == "fagulha": _e("impacto", t.pos, (c[1] as Vector3).normalized(), 0.5); t.t = 0
+			var c := Mapa.colide(t.pos, 0.12)
+			if (c[1] as Vector3).length() > 0.01: # bateu no chão ou num tronco: acabou o voo dele
+				t.t = 0; if t.tipo == "fagulha": _e("impacto", t.pos, (c[1] as Vector3).normalized(), 0.5)
 			if t.t > 0: continue
 			if t.tipo != "fagulha": _estoura(t)
 	for i in range(tiros.size() - 1, -1, -1): if tiros[i].t <= 0: tiros.remove_at(i)
 func _estoura(t: Dictionary) -> void:
+	if t.tipo == "espinho": t.t = 0; _e("espinho_bate", t.pos, -(t.vel as Vector3).normalized()); if h.pos.distance_to(t.pos) < 1.7: machuca(t.dano, (t.pos as Vector3) - (t.vel as Vector3).normalized(), 9.0)
+	if t.tipo == "espinho": return
+	if t.tipo == "gosma" and chefe != null and chefe.tipo == "lacraia" and h.pos.distance_to(t.pos) > 2.4: t.t = 0; Ataques.gosma_cai(self, t.pos); return
 	t.t = 0; var r := 3.4 if t.tipo == "brasa" else 2.0; _e("brasa_explode", t.pos, Vector3.UP, r)
 	if h.pos.distance_to(t.pos) < r + 0.4 and machuca(t.get("dano", 12.0), t.pos): if t.tipo == "gosma": h.lento = 1.6
 func _gotas() -> void:
@@ -474,12 +488,42 @@ func _comeca_espreita() -> void:
 	var d: Vector3 = ((h.pos as Vector3) - melhor); d.y = 0; u = {"acao": "canto", "t": 0.0, "k": 0.0, "dur": 3.4, "pos": melhor, "dir": d.normalized(), "olhar": d.normalized().rotated(Vector3.UP, 1.2), "fase": _rg.randf() * TAU, "vida": 1.0, "tipo": "urutau", "abertura": false}; _e("urutau_canto", melhor + Vector3.UP * 20)
 
 # ---------------------------------------------------------------- chefes
+## O chefe vencido não some: fica deitado onde caiu, em `corpos` (o próprio estado dele, com o relógio parado), até a pessoa sair da terra
+var corpos: Array[Dictionary] = []; var gosmas: Array[Dictionary] = []
+## quem morre no ar ou na parede desce até o chão enquanto cai
+func _ao_chao(c: Dictionary) -> void:
+	if (c.pts as Array).is_empty(): c.pos.y = move_toward(c.pos.y, Mapa.altura(c.pos.x, c.pos.z) + (3.4 if c.tipo == "mariposa" else 0.0), DT * (5.0 + 26.0 * c.k)); return
+	var alto := 1.2 if c.tipo == "lacraia" else 2.0
+	for i in c.pts.size(): var q: Vector3 = c.pts[i]; q.y = move_toward(q.y, Mapa.altura(q.x, q.z) + alto, DT * (5.0 + 26.0 * c.k)); c.pts[i] = q
+	c.pos = c.pts[0]
+func _deita(c: Dictionary) -> void: c.k = 1.0; c.dano_t = 0.0; c.vel = Vector3.ZERO; c.abertura = false; c.erase("pp"); corpos.append(c)
+static func _linha(v: Vector3) -> Array: return [v.x, v.y, v.z]
+static func _ponto(l: Array) -> Vector3: return Vector3(l[0], l[1], l[2])
+func _corpo_guarda(c: Dictionary) -> Dictionary: return {"tipo": c.tipo, "t": c.t, "pos": _linha(c.pos), "dir": _linha(c.dir), "pts": (c.pts as Array).map(_linha)}
+func _corpo_volta(x: Dictionary) -> Dictionary: var p := _ponto(x.pos); return {"tipo": String(x.tipo), "pos": p, "dir": _ponto(x.dir), "vida": 0.0, "vida_max": 1.0, "fase": 3, "acao": "morre", "k": 1.0, "t": float(x.t), "dur": 3.2, "alvo": p + _ponto(x.dir) * 20.0, "olhar": _ponto(x.dir), "abertura": false, "pts": (x.pts as Array).map(_ponto), "vel": Vector3.ZERO, "conta": 0, "dano_t": 0.0}
+## quem passa por cima escorrega pelo corpo, sem atravessar
+const VOLUME := {"louva": [[Vector3(0, 1.8, 0), 3.0], [Vector3(0, 1.6, 4.0), 2.6]], "urutau": [[Vector3(0, 3.0, 0), 4.2]], "sapo": [[Vector3(0, 3.6, 0), 6.0]], "aranha": [[Vector3(0, 2.6, -1.0), 3.4], [Vector3(0, 3.6, 5.0), 4.2]], "mariposa": [[Vector3(0, 0, 0), 2.6]]}
+func _nos_corpos() -> void:
+	for c in corpos:
+		if h.pos.distance_squared_to(c.pos) > 3600.0: continue
+		if not (c.pts as Array).is_empty(): for q: Vector3 in c.pts: _escorrega(q, 2.0 if c.tipo == "lacraia" else 2.4)
+		elif VOLUME.has(c.tipo): var b := Basis.looking_at(c.dir, Vector3.UP) if absf(c.dir.y) < 0.95 else Basis.IDENTITY; for v: Array in VOLUME[c.tipo]: _escorrega((c.pos as Vector3) + b * (v[0] as Vector3), v[1])
+func _escorrega(o: Vector3, r: float) -> void:
+	var d: Vector3 = h.pos - o; var l := d.length(); if l < r: h.pos += ((d / l if l > 0.05 else Vector3.UP) + Vector3.UP * 0.35).normalized() * (r - l) * 0.35
+
+const VIDA := {"louva": 1900.0, "lacraia": 3300.0, "urutau": 3000.0}
+## o peso da mão dos chefes da mata (o das terras está em PESO, fase.gd)
+const MAO := {"louva": 0.75, "lacraia": 1.25, "urutau": 1.0}
 func _comeca_chefe(tipo: String) -> void:
-	etapa = Etapa.CHEFE; _aviso_chefe = 1.0; flor = maxi(flor, 0); if not acesas[flor]: flor = acesas.rfind(true)
-	var c := chao(Mapa.FLORES[flor] - Vector2(h.pos.x - Mapa.FLORES[flor].x, h.pos.z - Mapa.FLORES[flor].y).normalized() * 18.0); var v: float = {"louva": 1500.0, "lacraia": 2300.0, "urutau": 2300.0}[tipo] * [0.7, 1.0, 1.35][dific]
+	corpos = corpos.filter(func(x: Dictionary) -> bool: return x.tipo != tipo); etapa = Etapa.CHEFE; _aviso_chefe = 1.0; flor = maxi(flor, 0); if not acesas[flor]: flor = acesas.rfind(true)
+	var c := chao(Mapa.FLORES[flor] - Vector2(h.pos.x - Mapa.FLORES[flor].x, h.pos.z - Mapa.FLORES[flor].y).normalized() * 18.0); var v: float = VIDA[tipo] * [0.7, 1.0, 1.35][dific]
 	chefe = {"tipo": tipo, "pos": c, "dir": Vector3.FORWARD, "vida": v, "vida_max": v, "fase": 1, "acao": "surge", "k": 0.0, "t": 0.0, "dur": 1.8, "alvo": h.pos, "olhar": Vector3.FORWARD, "abertura": false, "pts": [], "vel": Vector3.ZERO, "conta": 0, "dano_t": 0.0}
 	if tipo == "lacraia": for i in 26: chefe.pts.append(c + Vector3.DOWN * (3.0 + i * 0.4))
 	_e("chefe", c, Vector3.UP, 0 if tipo == "louva" else 1)
+## avisos no chão para a tela (as terras têm a lista delas em fase.gd)
+func lista_marcas() -> Array:
+	if chefe == null or chefe.acao != "guincho" or chefe.k > Ataques.GUINCHO: return []
+	return [{"pos": chao(Vector2(chefe.pos.x, chefe.pos.z)), "r": Ataques.RAIO_GUINCHO, "k": chefe.k / Ataques.GUINCHO, "tipo": "queda"}]
 func alvos_chefe() -> Array:
 	if chefe == null or chefe.acao == "morre": return []
 	match String(chefe.tipo):
@@ -502,7 +546,8 @@ func _c_acao(a: String, dur: float) -> void: chefe.acao = a; chefe.t = 0.0; chef
 func _chefe() -> void:
 	var c: Dictionary = chefe; c.t += DT; c.k = clampf(c.t / c.dur, 0, 1); c.dano_t = maxf(0, c.dano_t - DT); c["brecha"] = maxf(0.0, float(c.get("brecha", 0.0)) - DT); c.alvo = h.pos; c.fase = 1 if c.vida > c.vida_max * 0.6 else (2 if c.vida > c.vida_max * 0.28 else 3)
 	if c.acao == "morre":
-		if c.k >= 1: chefe = null; _aviso_chefe = 0; h.vida = h.vida_max; h.lume = h.lume_max; _oferece()
+		_ao_chao(c)
+		if c.k >= 1: _deita(c); chefe = null; _aviso_chefe = 0; h.vida = h.vida_max; h.lume = h.lume_max; _oferece()
 		return
 	if c.tipo == "louva": _louva(c)
 	else: _lacraia(c)
@@ -514,9 +559,11 @@ func _louva(c: Dictionary) -> void:
 		"anda":
 			_vira(c, 2.6); if dh > 8: c.pos += c.dir * (9.0 + f * 2.0) * DT
 			if c.k >= 1 or dh < 7.5:
-				var r := _rg.randf()
+				var r := _rg.randf(); if c.get("ante", "") == "espinho": c["ante"] = "espinho_"
+				elif c.get("ante", "") == "espinho_": c["ante"] = ""
 				if f >= 2 and dh < 13.0 and d.y < 9.0 and _de_frente(c, d) < 0.1: _gira(c, pr) # as costas dele não são lugar seguro
-				elif d.y > 9.5 and dh < 24.0 and r < 0.75: c["de"] = c.pos; c["para"] = _na_arena(h.pos + h.vel * 0.45); _c_acao("salto", 1.3 * pr); _e("louva_salto", c.pos) # voar por cima dele também não é lugar seguro
+				elif (d.y > 8.0 or dh > 19.0) and r < 0.62 and c.get("ante", "") != "espinho": c["ante"] = "espinho"; _c_acao("espinho", 2.3 * pr); _e("louva_ergue", c.pos + Vector3.UP * 8.0); return # no alto ou longe: espinhos
+				elif d.y > 9.5 and dh < 24.0 and r < 0.9: c["de"] = c.pos; c["para"] = _na_arena(h.pos + h.vel * 0.45); _c_acao("salto", 1.3 * pr); _e("louva_salto", c.pos) # voar por cima dele também não é lugar seguro
 				elif dh < 12.5 and d.y < 11 and r < 0.68: _c_acao("golpe", 1.25 * pr); _e("louva_golpe", c.pos)
 				elif f >= 2 and r < 0.28: _c_acao("some", 1.6); _e("louva_some", c.pos + Vector3.UP * 4)
 				elif f >= 2 and r > 0.82 and bichos.size() < 4: _c_acao("asas", 1.7); _e("louva_asas", c.pos + Vector3.UP * 6)
@@ -529,6 +576,7 @@ func _louva(c: Dictionary) -> void:
 				if f >= 2 and dh < 13.0 and _de_frente(c, d) < 0.1: _gira(c, pr)
 				elif c.conta % (2 if f < 3 else 3) != 0 and dh < 15: _c_acao("golpe", 0.95 * pr); _e("louva_golpe", c.pos)
 				else: _c_acao("atordoado", 2.1); c.abertura = true
+		"espinho": Ataques.espinho(self, c)
 		"gira": # abre as patas, encolhe e varre a volta inteira; escapa quem sobe ou se afasta
 			if c.k > 0.42 and c.k < 0.74:
 				c.dir = (c.gira0 as Vector3).rotated(Vector3.UP, TAU * smoothstep(0.42, 0.72, c.k)).normalized(); if not c.has("girou"): c["girou"] = true; _e("louva_salto", c.pos)
@@ -559,6 +607,8 @@ func _na_arena(p: Vector3) -> Vector3:
 	return chao(f + q)
 func _lacraia(c: Dictionary) -> void:
 	var cab: Vector3 = c.pts[0]; var f: int = c.fase; var vel := 17.0 + f * 2.5; var alvo: Vector3 = h.pos; var d := alvo - cab; var fl := Mapa.FLORES[flor]
+	if c.acao == "bola": Ataques.bola(self, c); return
+	if Ataques.conta_alto(self, c, 8.5) > [3.6, 2.6, 2.0][dific] and c.acao == "corre" and c.t > 0.8 and c.conta > int(c.get("rolou", -1)): Ataques.comeca_bola(self, c); return # ficou só voando: ela vira bola e vai buscar
 	match String(c.acao):
 		"surge": alvo = chao(fl, 5.0); if c.k >= 1: _c_acao("corre", 5.0); c["modo"] = 0
 		"corre":
@@ -566,7 +616,8 @@ func _lacraia(c: Dictionary) -> void:
 			else: vel *= 1.45; alvo = h.pos; alvo.y = minf(alvo.y, Mapa.altura(alvo.x, alvo.z) + 13.0)
 			if c.k >= 1:
 				c.conta += 1
-				if f >= 2 and c.conta % 3 == 2: _c_acao("bote", [2.3, 2.0, 1.75][dific]); c["de"] = cab; _e("lacraia_cospe", cab)
+				if c.conta % 5 == 3 or f >= 2 and c.conta % 5 == 0: Ataques.comeca_bola(self, c); return
+				elif f >= 2 and c.conta % 3 == 2: _c_acao("bote", [2.3, 2.0, 1.75][dific]); c["de"] = cab; _e("lacraia_cospe", cab)
 				elif c.conta % 2 == 1: _c_acao("cospe", 3.4); _e("lacraia_cospe", cab)
 				else:
 					_c_acao("enrola", 3.0)
@@ -620,22 +671,30 @@ func _urutau_final() -> void:
 			var a: float = c.t * 0.55 + float(c.conta) * 1.7; var alvo := Vector3(cos(a) * 58, 0, 20 + sin(a) * 58); alvo.y = Mapa.altura(alvo.x, alvo.z) + 27.0; var v: Vector3 = (alvo - c.pos).limit_length(30.0); c.vel = (c.vel as Vector3).lerp(v, 0.04); c.pos += c.vel * DT; if c.vel.length() > 1: c.dir = c.vel.normalized()
 			if c.k > 0.45 and not c.fez: c.fez = true; if bichos.size() < 4: for i in 2 + c.fase + dific: nasce(["mutuca", "vespa"][i % 2], c.pos + Vector3.DOWN * 6)
 			if c.k >= 1:
-				if c.fase == 2 and c.conta % 2 == 1: c["de"] = c.pos; c["para"] = _pouso(); _c_acao("pousa", 1.6)
-				else: c["de"] = c.pos; c["para"] = h.pos; _c_acao("mergulha", [1.9, 1.55, 1.3][dific]); _e("urutau_mergulha", c.pos)
+				if c.conta % 3 == 1 and c.get("ante", -1) != c.conta: c["ante"] = c.conta; _c_acao("guincho", [2.5, 2.1, 1.8][dific]); _e("urutau_puxa", c.pos)
+				elif c.fase == 2 and c.conta % 2 == 1: c["de"] = c.pos; c["para"] = _pouso(); _c_acao("pousa", 1.6)
+				else: c["de"] = c.pos; c["para"] = h.pos; _c_acao("mergulha", [1.5, 1.12, 0.92][dific]); _e("urutau_mergulha", c.pos)
+		"guincho": Ataques.guincho(self, c)
 		"mergulha":
 			if c.k < 0.7: c.para = h.pos + (h.vel as Vector3) * 0.2
 			c.pos = (c.de as Vector3).lerp(c.para, pow(c.k, 1.8)); c.dir = ((c.para as Vector3) - c.de).normalized(); if c.k >= 1:
-				_e("golpe_chao", c.pos, Vector3.UP, 2.5); if h.pos.distance_to(c.pos) < 6.0: h.imune = minf(h.imune, 0.0) if h.inv <= 0 else h.imune; machuca(34, c.pos, 28)
+				_e("golpe_chao", c.pos, Vector3.UP, 2.5); if h.pos.distance_to(c.pos) < 6.5: h.imune = minf(h.imune, 0.0) if h.inv <= 0 else h.imune; machuca(34, c.pos, 28)
 				c.pos = chao(Vector2(c.pos.x, c.pos.z)); c.dir.y = 0; c.dir = (c.dir as Vector3).normalized(); c.conta += 1; _c_acao("atordoado", 3.6); c.abertura = true
 		"pousa": c.pos = (c.de as Vector3).lerp(c.para, smoothstep(0, 1, c.k)); c.dir = (Vector3(h.pos.x, c.pos.y, h.pos.z) - c.pos).normalized(); if c.k >= 1: c.olhar = c.dir; _c_acao("olha", 8.0); _e("urutau_abre", c.pos + Vector3.UP * 18)
 		"olha": # apague-se, contorne e acerte os olhos por fora do cone
 			var olho: Vector3 = c.pos + Vector3.UP * 18.5; var dd: Vector3 = h.pos - olho; var l := dd.length(); var busca := dd / l if h.aceso or l < 9 else Vector3(sin(c.t * 1.3), -0.3, cos(c.t * 1.1)).normalized(); c.olhar = (c.olhar as Vector3).slerp(busca, 1.0 - exp(-DT * 1.6)).normalized() if (c.olhar as Vector3).dot(busca) > -0.97 else (c.olhar as Vector3).rotated(Vector3.UP, 0.04); var vendo: bool = (dd / l).dot(c.olhar) > cos(deg_to_rad(24)) and (h.brilho > 0.3 or l < 9) and Mapa.ve(olho, h.pos); escondido = not vendo; exposto = clampf(exposto + (DT / 1.2 if vendo else -DT / 2.0), 0, 1); var fr: Vector3 = c.olhar; fr.y = 0; c.dir = (c.dir as Vector3).slerp(fr.normalized(), 0.02).normalized()
 			if c.dano_t > 0.1 and not vendo: exposto = 0; c.conta += 1; _c_acao("atordoado", 4.4); c.abertura = true; _e("urutau_grito", olho)
-			elif exposto >= 1 or c.k >= 1: exposto = 0; c.conta += 1; c["de"] = olho; c["para"] = h.pos; _c_acao("mergulha", 1.3); _e("urutau_mergulha", olho)
+			elif exposto >= 1 or c.k >= 1: exposto = 0; c.conta += 1; c["de"] = olho; c["para"] = h.pos; _c_acao("mergulha", [1.25, 1.0, 0.85][dific]); _e("urutau_mergulha", olho)
 		"atordoado": if c.k >= 1: c.abertura = false; _c_acao("voa", 4.4 if c.fase == 1 else 3.4)
+## amanheceu: as asas dela param no meio do ar, e ela cai lá de cima até o pé da árvore
+func _cai_urutau() -> void:
+	if chefe == null: return
+	var c: Dictionary = chefe; var piso := Mapa.altura(c.pos.x, c.pos.z); if c.pos.y <= piso: return
+	c.t += DT; c.k = minf(0.40, c.t / 1.6); c.vel = (c.vel as Vector3) * Vector3(0.985, 1, 0.985); c.vel.y = maxf(c.vel.y - 17.0 * DT, -46.0); c.pos += (c.vel as Vector3) * DT; var rumo := Vector3(c.dir.x, 0, c.dir.z); c.dir = (c.dir as Vector3).slerp(rumo.normalized() if rumo.length() > 0.1 else Vector3.FORWARD, 0.03).normalized()
+	if c.pos.y <= piso: c.pos.y = piso; c.k = 1.0; c.vel = Vector3.ZERO; _e("golpe_chao", c.pos, Vector3.UP, 2.5)
 func _pouso() -> Vector3: var a := _rg.randf() * TAU; return chao(Vector2(cos(a), sin(a)) * 30.0 + Vector2(0, 74))
 func _nasce_urutau() -> void:
-	var v: float = 2300.0 * [0.7, 1.0, 1.35][dific]; var p := chao(Vector2(-14, 58)); var d: Vector3 = h.pos - p; d.y = 0; chefe = {"tipo": "urutau", "pos": p, "dir": d.normalized(), "vida": v, "vida_max": v, "fase": 1, "acao": "tronco", "k": 0.0, "t": 0.0, "dur": 2.6, "alvo": h.pos, "olhar": d.normalized(), "abertura": false, "pts": [], "vel": Vector3.ZERO, "conta": 0, "dano_t": 0.0}; _volta = chao(Vector2(20, 118), 6.0); _e("urutau_canto", p + Vector3.UP * 20); _e("chefe", p, Vector3.UP, 2)
+	var v: float = VIDA.urutau * [0.7, 1.0, 1.35][dific]; var p := chao(Vector2(-14, 58)); var d: Vector3 = h.pos - p; d.y = 0; chefe = {"tipo": "urutau", "pos": p, "dir": d.normalized(), "vida": v, "vida_max": v, "fase": 1, "acao": "tronco", "k": 0.0, "t": 0.0, "dur": 2.6, "alvo": h.pos, "olhar": d.normalized(), "abertura": false, "pts": [], "vel": Vector3.ZERO, "conta": 0, "dano_t": 0.0}; _volta = chao(Vector2(20, 118), 6.0); _e("urutau_canto", p + Vector3.UP * 20); _e("chefe", p, Vector3.UP, 2)
 func _comeca_fuga() -> void:
 	na_fuga = true; etapa = Etapa.FUGA; bichos.clear(); tiros.clear(); chefe.abertura = false; _c_acao("persegue", 999.0); chefe["atras"] = 60.0; h.lume = h.lume_max; h.vida = maxf(h.vida, h.vida_max * 0.6); h.aceso = true; exposto = 0; espera = 1.5; _e("fuga", h.pos)
 func _fuga() -> void: # suba a Árvore-Mãe até furar a copa; o Urutau vem atrás
@@ -645,5 +704,5 @@ func _fuga() -> void: # suba a Árvore-Mãe até furar a copa; o Urutau vem atr�
 	exposto = clampf(1.0 - (l - 9.0) / 40.0, 0, 1); if l < 7.5 and espera < 0: if machuca(17, c.pos, 24): espera = 1.4; c.vel *= -0.4; h.vel += Vector3.UP * 14
 	if fmod(c.t, 0.42) < DT and h.pos.y < 160: # farpas de casca que o Urutau arranca lá de cima
 		var a := atan2(h.pos.z, h.pos.x) + _rg.randf_range(-0.22, 0.22); var rr := Vector2(h.pos.x, h.pos.z).length() + _rg.randf_range(-1.5, 2.5); tiros.append({"id": _novo(), "tipo": "farpa", "pos": Vector3(cos(a) * rr, h.pos.y + 46.0, sin(a) * rr), "vel": Vector3(0, -15.0, 0), "t": 6.0, "dano": 11.0})
-	if h.pos.y > 178.0: etapa = Etapa.AMANHECE; chefe.acao = "morre"; chefe.t = 0; chefe.dur = 6.0; for i in nf: abert[i] = 1.0
+	if h.pos.y > 178.0: etapa = Etapa.AMANHECE; chefe.acao = "morre"; chefe.t = 0.0; chefe.k = 0.0; chefe.dur = 6.0; for i in nf: abert[i] = 1.0
 	if etapa == Etapa.AMANHECE: _e("amanhece", h.pos)

@@ -109,7 +109,8 @@ static func colide(p: Vector3, r: float) -> Array:
 			if o.oco > 0.0:
 				if t <= 0.0 or t >= 1.0: continue
 				var eixo := ab.normalized(); d -= eixo * d.dot(eixo); l = maxf(0.001, d.length())
-				if l < o.oco: livre = minf(livre, o.oco - l - r); if l > o.oco - r: p -= d / l * (l - (o.oco - r)); n -= d / l
+				if l < o.oco:
+					livre = minf(livre, o.oco - l - r); if l > o.oco - r: p -= d / l * (l - (o.oco - r)); n -= d / l
 				elif l < rr + r: if l < (o.oco + rr) * 0.5: p -= d / l * (l - (o.oco - r)); n -= d / l
 				if l >= (o.oco + rr) * 0.5 and l < rr + r: p += d / l * (rr + r - l); n += d / l
 				if l > rr: livre = minf(livre, l - rr - r)

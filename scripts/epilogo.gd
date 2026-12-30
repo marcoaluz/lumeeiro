@@ -25,7 +25,7 @@ func _p_clarao(s: float, k: float, dt: float) -> void: # branco; depois, devagar
 	_mostra_breu(_br, _breu("morre", clampf((s - 1.2) / 10.6, 0, 1), _bp, _bd, 1.0, _h0), dt); if s > 1.6 and _uma("m"): Som.tocar("breu_morre", _bp)
 	_pi.visible = false; var d: Vector3 = _h.dir; var c := d.cross(Vector3.UP); _apg = 0.55 * _entre(5.0, 12.0, s); _prog = 1.0 - 0.8 * _entre(5.0, 12.0, s); _ab.fill(1.0 - _entre(5.0, 11.0, s)); _cam(_h0 - d * lerpf(6.0, 9.0, k) - c * lerpf(3.0, 4.6, k) + Vector3.UP * lerpf(2.4, 5.0, k), _h0.lerp(_bp + Vector3.UP * 4.0, 0.45), 56.0)
 func _p_adeus(s: float, k: float, dt: float) -> void: # ele pousa, vivo; a família se despede, e a mãe apaga a lanterna
-	_cor_veu = Color(0.02, 0.018, 0.012); _br.visible = false; _am = 0.0; _expo = 1.0; _apg = lerpf(0.55, 0.42, _entre(0.0, 6.0, s)); _prog = 0.35; _ab.fill(0.0); _sv = 0.10; var u := _suave(clampf(s / 5.0, 0, 1)); var fr := Vector3(_h.dir.x, 0, _h.dir.z).normalized(); var chao := _q + Vector3.UP * 0.55; _h.pos = (_q + Vector3.UP * 8.0).lerp(chao, u); _h.vel = Vector3.DOWN * 1.6 * (1.0 - u); _h.mais = {"vida": 1.0}; _h.brilho = lerpf(0.8, 0.40, _entre(1.0, 6.0, s)); _h.aceso = true; var lado := fr.cross(Vector3.UP)
+	_cor_veu = Color(0.02, 0.018, 0.012); _mostra_breu(_br, _breu("morre", 1.0, _bp, _bd, 0.0, _h0), dt); _am = 0.0; _expo = 1.0; _apg = lerpf(0.55, 0.42, _entre(0.0, 6.0, s)); _prog = 0.35; _ab.fill(0.0); _sv = 0.10; var u := _suave(clampf(s / 5.0, 0, 1)); var fr := Vector3(_h.dir.x, 0, _h.dir.z).normalized(); var chao := _q + Vector3.UP * 0.55; _h.pos = (_q + Vector3.UP * 8.0).lerp(chao, u); _h.vel = Vector3.DOWN * 1.6 * (1.0 - u); _h.mais = {"vida": 1.0}; _h.brilho = lerpf(0.8, 0.40, _entre(1.0, 6.0, s)); _h.aceso = true; var lado := fr.cross(Vector3.UP)
 	if _fam.is_empty():
 		for x: Array in [["pai", 0.50, 3.0], ["mae", -0.05, 2.7], ["irma", -0.62, 3.0], ["filhote", -0.36, 2.2], ["irmao", 0.92, 3.3]]: var b := BesouroPovo.criar(x[0]); _ator(b); var v: Vector3 = _q + fr.rotated(Vector3.UP, x[1]) * float(x[2]); _fam[x[0]] = {"b": b, "pos": _chao(Vector2(v.x, v.z), 0.0)}
 	var ap: float = textos[_i][4][0] + 0.8; var ma: float = textos[_i][2][0]; var vai := {"irmao": ap - 7.4, "irma": ap - 6.2, "filhote": ap - 5.2, "pai": ap - 3.6, "mae": ap + 0.8} # `ap`: a mãe apaga a lanterna quando a voz conta; `ma`: chega perto quando fala dela
@@ -49,6 +49,7 @@ func _p_leva_copa(_s: float, _k: float, _dt: float) -> void: _leva(Mapa.COPA, "c
 func _p_leva_mata(_s: float, _k: float, _dt: float) -> void: _leva(Mapa.MATA, "mata")
 func _leva(m: int, nome: String) -> void:
 	_sem_corte = true; _veu.color = CLARO
+	if _br != null: _br.visible = false # o corpo dele fica no Cerne
 	if _uma("l"): _pi.visible = false; _h.ver = false; _luz.light_energy = 0.0; if _br != null and not _br in _atores: _br = null
 	if _onde != nome: _onde = nome; _troca(m)
 func _troca(m: int) -> void:

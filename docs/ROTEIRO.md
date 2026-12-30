@@ -2,7 +2,7 @@
 
 Uma voz só, de mulher, grave e sussurrada: o espírito da mata. É a guia de quem joga. Quando conta a história, fala do besouro na terceira pessoa; quando ensina e avisa, fala direto com quem joga. Antiga, calma, perto do ouvido. Não é parente dele: a mãe é só uma lembrança que ela conta. No Cerne, com ele caído, ela diz quem é: "Eu sou a mata".
 
-238 frases, 9974 caracteres. Os textos moram em `data/noite.json`; mudou lá, rode `python ferramentas/gerar_vozes.py --roteiro` de novo.
+245 frases, 10341 caracteres. Os textos moram em `data/noite.json`; mudou lá, rode `python ferramentas/gerar_vozes.py --roteiro` de novo.
 
 
 ## Abertura
@@ -122,7 +122,7 @@ Uma voz só, de mulher, grave e sussurrada: o espírito da mata. É a guia de qu
 
 *alívio*
 
-- O rei do brejo voltou para o fundo.
+- O rei do brejo não se levanta mais.
 - A bruma levantou, e a água lembrou do céu.
 - O rastro saía do outro lado, seco, para onde o sol não se põe.
 
@@ -386,6 +386,7 @@ Uma voz só, de mulher, grave e sussurrada: o espírito da mata. É a guia de qu
 
 *ensinando, perto do ouvido*
 
+- Ele encheu a boca de água. Voe de lado, sem parar.
 - Fogo-fátuo foge de quem chega devagar. Voe rasante ou use a investida.
 - Água parada esconde coisa. Se borbulhar, suba.
 - Libélula avisa antes: ela recua. Saia da linha.
@@ -396,6 +397,7 @@ Uma voz só, de mulher, grave e sussurrada: o espírito da mata. É a guia de qu
 
 *ensinando, perto do ouvido*
 
+- Alto demais, o sopro dele te derruba. Desça ou saia da frente.
 - Toque na gota de sol e siga a corrente de pólen, sem perder o ritmo.
 - A sombra do gavião procura você. Esconda-se no capim ou embaixo de uma flor.
 - Gafanhoto agacha antes do pulo. Saia de lado.
@@ -427,6 +429,7 @@ Uma voz só, de mulher, grave e sussurrada: o espírito da mata. É a guia de qu
 
 - As brasas da colônia ainda estão quentes em algum canto. Siga a marca.
 - No escuro ele quase não sente os golpes. Ilumine: chegue perto ou solte o clarão.
+- O risco vermelho é a mira. Quando ele parar de se mexer, saia da linha.
 - Saia do círculo: se o ferrão cravar na madeira, ele fica preso.
 - Ele vai apagar a sua lanterna. Atravesse a onda com a investida.
 - Ele cura comendo as lanternas. Voe até lá e solte o clarão nele.
@@ -451,6 +454,10 @@ Uma voz só, de mulher, grave e sussurrada: o espírito da mata. É a guia de qu
 - Segure o voo um pouco mais, e só então solte.
 - Âmbar é luz antiga. Deixe ela te fazer mais forte.
 - Tem âmbar pingando da madeira. Não passe reto.
+- Não fique tão alto. Os espinhos dele alcançam.
+- Ela aprendeu a rolar. Espere chegar perto, e vire.
+- Aquilo cresce. Estoure de longe, antes que encoste.
+- Ele vai gritar. Saia de perto, agora.
 - Espere o golpe chegar, e mergulhe nele. É aí que o vigia se abre.
 - Você já pode escolher que tipo de besouro vai ser.
 - Ela está bebendo a sua luz. Apague a lanterna.

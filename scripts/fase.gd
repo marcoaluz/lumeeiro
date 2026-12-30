@@ -25,14 +25,15 @@ func _tabela() -> Array: return T.ondas[mini(nf - 1, n_acesas())]
 func _plano(v: Vector3) -> float: return Vector2(v.x, v.z).length()
 func _seg(p: Vector3, a: Vector3, b: Vector3) -> float: var ab := b - a; return p.distance_to(a + ab * clampf((p - a).dot(ab) / maxf(0.001, ab.length_squared()), 0, 1))
 func _na_roda(p: Vector3, raio := 34.0, alt := 0.0) -> Vector3: return chao(Mapa.ARENA + (Vector2(p.x, p.z) - Mapa.ARENA).limit_length(raio), alt)
-func _pressa(f: int) -> float: return [1.25, 1.0, 0.86][dific] * [1.0, 0.88, 0.76][clampi(f - 1, 0, 2)] * lerpf(1.05, 0.9, _grau())
+func _pressa(f: int) -> float: return float(RITMO.get(chefe.tipo, 1.0)) * [1.25, 1.0, 0.86][dific] * [1.0, 0.88, 0.76][clampi(f - 1, 0, 2)] * lerpf(1.05, 0.9, _grau())
 func _empurra(c: Vector3, r: float) -> void:
 	var d: Vector3 = h.pos - c; var l := d.length(); if l < r and l > 0.01: h.pos = c + d / l * r
 
 ## o peso da mão de cada chefe, acertado com testes/dureza_teste.gd para a jornada subir sempre
 ## a vida a mais de cada chefe das terras, para o golpe especial não encurtar a luta
-const FOLEGO := {"sapo": 1.05, "teiu": 1.15, "aranha": 1.32, "mariposa": 1.15, "breu": 1.12}
-const PESO := {"sapo": 0.55, "teiu": 1.25, "aranha": 2.2, "mariposa": 1.95, "breu": 1.05}
+const FOLEGO := {"sapo": 1.05, "teiu": 1.15, "aranha": 1.6, "mariposa": 1.45, "breu": 1.25}
+const RITMO := {"aranha": 0.80, "mariposa": 0.74, "breu": 0.92} # quanto menor, menos tempo para respirar entre um golpe e outro
+const PESO := {"sapo": 0.72, "teiu": 1.45, "aranha": 2.8, "mariposa": 2.5, "breu": 1.25}
 func machuca(dano: float, de: Vector3, forca := 9.0) -> bool: return super(dano * (1.0 + 0.13 * terra) * (float(PESO[chefe.tipo]) if chefe != null else (aperto(1) if u.is_empty() else 1.0)), de, forca)
 # ---------------------------------------------------------------- passo
 func passo(i: Dictionary) -> void:
@@ -347,7 +348,7 @@ func _fere_chefe(dano: float, onde: Vector3) -> void:
 	var antes: String = chefe.acao if chefe != null else ""; if antes == "surge" and chefe.k > 0.3: chefe.acao = "surge_"  # aqui a chegada já pode ser atingida
 	super(dano, onde); if chefe == null: return
 	if chefe.acao == "surge_": chefe.acao = antes
-	if chefe.acao == "morre" and antes != "morre": chefe.dur = {"sapo": 4.2, "teiu": 4.2, "aranha": 8.0, "mariposa": 8.0, "breu": 7.0}[chefe.tipo]; aneis.clear(); raios.clear(); nuvens.clear(); chefe.solta = []; exposto = 0; h["enrolado"] = 0.0
+	if chefe.acao == "morre" and antes != "morre": chefe.dur = {"sapo": 4.2, "teiu": 4.2, "aranha": 8.0, "mariposa": 8.0, "breu": 7.0}[chefe.tipo]; aneis.clear(); raios.clear(); nuvens.clear(); chefe.solta = []; chefe["feixe"] = null; exposto = 0; h["enrolado"] = 0.0
 	elif chefe.acao == "olhos" and dano >= 40.0: exposto = 0; _abre(2.8); _e("mariposa_canto", chefe.pos)
 	elif chefe.acao == "coaxa" and dano >= 55.0 and chefe.k > 0.15 and not chefe.get("furou", false): chefe["furou"] = true; _abre(2.4); _e("papo_estoura", onde)
 func _chefe() -> void:
@@ -356,8 +357,12 @@ func _chefe() -> void:
 	if c.acao == "morre":
 		if c.tipo == "aranha" and c.k > 0.28 and not c.fez: c.fez = true; _e("vidro_racha", c.pos + (c.cima as Vector3) * 7.0)
 		if c.tipo == "aranha" and c.k > 0.42 and not c.get("livres", false): c["livres"] = true; _e("vagalumes_livres", c.pos + (c.cima as Vector3) * 8.0)
-		if c.tipo in ["aranha", "mariposa"]: var ch := arena(9.0 if c.tipo == "mariposa" else 0.0); c.pos.y = lerpf(c.pos.y, ch.y, 0.03)
-		if c.k >= 1: chefe = null; _aviso_chefe = 0; h.vida = h.vida_max; h.lume = h.lume_max; etapa = Etapa.LUME; _volta = arena(12.0); _e("lume_nasce", arena(9.0))
+		if c.tipo != "breu": _ao_chao(c)
+		if c.has("cima") and (c.cima as Vector3).dot(Vector3.UP) > -0.95: c.cima = (c.cima as Vector3).slerp(Vector3.UP, 0.05).normalized()
+		elif c.has("cima"): c.cima = (c.cima as Vector3).rotated(Vector3.RIGHT, 0.12).normalized()
+		if c.tipo != "teiu" and c.k < 0.40: # tomba para fora do meio: ali vai nascer a luz (e, na gruta, o Pisco)
+			var o := arena(); var fora := Vector3(c.pos.x - o.x, 0, c.pos.z - o.z); var l := fora.length(); if l < 17.0: c.pos += (fora / l if l > 0.5 else -(c.dir as Vector3) * Vector3(1, 0, 1)) * minf(17.0 - l, 15.0 * DT)
+		if c.k >= 1: _deita(c); chefe = null; _aviso_chefe = 0; h.vida = h.vida_max; h.lume = h.lume_max; etapa = Etapa.LUME; _volta = arena(12.0); _e("lume_nasce", arena(9.0))
 		return
 	match String(c.tipo):
 		"sapo": _sapo(c)
@@ -386,18 +391,19 @@ func _sapo(c: Dictionary) -> void:
 				if c.conta % 4 == 0: _c_acao("coaxa", 5.2); c["furou"] = false; c["puls"] = 0; _e("sapo_enche", c.pos)
 				elif f >= 2 and r < 0.26: _c_acao("mergulha", 1.1); _e("sapo_mergulha", c.pos)
 				elif f >= 2 and r < 0.42 and bichos.size() < 3: _c_acao("cospe", 1.7)
-				elif r < 0.72 and dh > 9.0: c["linguas"] = mini(f, 2); _c_acao("lingua", 1.55 * pr); _e("sapo_mira", _boca(c))
+				elif c.conta % 4 == 2 or d.y > 15.0 and r < 0.75: _c_acao("jorro", 2.5 * lerpf(1.0, pr, 0.6)); _e("sapo_jorro", c.pos)
+				elif r < 0.72 and dh > 9.0: c["linguas"] = mini(f + 1, 3); _c_acao("lingua", 1.18 * pr); _e("sapo_mira", _boca(c))
 				else: c["de"] = c.pos; c["para"] = _na_roda(h.pos + (h.vel as Vector3) * 0.5); _c_acao("salto", 1.55 * pr); _e("sapo_salto", c.pos)
 		"lingua":
 			var b := _boca(c)
-			if c.k < 0.33: _vira(c, 3.4); b = _boca(c); c["mirou"] = ((h.pos as Vector3) + (h.vel as Vector3) * [0.02, 0.07, 0.16][dific] - b).normalized(); c["alc"] = clampf(b.distance_to(h.pos) + 8.0, 14.0, 54.0)
+			if c.k < 0.33: _vira(c, 3.4); b = _boca(c); c["mirou"] = ((h.pos as Vector3) + (h.vel as Vector3) * [0.04, 0.12, 0.18][dific] - b).normalized(); c["alc"] = clampf(b.distance_to(h.pos) + 8.0, 14.0, 54.0)
 			if c.k < 0.45: c.ponta = b
 			elif c.k < 0.60:
 				if not c.get("bateu", false): c["bateu"] = true; _e("sapo_lingua", b, c.mirou)
 				c.ponta = b + (c.mirou as Vector3) * float(c.alc) * smoothstep(0.45, 0.55, c.k); if not c.fez and _seg(h.pos, b, c.ponta) < 1.35 and machuca(15, h.pos + (c.mirou as Vector3), 1.0): c.fez = true; h.tranco = (b - (h.pos as Vector3)).normalized() * 30.0; h.lento = 1.0
 			else: c.ponta = (c.ponta as Vector3).lerp(b, 0.14)
 			if c.k >= 1:
-				c["bateu"] = false; c.linguas -= 1; if c.linguas > 0: _c_acao("lingua", 1.12 * pr)
+				c["bateu"] = false; c.linguas -= 1; if c.linguas > 0: _c_acao("lingua", 0.86 * pr)
 				else: _c_acao("espera", 0.75 * pr)
 		"salto":
 			var s := smoothstep(0.18, 0.86, c.k); c.pos = (c.de as Vector3).lerp(c.para, s); c.pos.y = Mapa.altura(c.pos.x, c.pos.z) + sin(PI * clampf((c.k - 0.18) / 0.68, 0, 1)) * 17.0
@@ -411,6 +417,7 @@ func _sapo(c: Dictionary) -> void:
 		"cospe":
 			if c.k > 0.4 and not c.fez: c.fez = true; _e("sapo_cospe", _boca(c)); _chama(["libelula", "mutuca", "mutuca", "mutuca"].slice(0, 2 + f), _boca(c) + Vector3.UP * 4)
 			if c.k >= 1: _c_acao("espera", 0.6)
+		"jorro": Ataques.jorro(self, c)
 		"mergulha": if c.k >= 1: _c_acao("nada", [3.6, 3.0, 2.5][dific])
 		"nada":
 			if c.k < 0.86: var v := Vector3(d.x, 0, d.z).limit_length(1.0) * (15.0 + 2.0 * f); c.pos = _na_roda(c.pos + v * DT, 40.0); c.vel = v; if v.length() > 1: c.dir = v.normalized()
@@ -420,7 +427,8 @@ func _sapo(c: Dictionary) -> void:
 
 # ---------------------------------------------------------------- Teiú
 func _teiu(c: Dictionary) -> void:
-	var cab: Vector3 = c.pts[0]; var f: int = c.fase; var pr := _pressa(f); var quente: float = 1.0 + 0.22 * float(c.get("brasa", 0.0) > 0.0); c["brasa"] = maxf(0.0, c.get("brasa", 0.0) - DT); var alvo: Vector3 = h.pos; var vel := 0.0; var gira := 3.4; var alto: float = ALTO_TEIU[0]; var d := alvo - cab; var dh := _plano(d); var livre := false; var fundo := false
+	var cab: Vector3 = c.pts[0]; var f: int = c.fase; var pr := _pressa(f); var quente: float = 1.0 + 0.22 * float(c.get("brasa", 0.0) > 0.0); c["brasa"] = maxf(0.0, c.get("brasa", 0.0) - DT); var alvo: Vector3 = h.pos; var vel := 0.0; var gira := 3.9; var alto: float = ALTO_TEIU[0]; var d := alvo - cab; var dh := _plano(d); var livre := false; var fundo := false
+	if Ataques.conta_alto(self, c, 8.5) > [2.8, 2.0, 1.5][dific] and c.acao == "corre" and c.modo == 0 and c.t > 0.4 and cab.distance_to(h.pos) < 40.0: c["alto_t"] = 0.0; _c_acao("sopro", 1.75 * pr); _e("teiu_inspira", cab) # ficou no alto: ele derruba
 	if f >= 2 and c.cauda: # a cauda solta e continua lutando sozinha
 		c.cauda = false; c.solta = c.pts.slice(9, 16); c["solta_t"] = 12.0; c["solta_v"] = Vector3(_rg.randf_range(-1, 1), 0, _rg.randf_range(-1, 1)).normalized() * 9.0; _e("cauda_solta", c.pts[9])
 	match String(c.acao):
@@ -447,6 +455,7 @@ func _teiu(c: Dictionary) -> void:
 			if c.k >= 1:
 				c["botes"] = int(c.get("botes", 0)) + 1; if c.botes < f and dh < 17.0: _c_acao("bote", 0.95 * pr); _e("teiu_bote", cab)
 				else: c.botes = 0; _t_corre(c, 0)
+		"sopro": gira = 7.0 if c.k < 0.36 else 0.6; vel = 0.5; alto = 5.4; Ataques.ventania(self, c, cab)
 		"rabada": if c.k >= 1: _t_corre(c, 0)
 		"cava":
 			fundo = true; alvo = cab + (c.dir as Vector3) * 10.0; vel = 9.0; alto = lerpf(3.0, -7.0, smoothstep(0.1, 0.6, c.k)); if int(c.t * 60.0) % 9 == 0: _e("terra", chao(Vector2(cab.x, cab.z)), Vector3.UP, 0.5)
@@ -511,13 +520,13 @@ func _aranha(c: Dictionary) -> void:
 				if c.conta % 4 == 0: _c_acao("danca", 4.6); c["puls"] = 0; _e("aranha_danca", c.pos)
 				elif f >= 2 and r < 0.18 and bichos.size() < 3: _c_acao("ovos", 1.8); _e("aranha_ovos", c.pos)
 				elif r < 0.45: _c_acao("teia", 1.7 * pr); c["puls"] = 0; _e("aranha_mira", c.pos)
-				elif r < 0.72: c["de"] = c.pos; c["para"] = _na_roda(h.pos + (h.vel as Vector3) * 0.45); _c_acao("bote", 1.2 * pr); _e("aranha_bote", c.pos)
+				elif r < 0.72: c["de"] = c.pos; c["para"] = _na_roda(h.pos + (h.vel as Vector3) * 0.7); _c_acao("bote", 1.2 * pr); _e("aranha_bote", c.pos)
 				else: c["de"] = c.pos + Vector3.UP * 7.0; _c_acao("fio", 5.2 * pr); _e("aranha_fio", c.pos)
 		"bote":
 			c.pos = (c.de as Vector3).lerp(c.para, smoothstep(0.28, 0.9, c.k)); c.pos.y = Mapa.altura(c.pos.x, c.pos.z) + sin(PI * clampf((c.k - 0.28) / 0.62, 0, 1)) * 13.0
 			if c.k > 0.88 and not c.fez: c.fez = true; _e("golpe_chao", c.pos, Vector3.UP, 1.2); if dh < 8.4 and d.y < 12.0: machuca(24, c.pos, 22)
 			if c.k >= 1:
-				c["botes"] = int(c.get("botes", 0)) + 1; if c.botes < f: c["de"] = c.pos; c["para"] = _na_roda(h.pos + (h.vel as Vector3) * 0.4); _c_acao("bote", 1.05 * pr); _e("aranha_bote", c.pos)
+				c["botes"] = int(c.get("botes", 0)) + 1; if c.botes < f: c["de"] = c.pos; c["para"] = _na_roda(h.pos + (h.vel as Vector3) * 0.7); _c_acao("bote", 1.05 * pr); _e("aranha_bote", c.pos)
 				else: c.botes = 0; _abre(1.4)
 		"teia":
 			_vira(c, 4.0); var q := int(c.k > 0.40) + int(c.k > 0.55) + int(c.k > 0.70); if q > int(c.puls):
@@ -578,7 +587,7 @@ func _mariposa(c: Dictionary) -> void:
 			if c.k >= 1: exposto = 0; _c_acao("paira", 1.2 * pr)
 		"raio":
 			alvo = o + Vector3(0, 27, 0); var q := int(c.t / (0.46 * pr)); if q > int(c.get("n", 0)) and c.k > 0.12 and c.k < 0.9:
-				c["n"] = q; _raio(h.pos + (h.vel as Vector3) * 0.85, 1.05); for s in f: _raio(_na_roda(h.pos + Vector3(_rg.randf_range(-20, 20), 0, _rg.randf_range(-20, 20)), 44.0), 1.15)
+				c["n"] = q; _raio(h.pos + (h.vel as Vector3) * 0.85, 0.92); for s in f + 1: _raio(_na_roda(h.pos + Vector3(_rg.randf_range(-20, 20), 0, _rg.randf_range(-20, 20)), 44.0), 1.15)
 			if c.k >= 1: c["n"] = 0; _c_acao("paira", 1.5 * pr)
 		"atordoado": # cai de asas abertas na coroa
 			alvo = _na_roda(c.pos, 26.0, 4.2); puxa = 0.06; olha = Vector3(c.dir.x, 0, c.dir.z).normalized(); if c.k >= 1: c.abertura = false; _c_acao("paira", 1.1)
@@ -638,6 +647,7 @@ func _breu(c: Dictionary) -> void:
 				c["puls"] = q; var o: Vector3 = c.pos + Vector3.UP * 22.0; _e("breu_cospe", o)
 				for s in range(-1, 2): var tv := clampf(o.distance_to(h.pos) / 34.0, 0.5, 1.5); var pp: Vector3 = h.pos + (h.vel as Vector3) * tv * 0.6 - o; tiros.append({"id": _novo(), "tipo": "gosma", "pos": o, "vel": pp.rotated(Vector3.UP, s * 0.22) / tv + Vector3.UP * 7.5 * tv, "t": 4.0, "dano": 12.0})
 			if c.k >= 1: c["puls"] = 0; _b_anda(c)
+		"laser": Ataques.laser(self, c)
 		"apaga": # suga a luz do salão e solta uma onda de breu
 			_vira(c, 1.0); if c.fez and not aneis.is_empty(): c["anel"] = aneis[-1].r
 			if c.k > 0.6 and not c.fez: c.fez = true; breu_t = 10.0; aneis.append({"id": _novo(), "pos": c.pos + Vector3.UP * 6.0, "r": 3.0, "vel": 42.0, "max": 62.0, "dano": 7.0, "esfera": true, "breu": true}); _e("breu_onda", c.pos + Vector3.UP * 6.0)
@@ -679,6 +689,7 @@ func _b_escolhe(c: Dictionary, dh: float, f: int, pr: float) -> void:
 	if f >= 3 and h.t > float(c.prox) and not vivas.is_empty(): c.lanterna = vivas[_rg.randi() % vivas.size()]; _b_some(c, "devora")
 	elif f >= 2 and c.conta % 4 == 0: _c_acao("apaga", 2.7); _e("breu_apaga", c.pos)
 	elif f >= 2 and r < 0.22: _b_some(c, "cai")
+	elif c.conta % 5 == 2 or alto > 15.0 and r < 0.75: Ataques.comeca_laser(self, c, pr)
 	elif alto > 17.0 or f >= 2 and r < 0.34: _c_acao("cospe", 2.0 * pr)
 	elif dh < 23.0 and r < 0.50: c.garra = 1 if _rg.randf() < 0.5 else -1; c.golpes = mini(f, 2) + int(f == 3); _c_acao("garra", 1.25 * pr); _e("breu_garra", c.pos)
 	elif dh < 24.0 and r < 0.60: _c_acao("varre", 2.1 * pr); _e("breu_varre", c.pos)
@@ -688,7 +699,7 @@ func _b_devora(c: Dictionary) -> void:
 	var fl: Vector2 = Mapa.FLORES[c.lanterna]; var p := fl + (Mapa.ARENA - fl).normalized() * 15.0; c.pos = chao(p); c.dir = Vector3(fl.x - p.x, 0, fl.y - p.y).normalized(); c["soco"] = 0.0; c.alvo = chao(fl, 8.0); _c_acao("devora", [12.0, 9.5, 8.0][dific]); _e("breu_devora", c.pos)
 ## a "morte" dele: no escuro ele se refaz, e aí vem a decisão
 func _breu_cai(onde: Vector3) -> void:
-	chefe.vida = 1.0; bichos.clear(); tiros.clear(); aneis.clear(); chefe.passo = "caiu"; _c_acao("atordoado", 2.6); chefe.abertura = false; _e("breu_tomba", onde); solto = true
+	chefe.vida = 1.0; bichos.clear(); tiros.clear(); aneis.clear(); chefe["feixe"] = null; chefe.passo = "caiu"; _c_acao("atordoado", 2.6); chefe.abertura = false; _e("breu_tomba", onde); solto = true
 func _comeca_escolha() -> void:
 	etapa = Etapa.ESCOLHA; var f: Vector3 = Vector3(h.mira.x, 0, h.mira.z).normalized(); var meio := arena(); h.pos = _na_roda(meio - f * 15.0, 34.0, 8.0); h.mira = f; h.vel = Vector3.ZERO # a tela apaga um instante e os três aparecem no meio do salão
 	chefe.passo = "olha"; chefe.pos = _na_roda(meio + f * 15.0, 36.0); chefe.dir = Vector3(h.pos.x - chefe.pos.x, 0, h.pos.z - chefe.pos.z).normalized(); chefe.luz = 0.0; _c_acao("espera", 999.0)

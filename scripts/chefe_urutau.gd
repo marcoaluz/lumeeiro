@@ -3,7 +3,7 @@ extends Node3D
 ## Toda pose é um vetor de números (enum abaixo); a troca de ação guarda a pose anterior e mistura.
 enum { ALT, RE, PIT, ROL, HX, HY, HZ, HRO, BOC, PAL, PUP, FOL, ELE, VAR, FLC, TOR, LEQ, RAB, RPI, PER, GAR, ERI, PAP, TOC, TRE, FEI, ESC, ASS, FLX, GAN, NP }
 const MALHA := "res://assets/malhas/chefe_urutau.res"; const TOCO := "res://assets/malhas/chefe_toco.res"; const LUZ := Color(1.0, 0.74, 0.28); const CAMADA := 2
-const MIST := {"tronco": 1.6, "olha": 1.5, "voa": 0.9, "mergulha": 0.35, "pousa": 0.7, "grita": 0.4, "persegue": 0.7, "atordoado": 0.55, "morre": 1.0}
+const MIST := {"tronco": 1.6, "olha": 1.5, "voa": 0.9, "mergulha": 0.35, "pousa": 0.7, "grita": 0.4, "guincho": 0.35, "persegue": 0.7, "atordoado": 0.55, "morre": 1.0}
 var esq := Skeleton3D.new(); var corpo := MeshInstance3D.new(); var toco := MeshInstance3D.new(); var feixe := MeshInstance3D.new(); var foco := SpotLight3D.new(); var luz_papo := OmniLight3D.new(); var sombra := Decal.new()
 var ix := {}; var pose := PackedFloat32Array(); var de := PackedFloat32Array(); var alvo := PackedFloat32Array(); var mist := 1.0; var acao := ""; var noar := false; var primeiro := true
 var m_pena: ShaderMaterial; var m_base: ShaderMaterial; var m_pele: ShaderMaterial; var m_olho: ShaderMaterial; var m_feixe: ShaderMaterial; var m_toco: ShaderMaterial
@@ -54,14 +54,17 @@ func _alvos(c: Dictionary, dt: float) -> void:
 			_p({ELE: 0.10 + 0.55 * smoothstep(0.0, 0.18, k) * (1.0 - smoothstep(0.2, 0.4, k)) + 0.55 * smoothstep(0.8, 1.0, k), VAR: -34.0 * rec, FLC: 0.62 * rec, LEQ: 1.0 - 0.72 * rec, RAB: 0.15 + 0.85 * smoothstep(0.8, 1.0, k), PIT: 1.52 - 0.75 * smoothstep(0.75, 1.0, k), BOC: ab, GAN: ab, PAL: 0.62, PUP: 0.14, PER: gar, GAR: -0.5 * gar, ERI: 0.10 + 0.25 * ab, FEI: 1.0 - ab, TRE: ab * 0.35, FLX: 0.05 + 0.09 * smoothstep(0.75, 1.0, k)}); _cabeca((-global_basis.z).lerp(olhar, 0.4).normalized(), alvo[PIT])
 		"pousa":
 			var q := smoothstep(0.45, 1.0, k); var bate := sin(t * 11.0) * (1.0 - q); _p({ALT: 8.9 + 2.5 * (1.0 - k), PIT: lerpf(0.75, 0.10, q), FOL: q, ELE: 0.75 + bate * 0.5, VAR: 8.0 * (1.0 - q), LEQ: 1.0, RAB: 1.0 - q, RPI: -0.5 * (1.0 - q), PER: 1.0 - 0.65 * smoothstep(0.55, 0.9, k), GAR: lerpf(-0.4, 0.75, q), ERI: 0.25 * (1.0 - q) + 0.05, TOC: smoothstep(0.35, 0.8, k), FLX: 0.10 * (1.0 - q), PUP: 0.3}); _cabeca(olhar, alvo[PIT])
+		"guincho": # para no ar, puxa o fôlego de asas altas, o papo incha; e então tudo se abre no grito
+			var pu := smoothstep(0.0, 0.60, k); var g := smoothstep(0.66, 0.71, k) * (1.0 - smoothstep(0.90, 1.0, k)); var bate := sin(t * 9.0) * (1.0 - g)
+			_p({ELE: 0.42 + 0.30 * bate * (1.0 - 0.6 * pu) + 0.20 * pu - 0.12 * g, FLC: 0.18 * pu * (1.0 - g), FLX: 0.10 + 0.06 * g, VAR: 8.0 * pu, LEQ: 1.0, RAB: 0.5 + 0.5 * pu, PIT: lerpf(1.25, 0.72, pu) + 0.25 * g, PAP: 0.95 * pu * (1.0 - 0.8 * g), ERI: 0.15 + 0.45 * pu + 0.5 * g, BOC: 0.10 * pu + 0.95 * g, GAN: maxf(g, 0.4 * pu), TRE: 0.25 * pu + g, PAL: 0.62, PUP: lerpf(0.4, 0.10, pu), FEI: 0.7 * (1.0 - g), ALT: -bate * 0.8, PER: 0.4}); _cabeca(olhar.lerp(-global_basis.z, 0.4).normalized(), alvo[PIT])
 		"grita":
 			var g := smoothstep(0.0, 0.18, k if k > 0.0 else 1.0) * (1.0 - smoothstep(0.88, 1.0, k)); 
 			if noar: _p({ELE: 0.45, FLX: 0.12, PIT: 1.0})
 			else: _p({PIT: 0.22 * g, FOL: 1.0 - g, ELE: 0.42 * g, VAR: 9.0 * g, FLC: -0.05 * g, LEQ: g, RAB: 0.6 * g, TRE: g}) # asa toda aberta: meio dobrada, ela quebrava num degrau
 			alvo[BOC] = g; alvo[GAN] = g; alvo[ERI] = 0.1 + 0.95 * g; alvo[TRE] = g; alvo[PAL] = 0.62; alvo[PUP] = 0.16; alvo[PAP] = 0.25 * g; _cabeca(olhar.lerp(-global_basis.z, 0.5).normalized(), alvo[PIT])
 		"atordoado": _p({ALT: 3.1 + sin(t * 2.2) * 0.12, RE: 3.4, PIT: 1.30, ROL: 0.10 + 0.05 * sin(t * 1.9), FOL: 0.16, ELE: -0.10 + 0.04 * sin(t * 5.0), VAR: -14.0, FLC: 0.12, LEQ: 0.8, RAB: 0.7, HX: 0.32 * sin(t * 1.7), HY: 0.85, HZ: -0.10 + 0.16 * sin(t * 2.6), HRO: 0.55 * sin(t * 1.3), BOC: 0.22, GAN: 0.9, PAL: 0.52 + 0.16 * sin(t * 3.1), PUP: 0.55 + 0.35 * sin(t * 4.3), ERI: 0.42 + 0.08 * sin(t * 9.0), PAP: 0.55, TOC: 0.0, PER: 0.2, GAR: 0.2, ASS: 1.0})
-		"morre":
-			var e := lerpf(1.0, 0.26, smoothstep(0.05, 0.72, k)); var pis := absf(sin(k * 21.0)); var pal := 0.75 * smoothstep(0.0, 0.35, pis) if k < 0.72 else 0.75 * (1.0 - smoothstep(0.76, 0.97, k)); _p({ESC: e, ALT: 8.9, PIT: 0.06, ROL: 0.0, TOC: smoothstep(0.1, 0.5, k), HX: 0.25 * sin(t * 0.9) * (1.0 - k), HY: 0.35 + 0.55 * smoothstep(0.72, 1.0, k), HZ: -0.9 + 0.6 * smoothstep(0.72, 1.0, k), HRO: 0.2 * sin(t * 1.1) * (1.0 - k), PAL: pal, PUP: 0.45, ERI: 0.35 * (1.0 - k), PAP: 0.8 * (1.0 - smoothstep(0.2, 0.75, k))})
+		"morre": # as asas ficam para cima enquanto o corpo cai; no chão ela deita de asas abertas, cabeça tombada e olho fechado
+			var ch := smoothstep(0.45, 0.80, k); var ar := 1.0 - ch; _p({ALT: lerpf(6.0, 2.75, ch), RE: 3.4, PIT: lerpf(1.0, 1.44, ch), ROL: 0.35 * ar * sin(t * 3.0) + 0.14 * ch, FOL: 0.10, ELE: lerpf(0.95 + 0.12 * sin(t * 13.0), -0.13, ch), VAR: lerpf(10.0, -16.0, ch), FLC: lerpf(0.25, 0.10, ch), LEQ: 0.85, RAB: 0.7, HX: lerpf(0.25 * sin(t * 2.0), 0.75, ch), HY: lerpf(0.4, 0.55, ch), HZ: lerpf(-0.8, -0.35, ch), HRO: 0.7 * ch, BOC: lerpf(0.55, 0.16, ch), GAN: 0.8 * ar, PAL: 0.55 * ar, PUP: 0.8, ERI: 0.45 * ar, PAP: 0.7 * ar, TOC: 0.0, PER: 0.25, GAR: 0.75, ASS: 1.0, FLX: 0.14 * ar})
 	if bool(c.get("abertura", false)): alvo[PAP] = maxf(alvo[PAP], 0.85 + 0.15 * sin(t * 6.0)); alvo[ERI] += 0.12
 func tranco_asa() -> float: return smoothstep(0.35, 0.75, 0.5 + 0.5 * sin(t * 0.55))
 ## vira a cabeça para uma direção do mundo (corpo inclinado de pit)
@@ -71,7 +74,7 @@ func _cabeca(d: Vector3, pit: float) -> void:
 func mostrar(c: Dictionary, dt: float) -> void:
 	t = c.get("t", t + dt); var a: String = c.acao; dt = minf(dt, 0.1)
 	if a != acao:
-		if a in ["voa", "persegue", "mergulha"]: noar = true
+		if a in ["voa", "persegue", "mergulha", "guincho"]: noar = true
 		elif a in ["tronco", "olha", "pousa", "atordoado", "morre"]: noar = false
 		de = pose.duplicate(); mist = 1.0 if primeiro else 0.0; acao = a; t_acao = 9.0 if primeiro else 0.0
 		if a == "morre": toco_pos = Vector3.INF

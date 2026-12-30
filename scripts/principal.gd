@@ -20,7 +20,7 @@ func _ready() -> void:
 	cam = CameraVoo.new(); add_child(cam); cam.make_current(); get_viewport().disable_3d = true; _aplica_opcoes(true); await _respira()
 	_halos = MultiMesh.new(); _halos.transform_format = MultiMesh.TRANSFORM_3D; _halos.use_colors = true; var hq := QuadMesh.new(); hq.size = Vector2(3.4, 3.4); _halos.mesh = hq; _halos.instance_count = 48; _halos.visible_instance_count = 0
 	var hi := MultiMeshInstance3D.new(); hi.multimesh = _halos; hi.custom_aabb = AABB(Vector3.ONE * -400, Vector3.ONE * 800); hi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; var hm := ShaderMaterial.new(); hm.shader = preload("res://shaders/bicho_halo.gdshader"); hi.material_override = hm; add_child(hi)
-	fx = Efeitos.new(); add_child(fx); fx.montar(); heroi = HeroiModelo.new(); add_child(heroi); heroi.montar(); polen = PolenTrilha.new(); add_child(polen); _pisco = VagalumeModelo.new(); add_child(_pisco); _pisco.montar(); _pisco.visible = false; _guia = Guia.new(); add_child(_guia); _guia.montar(); gfx = GolpesFx.new(); add_child(gfx); gfx.montar(fx); _ambar = AmbarGotas.new(); add_child(_ambar); await _respira()
+	fx = Efeitos.new(); add_child(fx); fx.montar(); heroi = HeroiModelo.new(); add_child(heroi); heroi.montar(); polen = PolenTrilha.new(); add_child(polen); _pisco = VagalumeModelo.new(); add_child(_pisco); _pisco.montar(); _pisco.visible = false; _guia = Guia.new(); add_child(_guia); _guia.montar(); gfx = GolpesFx.new(); add_child(gfx); gfx.montar(fx); afx = AtaquesFx.new(); add_child(afx); afx.montar(fx); _ambar = AmbarGotas.new(); add_child(_ambar); await _respira()
 	_terras = PalcoTerras.new(self); ui = Interface.new(); add_child(ui); _liga(); await _monta_terra(m0)
 	if _args.has("robo") or _args.has("direto"): _nova_ja(int(_args.get("dific", "1"))) if m0 == 0 else _entra_terra(m0, _passaporte_padrao(m0))
 	else: _titulo()
@@ -258,11 +258,11 @@ func _limpa() -> void:
 	if _fundo != null: _fundo.desmonta(); _fundo.queue_free(); _fundo = null
 	heroi.visible = true; heroi.forma({"rei": 0.0, "ja": true})
 	_fila_voz.clear(); _fala_guia = ""; _guia_t = {}; _marcadas.clear(); if _voz != null: _voz.stop()
-	if gfx != null: gfx.apaga()
+	if gfx != null: gfx.apaga(); afx.apaga()
 	if _pisco != null: _pisco.visible = false
 	if _ambar != null: _ambar.mostrar([], [], Vector3.ZERO, 0.0)
 	for b: BichoModelo in _bichos.values(): b.queue_free()
-	_bichos.clear(); for c: ChefeModelo in _chefes.values(): c.visible = false
+	_bichos.clear(); _assentou.clear(); for c: ChefeModelo in _chefes.values(): c.visible = false
 	_acum = 0; _lento = 0; _ritmo = 1; _alvo_ritmo = 1; _aperto.clear(); _final_ok = false; _fim_t = 0; _fim_k = 0; _ditas = {}; _luta_t = 0; get_tree().paused = false; clima.foco(-1.0)
 func _titulo() -> void:
 	_limpa(); _demo = true; modo = Modo.TITULO; n = _regra(0, 7); n.demo = true; mata.ja(false); _prepara_terra(); n.u_espera = 1e9; for i in n.sementes.size(): n._guarda[i] = true
@@ -439,11 +439,12 @@ func _mostra(a: float, dt: float) -> void:
 	if h.inv > 0: olha = h.inv_dir
 	elif (h.vel as Vector3).length() > 10 and not h.atirando: olha = (h.mira as Vector3).slerp((h.vel as Vector3).normalized(), 0.45) if (h.mira as Vector3).dot((h.vel as Vector3).normalized()) > -0.2 else h.mira
 	olha.y = clampf(olha.y, -0.85, 0.85); if Vector2(olha.x, olha.z).length() < 0.05: olha -= _bh.z * 0.3
-	var alvo := Basis.looking_at(olha.normalized(), Vector3.UP); _bh = _bh.orthonormalized().slerp(alvo, 1.0 - exp(-dt * (22.0 if h.inv > 0 else 11.0))); heroi.global_transform = Transform3D(_bh, p); var est := _estado(); heroi.mostrar(est, dt); gfx.mostrar(n.gp, p, heroi.golpes.ponta(), dt)
+	var alvo := Basis.looking_at(olha.normalized(), Vector3.UP); _bh = _bh.orthonormalized().slerp(alvo, 1.0 - exp(-dt * (22.0 if h.inv > 0 else 11.0))); heroi.global_transform = Transform3D(_bh, p); var est := _estado(); heroi.mostrar(est, dt); gfx.mostrar(n.gp, p, heroi.golpes.ponta(), dt); afx.mostrar(n, p, _chefes.breu.bicho.ferrao() if _chefes.has("breu") else p, dt); cam.tonta = move_toward(cam.tonta, 1.0 if h.tonto > 0.0 else 0.0, dt * 3.0)
 	var am: float = n.ameaca; var j := {"h": est, "cam": cam.global_transform, "t": h.t, "ameaca": am, "prog": n.progresso()}
 	mata.mostrar(j, dt); clima.progresso(n.progresso()); clima.flores(n.abert); clima.ameaca(am)
 	if mar != null: clima.amanhecer(n.sol)
 	if n is Fase: _terras.mostra(dt)
+	else: fx.marcas(n.lista_marcas(), dt)
 	var fuga := n.etapa == Noite.Etapa.FUGA; var dia := n.etapa == Noite.Etapa.AMANHECE; if mar != null: mar.mostrar(fuga, dia, dt)
 	clima.acima(smoothstep(168.0, 186.0, cam.global_position.y) if fuga or dia else 0.0); clima.mostrar(j, dt)
 	if (cam.global_position.y > 164.0 and (fuga or dia)) != bool(_vis.get("alto", false)): _vis["alto"] = not bool(_vis.get("alto", false)); mata.alto(_vis.alto)
@@ -488,27 +489,38 @@ func _mostra_bichos(a: float, dt: float) -> void:
 	Som.enxame(n.bichos.filter(func(b: Dictionary) -> bool: return b.acao != "morre"))
 func _mostra_chefe(a: float, dt: float) -> void:
 	var c: Dictionary = n.chefe if n.chefe != null else {}; if c.is_empty() and not n.u.is_empty() and _chefes.has(n.u.tipo): c = n.u
-	for t: String in _chefes: if c.get("tipo", "") != t: _chefes[t].visible = false
+	var fica := n.corpos.map(func(x: Dictionary) -> String: return x.tipo); for t: String in _chefes: if c.get("tipo", "") != t and not t in fica: _chefes[t].visible = false
+	_mostra_corpos(dt)
 	if c.is_empty(): return
 	var m: ChefeModelo = _chefes[c.tipo]; var pa: Vector3 = c.get("pp", c.pos); var p: Vector3 = c.pos if pa.distance_to(c.pos) > 5 else pa.lerp(c.pos, a); var e := c.duplicate(); e.pos = p; e.vida = float(c.get("vida", 1.0)) / float(c.get("vida_max", 1.0)); e.k = clampf(c.get("k", 0.0), 0, 1); e["fase"] = c.get("fase", 1); e["vel"] = c.get("vel", Vector3.ZERO); e["alvo"] = c.get("alvo", n.h.pos); e["pts"] = c.get("pts", []); m.visible = true
 	if not n.u.is_empty() and n.chefe == null and not n is Fase:
 		if c.acao == "canto": # chega do alto, sem barulho, e vira toco
 			var k := clampf((c.t - 1.0) / 2.4, 0, 1); m.visible = k > 0; e.acao = "voa" if k < 0.72 else "pousa"; e.k = clampf((k - 0.72) / 0.28, 0, 1); p += (Vector3.UP * 75.0 - c.dir * 95.0) * pow(1.0 - k, 1.7); e.vel = (c.dir * 95.0 + Vector3.DOWN * 75.0) * 0.5
 		elif c.acao == "voa": e.vel = c.dir * 26.0 + Vector3.UP * 17.0
-	if n.etapa == Noite.Etapa.AMANHECE: # a luz o desfaz
-		m.visible = n.sol < 0.25; p -= Vector3.UP * n.sol * 120.0
+	_assentou.erase(m.get_instance_id())
 	if c.acao == "some" and c.tipo != "louva": m.visible = c.k < 0.98 # o louva-a-deus camuflado continua lá, quase transparente
 	e["abertura"] = bool(c.get("abertura", false)) or float(c.get("brecha", 0.0)) > 0.0
 	if not (c.pts if c.has("pts") else []).is_empty() and _ant_pts.size() == c.pts.size():
 		var pts: Array = []; for i in c.pts.size(): pts.append((_ant_pts[i] as Vector3).lerp(c.pts[i], a))
 		e.pts = pts
-	var d: Vector3 = c.dir; if d.length() < 0.1: d = Vector3.FORWARD
-	if n is Fase: m.visible = _terras.posa(m, c, p)
-	elif c.tipo != "lacraia": m.global_transform = Transform3D(Basis.looking_at(d.normalized(), Vector3.UP if absf(d.normalized().y) < 0.97 else Vector3.BACK), p)
-	else:
-		m.global_transform = Transform3D.IDENTITY; if c.acao in ["corre", "enrola"]: Som.tocar("lacraia_corre", p)
+	_posa_chefe(m, c, p)
+	if c.tipo == "lacraia":
+		if c.acao in ["corre", "enrola", "bola"]: Som.tocar("lacraia_corre", p)
 	e.pos = p; m.mostrar(e, dt)
 	if c.tipo == "urutau" and c.acao in ["voa", "persegue"]: _asa_t -= dt; if _asa_t <= 0: _asa_t = 0.95; Som.tocar("urutau_asas", p)
+func _posa_chefe(m: ChefeModelo, c: Dictionary, p: Vector3) -> void:
+	var d: Vector3 = c.dir; d = d.normalized() if d.length() > 0.1 else Vector3.FORWARD
+	if n is Fase: m.visible = _terras.posa(m, c, p)
+	else: m.global_transform = Transform3D(Basis.looking_at(d, Vector3.UP if absf(d.y) < 0.97 else Vector3.BACK), p) if c.tipo != "lacraia" else Transform3D.IDENTITY
+## os vencidos continuam deitados no lugar. O modelo assenta por uns segundos e depois não custa mais nada: fica a última pose
+var _assentou := {}
+func _mostra_corpos(dt: float) -> void:
+	for c in n.corpos:
+		var m: ChefeModelo = _chefes.get(c.tipo); if m == null: continue
+		m.visible = true; var id := m.get_instance_id(); var q: float = _assentou.get(id, 0.0); if q > 3.0: continue
+		_assentou[id] = q + dt; var e := c.duplicate(); e.vida = 0.0; _posa_chefe(m, c, c.pos)
+		if m.bicho.acao != "morre": for i in 90: m.mostrar(e, 0.033) # jogo retomado: já aparece deitado
+		m.mostrar(e, dt)
 func _camera(a: float, dt: float) -> void:
 	var h: Dictionary = n.h; var p := heroi.global_position; var v := smoothstep(13.0, 40.0, (h.vel as Vector3).length())
 	if n.etapa == Noite.Etapa.AMANHECE:
@@ -665,6 +677,8 @@ func _aulas(dt: float) -> void:
 	if n.etapa == Noite.Etapa.VOO and n.bichos.is_empty() and h.t > 24.0: _diz("pepita", 5.0)
 	if n.mudas >= 1 and not n.bichos.is_empty(): _diz("carga", 7.0)
 	if n.chefe != null and n.chefe.acao != "surge": _diz("esquiva", 6.5)
+	if n.chefe != null and n.chefe.acao in ["espinho", "bola", "guincho"] and not _ditas.has(n.chefe.acao): _dica_t = 0; _diz(n.chefe.acao, 5.5)
+	elif not n.gosmas.is_empty() and not _ditas.has("gosma"): _diz("gosma", 5.5)
 	if n.gp.tem.is_empty() and n.gp.pode_algo(n) and n.bichos.is_empty() and n.chefe == null: _diz("golpes", 7.0)
 	if n.estilo == "" and n.bichos.is_empty() and n.chefe == null and n.arv.values().max() >= 2: _diz("estilo", 7.0)
 	if not n.bichos.is_empty():
@@ -676,7 +690,7 @@ func _aulas(dt: float) -> void:
 	if n.etapa == Noite.Etapa.FINAL and n.chefe != null and n.chefe.acao == "olha": if not _ditas.has("olhos"): _dica_t = 0; _diz("olhos", 6.0)
 
 # ---------------------------------------------------------------- o que aconteceu neste passo
-var gfx: GolpesFx
+var gfx: GolpesFx; var afx: AtaquesFx
 func _evento_golpe(nome: String, p: Vector3, d: Vector3, v: float, perto: float, mudo: bool) -> void:
 	gfx.evento(nome, p, d, v); if not mudo and Som.E.has(nome): Som.tocar(nome, Vector3.INF if nome in ["especial_pronto", "especial_falta"] else p)
 	match nome:
@@ -690,6 +704,7 @@ func _evento_golpe(nome: String, p: Vector3, d: Vector3, v: float, perto: float,
 func _eventos() -> void:
 	var F: Dictionary = dados.falas; var mudo := modo == Modo.TITULO; var toca := func(s: String, p := Vector3.INF, db := 0.0) -> void: if not mudo: Som.tocar(s, p, db)
 	for e: Array in n.ev:
+		if afx.evento(e, self, mudo): continue
 		if n is Fase and _terras.evento(e, mudo): continue
 		var p: Vector3 = e[1]; var d: Vector3 = e[2]; var v: float = e[3]; var l := p.distance_to(n.h.pos); var perto := clampf(1.0 - l / 45.0, 0, 1)
 		if String(e[0]) == "trovao" or String(e[0]).begins_with("especial_"): _evento_golpe(String(e[0]), p, d, v, perto, mudo); continue

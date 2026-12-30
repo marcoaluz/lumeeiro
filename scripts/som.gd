@@ -86,6 +86,9 @@ const E := {
 	# os golpes especiais (Especial): trovao é cada salto ou queda do raio
 	"especial_raio": [-2.0, 40.0, 9, 1, 0.02, 1], "especial_trovao": [-3.0, 40.0, 8, 1, 0.03, 1], "trovao": [-3.0, 60.0, 8, 3, 0.06, 3], "especial_abalo": [0.0, 46.0, 9, 1, 0.03, 1], "especial_abre": [-2.0, 40.0, 9, 1, 0.03, 1], "especial_enxame": [-3.0, 36.0, 8, 1, 0.02, 1], "especial_vaga": [-7.0, 24.0, 5, 3, 0.05, 3], "especial_sol_fim": [-1.0, 60.0, 9, 1, 0.03, 1],
 	"especial_pronto": [-6.0, 20.0, 8, 1, 0.0, 1], "especial_falta": [-8.0, 20.0, 4, 1, 0.0, 1], "especial_aprende": [-3.0, 30.0, 9, 1, 0.0, 1],
+	# os golpes novos dos chefes (Ataques)
+	"louva_espinho": [-3.0, 40.0, 8, 3, 0.05, 1], "lacraia_bola": [-2.0, 46.0, 8, 1, 0.04, 1], "gosma_estoura": [-3.0, 34.0, 7, 3, 0.07, 1], "urutau_puxa": [-4.0, 70.0, 9, 1, 0.02, 1], "urutau_guincho": [-7.0, 80.0, 9, 1, 0.02, 1], "tonto": [-7.0, 20.0, 8, 1, 0.0, 1],
+	"sapo_jato": [-4.0, 60.0, 9, 1, 0.03, 1], "teiu_ventania": [-3.0, 56.0, 9, 1, 0.03, 1], "breu_carrega": [-3.0, 60.0, 9, 1, 0.0, 1], "breu_laser": [-3.0, 70.0, 9, 2, 0.04, 2],
 	# as cenas
 	"explosao_luz": [-1.0, 200.0, 9, 1, 0.0, 1], "floresce": [-6.0, 40.0, 7, 1, 0.03, 1], "estatua_acende": [-4.0, 60.0, 9, 1, 0.0, 1], "gaiola_racha": [0.0, 60.0, 8, 2, 0.05, 1], "vigia_golpe": [-2.0, 60.0, 9, 1, 0.0, 1], "gaiola_quebra": [-2.0, 70.0, 9, 1, 0.0, 1], "lanterna_colonia_1": [-1.0, 60.0, 9, 1, 0.0, 1], "lanterna_colonia_2": [-1.0, 60.0, 9, 1, 0.0, 1], "lanterna_colonia_3": [-1.0, 60.0, 9, 1, 0.0, 1]}
 ## laços posicionais: [dB, alcance, tom de base, quantos ao mesmo tempo]

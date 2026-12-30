@@ -254,7 +254,8 @@ func _direcao(d: Vector2i) -> void:
 	if _tela == "evolucao":
 		var tem := _itens.size() > 8; var lin := 0 if _foco < 4 else (2 if _foco == 4 else 1) # cartas, estilos, sair
 		if _foco == 9 or _foco == 4 and d.x != 0 and _itens.size() > 9: _foca((4 if _foco == 9 else 9) if d.x != 0 else (5 + _guarda_foco if d.y < 0 else _foco)); return
-		if d.y != 0: lin = clampi(lin + d.y, 0, 2); if lin == 1 and not tem: lin = clampi(lin + d.y, 0, 2)
+		if d.y != 0:
+			lin = clampi(lin + d.y, 0, 2); if lin == 1 and not tem: lin = clampi(lin + d.y, 0, 2)
 		elif lin != 2: _guarda_foco = wrapi(_guarda_foco + d.x, 0, 4)
 		if d.y != 0 and _foco != 4: _guarda_foco = _foco % 5
 		_foca([_guarda_foco, 5 + _guarda_foco, 4][lin])

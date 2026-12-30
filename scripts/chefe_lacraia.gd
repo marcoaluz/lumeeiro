@@ -3,7 +3,7 @@ extends Node3D
 const MALHA := "res://assets/malhas/chefe_lacraia.res"; const GRAO := "res://assets/texturas/chefe_casca_n.png"; const N := 26; const PASSO := 1.55
 static var _cache := {}
 var manso := false; var gomos := MultiMeshInstance3D.new(); var pernas := MultiMeshInstance3D.new(); var cabeca := MeshInstance3D.new(); var cauda := MeshInstance3D.new(); var forc: Array[MeshInstance3D] = []; var ant: Array[MeshInstance3D] = []; var luz := OmniLight3D.new(); var m_g: ShaderMaterial; var m_c: ShaderMaterial; var m_f: ShaderMaterial; var m_p: ShaderMaterial; var m_a: Array[ShaderMaterial] = []
-var t := 0.0; var acao := ""; var ergue := 0.0; var abre := 0.0; var veneno := 0.0; var brasa := 0.4; var treme := 0.0; var murcha := 0.0; var tranco := 0.0; var andou := 0.0; var meio := Vector3.INF; var chao := PackedFloat32Array(); var quadro := 0; var ps := PackedVector3Array(); var vel := 0.0
+var t := 0.0; var acao := ""; var ergue := 0.0; var abre := 0.0; var veneno := 0.0; var brasa := 0.4; var treme := 0.0; var murcha := 0.0; var tranco := 0.0; var andou := 0.0; var meio := Vector3.INF; var chao := PackedFloat32Array(); var quadro := 0; var bola := 0.0; var ps := PackedVector3Array(); var vel := 0.0
 static func preparar() -> void:
 	if _cache.is_empty(): _cache = {"m": load(MALHA), "g": load(GRAO), "couraca": {"pelicula": load("res://assets/texturas/heroi_pelicula.png"), "reflexo": load("res://assets/texturas/heroi_reflexo.png"), "poros": load("res://assets/texturas/heroi_poros_n.png")}}
 static func _sup(n: String) -> ArrayMesh:
@@ -30,13 +30,14 @@ func mostrar(c: Dictionary, dt: float) -> void:
 	var ab: bool = c.get("abertura", false); var al := [0.0, 0.25, 0.15, 0.45, 0.0]  # erguer, abrir, veneno, brasa, tremor
 	match a:
 		"corre": al = [0.0, 0.28 + 0.12 * sin(t * 7.0), 0.15, 0.45, 0.0]
+		"bola": al = [0.0, 0.5, 0.45, 1.15 + 0.25 * sin(t * 12.0), 0.15]
 		"enrola": al = [0.35, 0.6, 0.3, 0.75 + 0.25 * sin(t * 10.0), 0.15]
 		"cospe": var s := smoothstep(0.0, 0.38, k) * (1.0 - smoothstep(0.72, 1.0, k)); var j := smoothstep(0.42, 0.47, k) * (1.0 - smoothstep(0.60, 0.75, k)); al = [s, lerpf(0.35, 1.0, j) * s, smoothstep(0.05, 0.42, k) * (1.0 - smoothstep(0.55, 0.7, k)), 0.6, 0.35 * smoothstep(0.2, 0.42, k) * (1.0 - j)]
 		"bote": var s := smoothstep(0.0, 0.30, k) * (1.0 - smoothstep(0.43, 0.50, k)); var f := 1.0 - smoothstep(0.57, 0.62, k); al = [s, smoothstep(0.05, 0.35, k) * f * 1.25, smoothstep(0.05, 0.40, k) * f, 0.7 + 0.8 * s, 0.3 * s]
 		"atordoado": al = [0.10, 0.75, 0.0, 1.1, 1.0]
 		"morre": al = [0.25 * (1.0 - k), 0.5, 0.0, 1.0, 1.0 - k]
 	if ab: al[3] = maxf(al[3], 2.0 + 0.6 * sin(t * 8.0))
-	var q := 1.0 if pri else 1.0 - exp(-dt * (24.0 if a == "bote" else 16.0 if a == "cospe" else 7.0)); ergue = lerpf(ergue, al[0], q); abre = lerpf(abre, al[1], q); veneno = lerpf(veneno, al[2], q); brasa = lerpf(brasa, al[3], q); treme = lerpf(treme, al[4], q); murcha = lerpf(murcha, k if a == "morre" else (0.25 if a == "atordoado" else 0.0), q); tranco = maxf(0.0, tranco - dt * 4.0); quadro += 1
+	var q := 1.0 if pri else 1.0 - exp(-dt * (24.0 if a == "bote" else 16.0 if a == "cospe" else 7.0)); ergue = lerpf(ergue, al[0], q); abre = lerpf(abre, al[1], q); veneno = lerpf(veneno, al[2], q); brasa = lerpf(brasa, al[3], q); treme = lerpf(treme, al[4], q); murcha = lerpf(murcha, k if a == "morre" else (0.25 if a == "atordoado" else 0.0), q); tranco = maxf(0.0, tranco - dt * 4.0); quadro += 1; bola = move_toward(bola, 1.0 if a == "bola" else 0.0, dt * 2.6); var eixo_o: Vector3 = c.get("centro", Vector3.ZERO)
 	# pontos: frente erguida em pescoço de cisne se o jogo ainda não ergueu
 	var h0 := Mapa.altura(c.pts[0].x, c.pts[0].z)
 	for i in N: ps[i] = c.pts[i]
@@ -48,10 +49,12 @@ func mostrar(c: Dictionary, dt: float) -> void:
 	var md := ps[N / 2]; if meio != Vector3.INF: var dl := md.distance_to(meio); if dl < 6.0: andou += dl; vel = lerpf(vel, dl / maxf(dt, 0.001), 0.2)
 	meio = md; var ax := pernas.multimesh; var gm := gomos.multimesh; var alc := 1.55 if manso else 3.9; var passo := 1.5 if manso else 2.4; var ant_r := Vector3.ZERO; var bs: Array[Basis] = []; bs.resize(N)
 	for i in N:
-		var f := ps[maxi(i - 1, 0)] - ps[mini(i + 1, N - 1)]; f = f.normalized() if f.length_squared() > 1e-6 else -global_basis.z; var up := Vector3.UP if absf(f.y) < 0.9 else (Vector3.UP + global_basis.z * 0.8).normalized(); var r := f.cross(up).normalized(); if i > 0 and r.dot(ant_r) < 0.0: r = -r
+		var f := ps[maxi(i - 1, 0)] - ps[mini(i + 1, N - 1)]; f = f.normalized() if f.length_squared() > 1e-6 else -global_basis.z; var up := Vector3.UP if absf(f.y) < 0.9 else (Vector3.UP + global_basis.z * 0.8).normalized(); if bola > 0.0 and a == "bola": up = up.lerp((ps[i] - eixo_o).normalized(), bola).normalized() # enrolada, o casco fica para fora
+		var r := f.cross(up).normalized(); if i > 0 and r.dot(ant_r) < 0.0: r = -r
 		if i > 0: r = ant_r.slerp(r, 0.65).normalized() if ant_r.dot(r) > -0.9 else r; r = (r - f * r.dot(f)).normalized()
 		ant_r = r; bs[i] = Basis(r, r.cross(f), -f)
-	var vira := murcha * (1.0 if a == "morre" else 0.0)
+	var vira := murcha * (1.0 if a == "morre" else 0.0); var tomba := smoothstep(0.25, 0.95, murcha) * PI if a == "morre" else 0.0 # morta, vai virando de barriga para cima, da cabeça para a cauda
+	if tomba > 0.0: for i in N: bs[i] = Basis(bs[i].z, tomba * smoothstep(0.0, 0.35, murcha * 1.35 - i / float(N) * 0.35)) * bs[i]
 	for i in range(1, N - 1):
 		var b := bs[i]; var o := ps[i]; var esp := (ps[i - 1] - ps[i + 1]).length() / (2.0 * PASSO); var cv := (-bs[i - 1].z).signed_angle_to(-bs[i + 1].z, b.y) * -0.5 / PASSO; var ar := (bs[i - 1].z.dot(b.y) - bs[i + 1].z.dot(b.y)) * 0.5 / PASSO; var ond := 1.0 + 0.03 * sin(t * 5.0 - i * 0.55); var tam := lerpf(1.0, 0.80, smoothstep(17.0, 25.0, i)) * lerpf(0.90, 1.0, smoothstep(0.0, 3.0, i)); var fogo := brasa * (0.75 + 0.25 * sin(t * 6.0 - i * 0.7)) + tranco * 1.5
 		if a == "morre": fogo *= 1.0 - smoothstep(i / 26.0 * 0.85, i / 26.0 * 0.85 + 0.10, k); fogo += 2.5 * exp(-pow((k - i / 26.0 * 0.85 - 0.02) / 0.025, 2.0)); o.y -= 0.35 * vira
@@ -62,7 +65,8 @@ func mostrar(c: Dictionary, dt: float) -> void:
 			if pri or (quadro + ii) % 3 == 0: chao[ii] = Mapa.altura(pe.x, pe.z)
 			var lev := maxf(0.0, sin(fa)) * 0.75 * mv + 0.12; pe.y = chao[ii] + lev; var alto := q2.y - chao[ii]
 			if alto > 2.4: var ar2 := smoothstep(2.4, 3.6, alto); pe = pe.lerp(q2 + b.x * s * alc * 0.85 - b.y * (0.9 + 0.5 * sin(t * 13.0 + i)) - b.z * 0.4 * sin(t * 9.0 + i * 1.3 + l), ar2)
-			if vira > 0.0: pe = pe.lerp(q2 + b.x * s * 0.8 - b.y * 0.7, vira * 0.8)
+			if bola > 0.0: pe = pe.lerp(q2 + b.x * s * 0.35 - b.y * 0.95 + b.z * 0.5, bola) # pernas recolhidas por dentro da roda
+			if vira > 0.0: pe = pe.lerp(q2 + b.x * s * (0.5 + 0.3 * sin(i * 1.7 + l)) - b.y * 1.7 + b.z * 0.4 * sin(i * 2.3 + l * 1.9), smoothstep(0.25, 0.95, vira))
 			if treme > 0.01: pe += b.z * sin(t * 30.0 + ii * 2.3) * 0.25 * treme
 			var tl := Transform3D(b, q2); var loc := tl.affine_inverse() * pe; ax.set_instance_transform((i - 1) * 2 + l, tl); ax.set_instance_custom_data((i - 1) * 2 + l, Color(loc.x, loc.y, loc.z, fogo))
 	var alvo: Vector3 = c.get("alvo", ps[0]); var bc := bs[0]; var da := (alvo - ps[0]).normalized()

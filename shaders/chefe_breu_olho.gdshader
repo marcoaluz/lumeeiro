@@ -6,7 +6,6 @@ varying vec3 v_w;
 void vertex() { v_w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
 	if (!IN_SHADOW_PASS && colado(VERTEX, FRAGCOORD.xy)) discard;
-	if (morte > 0.80 + UV2.x * 0.02) discard;
 	vec3 v = nrm(VIEW), n = nrm(NORMAL), t = nrm(TANGENT), b = nrm(BINORMAL); vec3 rf = refract(-v, n, 0.70); if (dot(rf, rf) < 0.1) rf = -v; vec2 q = (UV - 0.5) * 2.0 + vec2(dot(rf, t), dot(rf, b)) * 0.55; float r = length(q), a = atan(q.y, q.x);
 	vec3 lv = nrm((VIEW_MATRIX * vec4(foco - v_w, 0.0)).xyz); float claro = smoothstep(0.10, 0.75, luz) * (1.0 - ouro); float meio = step(UV2.x, 0.5);
 	float fib = 0.65 + 0.35 * sin(a * 23.0 + sin(r * 9.0) * 2.0) * smoothstep(0.1, 0.5, r); float fundo = smoothstep(1.05, 0.10, r); float nuc = exp(-r * r * mix(9.0, 4.0, raiva)); float vivo = 0.86 + 0.14 * sin(tempo * 2.3 + UV2.x * 1.7);

@@ -13,6 +13,8 @@ const CHEFE := {
 	"aranha_bote": [2.8, 20.0, 1], "aranha_teia": [1.9, 20.0, 1], "aranha_fio": [6.6, 16.0, 1], "aranha_danca": [4.8, 18.0, 2], "aranha_ovos": [4.0, 17.0, 3],
 	"mariposa_rasante": [3.0, 28.0, 1], "mariposa_raio": [4.2, 24.0, 2], "mariposa_olhos": [4.4, 22.0, 2], "mariposa_po": [4.6, 22.0, 2], "mariposa_bebe": [7.0, 20.0, 1], "mariposa_chama": [4.0, 22.0, 2],
 	"breu_garra": [3.0, 15.0, 2], "breu_ferrao": [3.6, 20.0, 1], "breu_varre": [2.8, 16.0, 1], "breu_corre": [3.2, 28.0, 1], "breu_cai": [4.6, 20.0, 2], "breu_cospe": [3.4, 24.0, 2], "breu_apaga": [4.0, 22.0, 2], "breu_devora": [5.0, 20.0, 3], "rei_investida": [3.4, 26.0, 3],
+	"louva_espinho": [3.0, 17.0, 2], "lacraia_bola": [5.6, 20.0, 2], "lacraia_gosma": [7.0, 18.0, 2], "urutau_guincho": [3.4, 19.0, 1], "sapo_jorro": [3.4, 24.0, 1], "teiu_sopro": [3.0, 22.0, 1], "breu_laser": [5.6, 27.0, 1],
+	"louva_morta": [4.0, 14.0, 1], "lacraia_morta": [4.5, 16.0, 1], "sapo_morta": [4.5, 20.0, 1], "teiu_morta": [4.5, 18.0, 1], "aranha_morta": [5.0, 20.0, 1], "mariposa_morta": [5.5, 22.0, 1],
 	"esquiva": [2.4, 8.5, 1], "vendaval_esquiva": [3.4, 8.5, 1]}
 var _lista: PackedStringArray; var _i := -1; var _nome := ""; var _tg := 0.0; var _dur := 0.0; var _pre := PRE; var _marcou := false; var _q0 := 0; var _lado := 1.0; var _o := Vector3.ZERO; var _al := Vector3.ZERO; var _cortou := false; var _casa := {}; var _fez := {}; var _rumo := Vector3(0, 0, -1); var _espera_chefe := 0.0; var _alt0 := 6.0; var _seta: Polygon2D; var _canto := Vector3.INF; var _flor := 3; var _luz: DirectionalLight3D; var _ld := Vector3.RIGHT; var _depois_rei := 0.0
 func _process(dt: float) -> void:
@@ -53,7 +55,7 @@ func _livre_de(a: Vector3, b: Vector3) -> bool: return Mapa.ve(a, b)
 func _monta_chefe() -> void:
 	var v: Array = CHEFE[_nome]; var tipo := _nome.get_slice("_", 0); if tipo in ["esquiva", "vendaval"]: tipo = "louva"
 	if tipo == "rei": tipo = "breu"
-	_dur = v[0]; var est := "vendaval" if _nome.begins_with("vendaval") else ""; if n.estilo != est: n.estilo = est; n._recalcula(); _atualiza_forma(); _pre = 2.4
+	_dur = float(v[0]) + float(_args.get("estica", 0.0)); var est := "vendaval" if _nome.begins_with("vendaval") else ""; if n.estilo != est: n.estilo = est; n._recalcula(); _atualiza_forma(); _pre = 2.4
 	var c := _centro(); var melhor := -1.0; var d := Vector3(0, 0, 1)
 	for k in 12: # o lado mais limpo: sem tronco entre a câmera, o herói e o chefe
 		var e := Vector3(0, 0, 1).rotated(Vector3.UP, k * TAU / 12.0); var p := c + e * float(v[1]) + Vector3.UP * 6.0; var livre := float(_livre_de(p, c + Vector3.UP * 6.0)) * 2.0 + (1.0 - clampf((Mapa.colide(p, 2.0)[1] as Vector3).length(), 0, 1))
@@ -61,7 +63,7 @@ func _monta_chefe() -> void:
 			var dc := maxf(float(v[1]) * 0.72, float(TAM[tipo]) * 0.95) + 7.0; var o := (p + c) * 0.5 + e.cross(Vector3.UP) * s * dc + Vector3.UP * dc * 0.3; var nota := livre
 			for alto: float in [1.0, 6.0, 13.0]: nota += float(_livre_de(o, c + Vector3.UP * alto)) + float(_livre_de(o, p + Vector3.UP * (alto - 6.0) * 0.4)) + float(_livre_de(o + Vector3.UP * 3.0, (p + c) * 0.5 + Vector3.UP * alto))
 			if nota > melhor: melhor = nota; d = e; _lado = s
-	var h: Dictionary = n.h; h.pos = n.chao(Vector2(c.x + d.x * v[1], c.z + d.z * v[1]), 5.0 if tipo != "mariposa" else 9.0); _alt0 = h.pos.y
+	var h: Dictionary = n.h; h.pos = n.chao(Vector2(c.x + d.x * v[1], c.z + d.z * v[1]), 5.0 if tipo != "mariposa" else 9.0) if not _nome in ["louva_espinho", "teiu_sopro", "breu_laser", "lacraia_bola", "sapo_jorro"] else n.chao(Vector2(c.x + d.x * v[1], c.z + d.z * v[1]), 12.0); _alt0 = h.pos.y
 	if n.chefe == null or n.chefe.tipo != tipo or n.chefe.acao == "persegue":
 		if tipo == "urutau": n.etapa = Noite.Etapa.FINAL; n._nasce_urutau()
 		else:
@@ -92,9 +94,19 @@ func _age() -> void: # dispara a ação do chefe, com o mesmo preparo que a regr
 		"lacraia_bote": n._c_acao("bote", 2.0); x["de"] = x.pts[0]; n._e("lacraia_cospe", x.pts[0])
 		"lacraia_enrola": n._c_acao("enrola", 3.0); for i in 3: n.nasce("vespa" if i % 2 == 0 else "mutuca", x.pts[0] + Vector3.UP * 4)
 		"urutau_grita": n._c_acao("grita", 1.5); n._e("urutau_grito", x.pos + Vector3.UP * 18)
-		"urutau_mergulha": x.pos = x.pos + Vector3.UP * 26.0 - (x.dir as Vector3) * 14.0; x["de"] = x.pos; x["para"] = h.pos; n._c_acao("mergulha", 1.55); n._e("urutau_mergulha", x.pos)
+		"urutau_mergulha": x.pos = x.pos + Vector3.UP * 26.0 - (x.dir as Vector3) * 14.0; x["de"] = x.pos; x["para"] = h.pos; n._c_acao("mergulha", 1.12); n._e("urutau_mergulha", x.pos)
 		"urutau_olha": x["olhar"] = (x.dir as Vector3).rotated(Vector3.UP, 0.9); n._c_acao("olha", 8.0); n._e("urutau_abre", x.pos + Vector3.UP * 18)
-		"sapo_lingua": x["linguas"] = 1; n._c_acao("lingua", 1.55); n._e("sapo_mira", f._boca(x))
+		"louva_espinho": n._c_acao("espinho", 2.3); n._e("louva_ergue", x.pos + Vector3.UP * 8.0)
+		"lacraia_bola": Ataques.comeca_bola(n, x)
+		"lacraia_gosma": # três poças de idades diferentes; a do meio ele estoura
+			n._c_acao("cospe", 3.4); n._e("lacraia_cospe", x.pts[0]); var ld := (x.dir as Vector3).cross(Vector3.UP)
+			for i in 3: var g := n.chao(Vector2(h.pos.x, h.pos.z) + (Vector2(-x.dir.x, -x.dir.z) * 0.0 + Vector2(x.pos.x - h.pos.x, x.pos.z - h.pos.z) * 0.42) + Vector2(ld.x, ld.z) * (i - 1) * 6.5, 0.4); Ataques.gosma_cai(n, g); n.gosmas[-1].r = 1.2 + 1.0 * i; n.gosmas[-1].dano = 26.0 * float(i > 0)
+		"urutau_guincho": x.pos = x.pos + Vector3.UP * 14.0; n._c_acao("guincho", 2.1); n._e("urutau_puxa", x.pos)
+		"sapo_jorro": n._c_acao("jorro", 2.5); n._e("sapo_jorro", x.pos)
+		"teiu_sopro": n._c_acao("sopro", 1.75); n._e("teiu_inspira", x.pts[0])
+		"breu_laser": Ataques.comeca_laser(f, x, 1.0)
+		"louva_morta", "lacraia_morta", "sapo_morta", "teiu_morta", "aranha_morta", "mariposa_morta": h.imune = 0.0; x.vida = 1.0; x["brecha"] = 1.0; n._fere_chefe(500.0, x.pos)
+		"sapo_lingua": x["linguas"] = 1; n._c_acao("lingua", 1.18); n._e("sapo_mira", f._boca(x))
 		"sapo_salto": n._c_acao("salto", 1.55); n._e("sapo_salto", x.pos)
 		"sapo_bote": n._c_acao("mergulha", 1.1); n._e("sapo_mergulha", x.pos)
 		"sapo_coaxa": n._c_acao("coaxa", 5.2); x["furou"] = false; n._e("sapo_enche", x.pos)
@@ -170,6 +182,7 @@ func _entrada() -> Dictionary:
 		if _nome.ends_with("esquiva") and x.acao == "golpe" and x.k > 0.455 and _uma_vez("inv", 0.0, t): r.investir = true; r.mover = (r.mira as Vector3).cross(Vector3.UP) * _lado; r.mira = r.mover
 		if _nome == "rei_investida": h.lume = h.lume_max; r.investir = _uma_vez("i", 0.7, t); if t < 0.0: (n as Fase).rei_t = 0.0
 		if _nome == "urutau_persegue": r.mover = Vector3.UP
+		if _nome == "lacraia_gosma": for g in n.gosmas: if t > 3.2 and g.acao != "morre" and g.r > 2.0: r.mira = ((g.pos as Vector3) + Vector3.UP * float(g.r) * 0.5 - h.pos).normalized(); r.atirar = true; break
 		if _nome == "mariposa_bebe" and _uma_vez("apaga", 3.0, t): r.apagar = true
 		return r
 	for b in n.bichos: # alvos parados no lugar, até alguém mexer com eles
@@ -196,7 +209,9 @@ func _entrada() -> Dictionary:
 	return r
 func _persegue() -> void:
 	n.h.pos = Vector3(0, 30, 33); n._comeca_fuga(); n.chefe.pos = Vector3(8, 12, 48); n.espera = 0.0; _cortou = false; _ant = n.h.pos
+func m_longe(al: Vector3, lado: Vector3) -> Vector3: return al + lado * 14.0 + Vector3.UP * 15.0
 func _foco() -> Vector3:
+	if n.chefe == null: return _al
 	var x: Dictionary = n.chefe; var y: float = ALTO[x.tipo]; if x.tipo == "teiu": return (x.pts[5] as Vector3).lerp(x.pts[0], 0.4) + Vector3.UP * y
 	if x.tipo == "lacraia": return (x.pts[8] as Vector3).lerp(x.pts[0], 0.6) + Vector3.UP * y
 	return x.pos + Vector3.UP * (y if x.tipo != "urutau" or x.acao in ["olha", "grita", "atordoado", "pousa"] else 0.0)
@@ -210,6 +225,8 @@ func _camera(_a: float, dt: float) -> void:
 		var dist := maxf((q - p).length() * 0.72, float(TAM[n.chefe.tipo]) * 0.95) + 7.0; al = p.lerp(q, 0.56); o = al + lado * dist + Vector3.UP * dist * (0.24 if n is Fase else 0.38); k = 3.2
 		if n.chefe.tipo == "lacraia": # bicho comprido e rasteiro: mais do alto, sem correr atrás dele
 			var m := n.chao(Mapa.FLORES[_flor], 2.0) if _nome == "lacraia_enrola" else _centro().lerp(Vector3(p.x, _centro().y, p.z), 0.45); al = m + Vector3.UP * 1.5; o = m + lado * (11.5 if _nome != "lacraia_enrola" else 19.0) + Vector3.UP * (13.0 if _nome != "lacraia_enrola" else 14.0); k = 1.6
+		if _nome == "lacraia_bola": al = p.lerp(q, 0.4); o = al + lado * 25.0 + Vector3.UP * 12.0; k = 3.0; campo = 58.0
+		if _nome == "lacraia_gosma": o = m_longe(al, lado); k = 1.6
 		if n.chefe.tipo == "urutau": # parada e perto, na frente do cogumelo grande
 			if _cortou and _nome != "urutau_persegue": lado = _ld
 			_ld = lado; campo = 64.0; al = Vector3(p.x, 0, p.z).lerp(Vector3(_centro().x, 0, _centro().z), 0.55) + Vector3.UP * (_alt0 + 7.5); o = al + lado.rotated(Vector3.UP, -0.18 * _lado) * 22.0; k = 2.0

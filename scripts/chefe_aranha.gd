@@ -228,7 +228,7 @@ func _vagalumes(dt: float, forca: float) -> void:
 	m_vidro.set_shader_parameter("lumes", lu)
 func _luzes(c: Dictionary, dt: float, a: String, k: float) -> void:
 	var p := pose; var lz := clampf(float(c.get("luz", 0.5)), 0.0, 1.0); var solto := 0.0; var some := 0.0; var mur := 0.0
-	if a == "morre": solto = maxf(0.0, k - ESTOURA) / (1.0 - ESTOURA) * 5.2; some = smoothstep(0.90, 1.0, k); mur = smoothstep(0.30, 0.62, k); lz = maxf(lz * (1.0 - smoothstep(0.0, 0.10, k)), smoothstep(0.10, ESTOURA, k) * (0.8 + 0.35 * sin(k * 80.0) * (1.0 - smoothstep(0.32, 0.42, k))))
+	if a == "morre": solto = maxf(0.0, k - ESTOURA) / (1.0 - ESTOURA) * 5.2; mur = smoothstep(0.30, 0.62, k); lz = maxf(lz * (1.0 - smoothstep(0.0, 0.10, k)), smoothstep(0.10, ESTOURA, k) * (0.8 + 0.35 * sin(k * 80.0) * (1.0 - smoothstep(0.32, 0.42, k))))
 	brilho = lerpf(brilho, clampf(lz + p[ACE] * 0.70, 0.0, 1.6), 1.0 if pri else 1.0 - exp(-dt * 9.0)); chaga = lerpf(chaga, clampf((1.0 - float(c.get("vida", 1.0))) * 0.42 - 0.06, 0.0, 0.36), 1.0 if pri else 1.0 - exp(-dt * 4.0)); var rac := chaga
 	if a == "morre": rac = maxf(chaga, smoothstep(RACHA - 0.04, ESTOURA - 0.01, k))
 	if solto <= 0.0: _vagalumes(dt, brilho)
@@ -253,7 +253,7 @@ func _luzes(c: Dictionary, dt: float, a: String, k: float) -> void:
 			m_fio.set_shader_parameter("para", an); m_fio.set_shader_parameter("ate", 1.0); m_fio.set_shader_parameter("largo", 0.075); m_fio.set_shader_parameter("treme", 0.10); m_fio.set_shader_parameter("forca", pen)
 		else: m_fio.set_shader_parameter("para", c.get("alvo", fi)); m_fio.set_shader_parameter("ate", clampf(ti / 0.05, 0.0, 1.0)); m_fio.set_shader_parameter("largo", 0.16); m_fio.set_shader_parameter("treme", 0.5); m_fio.set_shader_parameter("forca", 1.0 - smoothstep(0.05, 0.12, ti))
 	# o enxame
-	enxame.visible = solto > 0.0
+	enxame.visible = solto > 0.0 and k < 0.99
 	if solto > 0.0:
 		if not estourou: estourou = true; enxame.global_transform = Transform3D(Basis.IDENTITY, ab.origin); tranco = 1.0
 		m_enxame.set_shader_parameter("solto", solto); m_enxame.set_shader_parameter("alvo", (c.get("alvo", global_position) as Vector3) - enxame.global_position)

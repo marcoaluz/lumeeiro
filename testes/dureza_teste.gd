@@ -1,7 +1,7 @@
 extends SceneTree
 ## O quanto cada chefe é difícil: o robô luta com três mãos (iniciante 0.35, médio 0.6, bom 0.85) nas três dificuldades, com a evolução que se teria ali.
 ## godot --headless -s testes/dureza_teste.gd -- chefe=louva [dif=0,1,2] [n=2] [estilo=farol] [golpe=nenhum|raio|abalo|trovao|enxame]
-const MUNDO := {"louva": 0, "lacraia": 0, "sapo": 1, "teiu": 2, "aranha": 3, "mariposa": 4, "breu": 5}
+const MUNDO := {"louva": 0, "lacraia": 0, "urutau": 0, "sapo": 1, "teiu": 2, "aranha": 3, "mariposa": 4, "breu": 5}
 const PAC := ["faisca", "chifre", "lanterna", "asa", "carapaca", "nova", "leque", "escudo", "companheira", "faisca", "vento", "folego", "chifre", "perfura", "eco", "carapaca", "lanterna"]
 func _init() -> void:
 	var a := {"chefe": "louva", "dif": "0,1,2", "n": "2", "estilo": "", "per": "0.35,0.6,0.85"}; for x in OS.get_cmdline_user_args(): a[x.get_slice("=", 0)] = x.get_slice("=", 1)
@@ -14,9 +14,12 @@ func _init() -> void:
 			if m > 0: var t3 := _pac(m); (n as Fase).herda(t3, {"ambar": 380 * m, "mudas": m})
 			else: for q in (1 if tp == "louva" else 3): n._aplica(PAC[q])
 			if m == 0: n.ambar = 70 if tp == "louva" else 190
-			n.compra_auto(); var k0 := {"louva": 2, "lacraia": 4}.get(tp, n.nf) as int; for k in k0: n.acesas[k] = true; n.abert[k] = 1.0
-			n.flor = 0; n.h.pos = n.chao(Mapa.FLORES[0] + Vector2(12, 12), 6.0) if m == 0 else (n as Fase).arena(9.0) + Vector3(0, 0, 26); n._recalcula(); n.h.vida = n.h.vida_max; n.h.lume = n.h.lume_max; n._comeca_chefe(tp); var t := 0
-			while t < 60 * 420 and n.chefe != null and n.chefe.acao != "morre" and n.etapa == Noite.Etapa.CHEFE:
+			n.compra_auto(); var k0 := {"louva": 2, "lacraia": 4}.get(tp, n.nf) as int; if tp == "urutau": n._aplica(PAC[3])
+			for k in k0: n.acesas[k] = true; n.abert[k] = 1.0
+			n.flor = 0; n.h.pos = n.chao(Mapa.FLORES[0] + Vector2(12, 12), 6.0) if m == 0 else (n as Fase).arena(9.0) + Vector3(0, 0, 26); n._recalcula(); n.h.vida = n.h.vida_max; n.h.lume = n.h.lume_max; var t := 0
+			if tp != "urutau": n._comeca_chefe(tp)
+			else: n.etapa = Noite.Etapa.FINAL; n.flor = -1; n.h.pos = n.chao(Vector2(0, 86), 8.0); n._nasce_urutau() # até ele fugir para o alto
+			while t < 60 * 420 and n.chefe != null and n.chefe.acao != "morre" and n.etapa in [Noite.Etapa.CHEFE, Noite.Etapa.FINAL]:
 				t += 1; var v: float = n.h.vida; n.passo(Robo.joga(n, float(p))); perdeu += maxf(0.0, v - float(n.h.vida)) / n.h.vida_max
 				for e: Array in n.ev: esq += int(e[0] == "esquiva"); golpes += int(e[0] == "dano")
 			tempo += t / 60.0; if n.etapa == Noite.Etapa.MORTO: caiu += 1; resta += n.chefe.vida / n.chefe.vida_max

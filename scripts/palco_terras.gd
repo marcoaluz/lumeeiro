@@ -96,7 +96,7 @@ func painel(mk: Array) -> Array:
 	if n.etapa == E.CHEFE and n.chefe != null and n.chefe.acao == "devora": var qd: Dictionary = J._tela(n.objetivo()); qd.tipo = "flor"; qd.k = n.chefe.k; mk.append(qd)
 	if n.pode_entregar() or n.entrega > 0.0 and n.etapa == E.LUME: it = "Segure para dar a luz à Flor-Mãe"; ik = n.entrega
 	if n.chefe != null:
-		var c: Dictionary = n.chefe; var ate: float = {"salto": 0.86, "bote": 0.6, "lingua": 0.45, "nada": 1.0, "sob": 1.0, "fio": 0.93, "rabada": 0.42, "rasante": 0.3, "garra": 0.44, "ferrao": 0.54, "varre": 0.4, "cai": 0.86}.get(c.acao, 0.0); if c.acao == "corre" and c.get("modo", 0) == 1: ate = 0.28
+		var c: Dictionary = n.chefe; var ate: float = {"salto": 0.86, "bote": 0.6, "lingua": 0.45, "jorro": 0.30, "sopro": 0.36, "nada": 1.0, "sob": 1.0, "fio": 0.93, "rabada": 0.42, "rasante": 0.3, "garra": 0.44, "ferrao": 0.54, "varre": 0.4, "cai": 0.86}.get(c.acao, 0.0); if c.acao == "corre" and c.get("modo", 0) == 1: ate = 0.28
 		if ate > 0.0 and c.k <= ate: var q: Dictionary = J._tela(c.pts[0] if not c.pts.is_empty() and c.acao != "sob" else (c.pos as Vector3) + Vector3.UP * 4.0); q.tipo = "perigo"; q.k = clampf(c.k / ate, 0, 1); mk.append(q)
 	if n.u.get("passo", "") in ["tocaia", "bote", "sente"]: var q: Dictionary = J._tela(n.u.pos); q.tipo = "perigo"; q.k = n.u.k if n.u.passo != "sente" else n.exposto; mk.append(q)
 	return [ob, it, ik]

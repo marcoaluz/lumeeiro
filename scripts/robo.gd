@@ -40,6 +40,7 @@ static func _joga(n: Noite, pericia: float) -> Dictionary:
 		i.mover = _livre(n, m.normalized()); i.nova = h.lume > 62 and (n.bichos.filter(func(b: Dictionary) -> bool: return b.pos.distance_to(h.pos) < 12).size() >= 3 or (alvo.tipo == "chefe" and l < 12))
 		var perigo: bool = alvo.acao in ["prepara"] and alvo.get("k", 0.0) > 0.8 and l < 20
 		if alvo.tipo == "chefe" and not n is Fase: var c: Dictionary = n.chefe; perigo = (c.acao == "golpe" and c.k > 0.36 and c.k < 0.5 and l < 15) or (c.acao == "gira" and c.k > 0.36 and c.k < 0.7 and l < 15) or (c.acao == "bote" and c.k > 0.38 and c.k < 0.6 and l < 34) or (c.acao == "salto" and c.k > 0.72 and c.k < 0.9 and c.pos.distance_to(h.pos) < 14) or (c.acao == "mergulha" and c.k > 0.74 and c.k < 0.95) or (c.tipo == "lacraia" and l < 5 and not c.abertura)
+		if alvo.tipo == "chefe" and not n is Fase and _novos(n, i, pericia): return i
 		if alvo.tipo == "chefe" and _distraido(n, pericia): perigo = false
 		if h.inv_cd <= 0:
 			if perigo and pericia > 0.4: i.investir = true; i.mover = (tang - d.normalized() * 0.4 + Vector3.UP * 0.3).normalized()
@@ -60,6 +61,23 @@ static func _joga(n: Noite, pericia: float) -> Dictionary:
 	var rota: PackedVector3Array = m.rota
 	while m.k < rota.size() - 1 and h.pos.distance_to(rota[m.k]) < 3.4: m.k += 1
 	var d: Vector3 = (rota[m.k] if m.k < rota.size() else o) - h.pos; i.mover = d.normalized() * minf(1.0, d.length() * 0.4); i.mira = d.normalized() if d.length() > 0.5 else h.mira; return i
+## os golpes novos da mata: espinhos, bola, gosma e guincho. Devolve true quando a decisão já está tomada
+static func _novos(n: Noite, i: Dictionary, pericia: float) -> bool:
+	var h: Dictionary = n.h; var p: Vector3 = h.pos; var c: Dictionary = n.chefe; if _distraido(n, pericia): return false
+	for g in n.gosmas: # poça no caminho: contorna; grande demais: estoura de longe
+		var d: Vector3 = p - g.pos; if g.acao == "morre": continue
+		if d.length() < float(g.r) + 3.0: i.mover = _livre(n, (d.normalized() + Vector3.UP * 0.4).normalized()); return true
+		if g.r > 2.4 and d.length() < 26.0 and pericia > 0.4 and h.lume > 20 and c.acao != "bola": i.mira = ((g.pos as Vector3) + Vector3.UP * float(g.r) * 0.45 - p).normalized(); i.atirar = true
+	match String(c.acao):
+		"espinho":
+			for t in n.tiros: if t.tipo == "espinho" and (t.pos as Vector3).distance_to(p) < 13.0 and h.inv_cd <= 0 and pericia > 0.4: i.investir = true; i.mover = (t.vel as Vector3).normalized().cross(Vector3.UP).normalized(); return true
+		"bola":
+			var d: Vector3 = p - c.centro; var fora := d.normalized(); if d.length() < 11.0 and h.inv_cd <= 0 and pericia > 0.4 and c.recuo <= 0.0: i.investir = true; i.mover = (fora.cross(Vector3.UP).normalized() + fora * 0.2).normalized(); return true
+			if d.length() < 20.0: i.mover = _livre(n, (fora + fora.cross(Vector3.UP).normalized() * 0.9).normalized()); return true
+		"guincho":
+			var d: Vector3 = p - c.pos; if d.length() < Ataques.RAIO_GUINCHO + 2.0: i.mover = _livre(n, d.normalized()); if c.k > Ataques.GUINCHO - 0.10 and c.k < Ataques.GUINCHO and h.inv_cd <= 0 and pericia > 0.4: i.investir = true
+			return true
+	return false
 ## gente erra: parte dos golpes do chefe ele nem percebe, tanto mais quanto menor a perícia (o mesmo golpe dá sempre a mesma resposta)
 static func _distraido(n: Noite, pericia: float) -> bool:
 	return n.chefe != null and fmod(absf(sin(roundf((float(n.h.t) - float(n.chefe.t)) * 4.0) * 12.9898)) * 437.585, 1.0) > pericia + 0.12
@@ -103,12 +121,14 @@ static func _terras(n: Fase, i: Dictionary, pericia: float) -> bool:
 	match String(c.tipo):
 		"sapo":
 			if c.acao == "lingua" and c.k > 0.40 and c.k < 0.52: da = lado
+			if c.acao == "jorro" and c.k > 0.24 and c.k < 0.86: foge = true; fora = lado; if c.get("feixe") != null and Ataques.seg(p, c.feixe.de, c.feixe.ate) < 5.0: da = lado
 			if c.acao == "nada" or c.acao == "surge" and c.get("baixo", false) and c.k < 0.5: foge = dh < 14.0
 			if c.acao == "salto" and p.distance_to(c.para) < 13.0: foge = true
 		"teiu":
 			var cab: Vector3 = c.pts[0]; var dc := p - cab
 			if c.acao == "corre" and c.modo == 1 and c.k > 0.25 and dc.length() < 14.0: da = Vector3(-c.dir.z, 0.8, c.dir.x).normalized()
 			if c.acao == "bote" and c.k > 0.34 and c.k < 0.46 and dc.length() < 18.0: da = lado
+			if c.acao == "sopro": fora = (lado + Vector3.DOWN * 0.8).normalized(); foge = true; if c.k > 0.34 and c.k < 0.6 and dc.length() < 46.0: da = lado
 			if c.acao == "rabada" and dh < 30.0: foge = true; fora = (fora + Vector3.UP * (1.0 if not c.get("alta", false) else -0.2)).normalized()
 			if c.acao in ["sob", "cava"] or c.acao == "irrompe" and c.k < 0.45: foge = dh < 15.0
 			for q: Vector3 in c.solta: if q.distance_to(p) < 5.0: foge = true; fora = (p - q + Vector3.UP * 2.0).normalized()
@@ -120,6 +140,8 @@ static func _terras(n: Fase, i: Dictionary, pericia: float) -> bool:
 				var o := n.objetivo(); var m: Dictionary = n.robo; i.mover = _livre(n, (o - p).normalized()); i.mira = (o - p).normalized(); i.investir = h.inv_cd <= 0 and dh > 30.0; i.atirar = dh < 40.0; return true
 			if (c.luz < 0.55 or c.acao == "devora") and h.lume > n.custo_nova() + 4.0 and h.nova_cd <= 0 and dh < 26.0: i.nova = true
 			if c.acao == "ferrao" and c.k > 0.34 and c.k < 0.6 and Vector2(p.x - c.ponta.x, p.z - c.ponta.z).length() < 8.0: da = Vector3(p.x - c.ponta.x, 0.2, p.z - c.ponta.z).normalized(); foge = true; fora = da
+			if c.acao == "laser": i.mover = _livre(n, lado); i.mira = -fora; i.atirar = c.luz > 0.2; i.apagar = not h.aceso; if c.get("feixe") != null and c.feixe.tipo == "mira" and c.feixe.forca > 0.9 and h.inv_cd <= 0 and pericia > 0.4 and not _distraido(n, pericia): i.investir = true; i.mover = lado * (1.0 if c.saiu % 2 == 0 else -1.0)
+			if c.acao == "laser": return true
 			if c.acao == "garra" and c.k > 0.30 and c.k < 0.46 and dh < 18.0: da = (fora + Vector3.UP).normalized()
 			if c.acao == "varre" and c.k < 0.74 and dh < 21.0: i.mover = Vector3.UP; i.mira = -fora; i.atirar = true; return true
 			if c.acao == "corre" and c.k > 0.24 and dh < 20.0: da = (lado + Vector3.UP * 0.7).normalized()

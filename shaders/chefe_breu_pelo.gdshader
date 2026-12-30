@@ -10,7 +10,7 @@ void vertex() {
 	VERTEX = p + nrm(cross(d, v)) * lar * sign(UV2.x); v_w = (MODEL_MATRIX * vec4(p, 1.0)).xyz; v_nw = mat3(MODEL_MATRIX) * NORMAL; NORMAL = nrm(NORMAL + nrm(v) * 0.25); }
 void fragment() {
 	if (!IN_SHADOW_PASS && colado(VERTEX, FRAGCOORD.xy)) discard;
-	if (poeira(max(some, smoothstep(0.35, 0.85, morte)), FRAGCOORD.xy, v_c)) discard;
+	if (poeira(max(some, 0.35 * smoothstep(0.35, 0.85, morte)), FRAGCOORD.xy, v_c)) discard;
 	vec2 ch = chega(v_w, nrm(v_nw), 0.6); float vel = potz(1.0 - clamp(abs(dot(NORMAL, nrm(VIEW))), 0.0, 1.0), 2.0); ALBEDO = COLOR.rgb * mix(0.25, 1.0, v_t) * (1.0 - some); ROUGHNESS = 0.7; SPECULAR = 0.25; AO = mix(0.4, 1.0, v_t) * COLOR.a;
 	EMISSION = vec3(0.02, 0.30, 0.38) * ch.x * ch.y * (0.05 + 0.35 * vel) * v_t * (1.0 - some) + vec3(0.6, 0.9, 1.0) * pisca * 0.2 * v_t;
 	ALBEDO = clamp(ALBEDO, vec3(0.0), vec3(1.0)); EMISSION = clamp(EMISSION, vec3(0.0), vec3(60.0)); ROUGHNESS = clamp(ROUGHNESS, 0.08, 1.0); // LIMPA: nada inválido, negativo ou estourado sai daqui

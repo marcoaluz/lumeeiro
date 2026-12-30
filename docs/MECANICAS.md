@@ -218,14 +218,34 @@ Vida e dano no normal, antes do aperto de cada terra.
 
 | Chefe | Vida | Ataques | A abertura |
 |---|---|---|---|
-| **Louva-a-Deus** | 1.500 | golpe de patas, giro em volta, salto, some e reaparece, chama mutucas | depois do giro, do salto e do último golpe |
-| **Lacraia** | 2.300 | corre em volta, cospe gosma, dá bote, se enrola na flor e chama vespas | enquanto cospe, e quando o bote erra e as pinças cravam no chão |
-| **Urutau** | 2.300 | grita, voa em círculo, mergulha; na segunda fase pousa e procura com os olhos | depois do mergulho, ou acertar os olhos sem ser visto |
-| **Sapo-Boi** | 7.100 | língua que puxa, salto com onda, bote por baixo d'água, chama enxame | o papo cheio: investida nele no coaxo |
-| **Teiú** | 10.900 | arrancada, bote, rabada, cava e irrompe; perde a cauda, que continua lutando | depois de irromper, ou enquanto toma sol. Se ninguém incomodar, volta em brasa |
-| **A Tecelã** | 14.500 | botes em sequência, teia, despenca do teto, solta aranhinhas | quando dança e a lanterna de vidro acende |
-| **Mariposa Imperatriz** | 16.700 | rasante, pó, raios, hipnose, bebe a luz | apagar a lanterna enquanto ela bebe; clarão ou investida nos olhos |
-| **Breu** | 30.200 | pinças, ferrão, varrida de cauda, corrida, some e cai do alto, onda que apaga a lanterna, come as lanternas da casa | o ferrão que erra fica preso; a corrida que bate na parede; clarão enquanto ele come |
+| **Louva-a-Deus** | 1.900 | golpe de patas, giro em volta, salto, some e reaparece, chama mutucas, **espinhos das garras** | depois do giro, do salto, do último golpe e da última leva de espinhos |
+| **Lacraia** | 3.300 | corre em volta, cospe gosma que fica no chão, dá bote, se enrola na flor e chama vespas, **vira bola** | enquanto cospe, quando o bote erra e as pinças cravam no chão, e quando a bola para |
+| **Urutau** | 3.000 | voa em círculo, mergulha rápido, **grito que deixa tonto**; na segunda fase pousa e procura com os olhos | depois do mergulho, ou acertar os olhos sem ser visto |
+| **Sapo-Boi** | 7.140 | língua rápida que puxa, em sequência, salto com onda, bote por baixo d'água, chama enxame, **jato de água** | o papo cheio: investida nele no coaxo; e o fôlego depois do jato |
+| **Teiú** | 10.900 | arrancada, bote, rabada, cava e irrompe, **sopro que derruba**; perde a cauda, que continua lutando | depois de irromper, ou enquanto toma sol. Se ninguém incomodar, volta em brasa |
+| **A Tecelã** | 17.600 | botes em sequência, teia, despenca do teto, solta aranhinhas | quando dança e a lanterna de vidro acende |
+| **Mariposa Imperatriz** | 21.000 | rasante, pó, raios, hipnose, bebe a luz | apagar a lanterna enquanto ela bebe; clarão ou investida nos olhos |
+| **Breu** | 33.750 | pinças, ferrão, varrida de cauda, corrida, some e cai do alto, **luz do ferrão**, onda que apaga a lanterna, come as lanternas da casa | o ferrão que erra fica preso; a corrida que bate na parede; clarão enquanto ele come; o descanso depois do último tiro |
+
+### Os golpes contra quem só voa alto
+
+Ficar parado lá em cima não é mais lugar seguro.
+
+| Golpe | Quando vem | O que faz | Como escapar |
+|---|---|---|---|
+| **Espinhos** (Louva-a-Deus) | besouro alto ou longe | três levas de três espinhos, mais uma leva a cada fase; 14 de dano cada | sair da linha a cada leva; no fim ele fica tonto 1,6 s |
+| **Bola** (Lacraia) | 2,6 s voando alto, e de vez em quando | enrola e persegue rolando, no chão e no ar, por 6,4 s; 24 de dano. Da segunda fase em diante, pinga gosma | ela vira devagar: espere chegar perto e mude de lado. No fim fica aberta 2,3 s |
+| **Gosma** (Lacraia) | toda vez que ela cospe | a poça fica e **cresce** até 4,2 m. Encostou, estoura: de 12 a 26 de dano, e deixa lento | estourar de longe com fagulhas, clarão ou golpe especial. Estourar perto dela machuca ela |
+| **Grito** (Urutau) | a cada três ataques | círculo de 24 m. Quem está dentro fica **tonto 1,7 s**, sem atacar nem investir, e ele mergulha em cima na hora | sair do círculo antes do grito, ou investir no instante dele |
+| **Jato de água** (Sapo-Boi) | a cada quatro ataques, ou besouro alto | jato que acompanha o voo; 20 de dano e empurra | voar de lado sem parar |
+| **Sopro** (Teiú) | 2 s voando alto | rajada de ar até 48 m; 15 de dano, joga no chão e **prende perto dele por 1,6 s**, com uma arrancada em seguida | descer antes, ou sair do cone |
+| **Luz do ferrão** (Breu) | a cada cinco ataques, ou besouro alto | carrega e atira **três ou cinco vezes** (sorteado); 30 de dano por tiro | o risco vermelho é a mira: quando ele trava, saia da linha |
+
+Os números são do Normal, antes do peso de cada chefe.
+
+### Os vencidos ficam
+
+Chefe derrotado não some: cai, morre e fica deitado onde caiu, até o fim da fase. Continua lá depois de salvar e voltar. Encostar nele não machuca.
 
 O **Breu** quase não sente nada no escuro. De perto a lanterna o mostra; de longe, só o clarão.
 
@@ -240,7 +260,7 @@ Ferido, o Urutau persegue o besouro Árvore-Mãe acima. Subir solto é lento; co
 | Normal | inteiro | 100% | 100% | normal |
 | Difícil | 155% | 130% | 135% / 132% | menor |
 
-Cada chefe bate mais forte e prepara mais depressa que o anterior.
+Os chefes já começam duros: o Louva-a-Deus luta com metade do aperto máximo, e daí para a frente cada um protege mais o corpo e prepara mais depressa.
 
 ## 13. A guia
 

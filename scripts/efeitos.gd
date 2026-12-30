@@ -96,6 +96,9 @@ func projeteis(lista: Array, dt: float) -> void:
 				if na < 230: a.set_instance_transform(na, Transform3D(bs, pos)); a.set_instance_color(na, Color(1, 0.18, 0.018, 0.55)); a.set_instance_custom_data(na, Color(0.62, 1.9, 0, s)); na += 1
 				if _q > 0 and randf() < dt * 60.0 * 0.7: _rastro.emit_particle(Transform3D(Basis.IDENTITY, pos + Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5) * 0.5), v * 0.15, Color(1.3, 0.33, 0.045, 1), Color.WHITE, GPUParticles3D.EMIT_FLAG_POSITION | GPUParticles3D.EMIT_FLAG_VELOCITY | GPUParticles3D.EMIT_FLAG_COLOR)
 				perto.append([pos.distance_squared_to(cp) * 0.5, pos, Color(1, 0.27, 0.041), 4.5, 9.0])
+			"espinho": # comprido e fino, com um risco verde atrás
+				if nb < 120: b.set_instance_transform(nb, Transform3D(bs.scaled_local(Vector3(0.34, 0.34, 1.7)), pos)); b.set_instance_custom_data(nb, Color(2, s, 0, 0)); b.set_instance_color(nb, Color.WHITE); nb += 1
+				if na < 230: a.set_instance_transform(na, Transform3D(bs, pos - z * 0.8)); a.set_instance_color(na, Color(0.62, 1.0, 0.25, 0.9)); a.set_instance_custom_data(na, Color(0.16, 3.6, 0, s)); na += 1
 			"farpa":
 				if nb < 120: b.set_instance_transform(nb, Transform3D(bs.scaled_local(Vector3.ONE * 0.36), pos)); b.set_instance_custom_data(nb, Color(2, s, 0, 0)); b.set_instance_color(nb, Color.WHITE); nb += 1
 				if na < 230: a.set_instance_transform(na, Transform3D(bs, pos)); a.set_instance_color(na, Color(1, 0.31, 0.054, 0.35)); a.set_instance_custom_data(na, Color(0.07, 1.4, 0, s)); na += 1

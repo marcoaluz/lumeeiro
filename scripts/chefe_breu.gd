@@ -7,7 +7,7 @@ const ALTO_SURGE := 44.0   # de que altura ele desce em `surge` (o modelo faz o 
 const ALCANCE := 26.0      # até onde o ferrão chega sem esticar feio, a partir de c.pos
 const RAIO_ANEL := 48.0    # raio final do anel de breu de `apaga`, se a regra não mandar c.anel
 enum { ALT, REC, LAD, PIT, ROL, GUI, ARQ, LAT, TRE, QUE, OLH, RIG, VIV, ERG, TC, TY = TC + 6, TB, BD, BE = BD + 8, NP = BE + 8 }
-const MIST := {"surge": 0.01, "espera": 0.55, "anda": 0.5, "garra": 0.16, "ferrao": 0.22, "preso": 0.12, "varre": 0.25, "corre": 0.30, "cospe": 0.35, "apaga": 0.40, "some": 0.35, "cai": 0.10, "devora": 0.60, "atordoado": 0.45, "preso_luz": 0.30, "morre": 0.45}
+const MIST := {"surge": 0.01, "espera": 0.55, "anda": 0.5, "garra": 0.16, "ferrao": 0.22, "preso": 0.12, "varre": 0.25, "corre": 0.30, "cospe": 0.35, "laser": 0.35, "apaga": 0.40, "some": 0.35, "cai": 0.10, "devora": 0.60, "atordoado": 0.45, "preso_luz": 0.30, "morre": 0.45}
 # pontas das patas em repouso, lado direito (y = superfície), e para onde cada quadril aponta
 const CASA := [Vector3(9.5, 0, -16.0), Vector3(13.0, 0, -9.4), Vector3(14.4, 0, -1.0), Vector3(12.4, 0, 8.6)]
 const RUMO := [Vector3(0.66, 0.12, -0.74), Vector3(0.93, 0.12, -0.34), Vector3(0.98, 0.12, 0.16), Vector3(0.78, 0.12, 0.62)]
@@ -121,6 +121,10 @@ func _alvos(a: String, k: float, c: Dictionary) -> void:
 			for q: float in [0.36, 0.50, 0.64, 0.78]: gol = maxf(gol, smoothstep(q - 0.03, q, k) * exp(-maxf(k - q, 0.0) * 26.0))
 			_p({ALT: -1.5 * e - 0.6 * gol, PIT: 0.16 * e, ARQ: 0.12 * e, TRE: 0.35 * _pulso(k, 0.16, 0.30, 0.34, 0.36) + 0.5 * gol, OLH: 0.7 * e, QUE: 0.4, RIG: 0.4 * e, VIV: 1.0 - 0.8 * e}); _ms(M_GUARDA, M_ABERTA, 0.65 * e)
 			for i in 6: alvo[TC + i] = deg_to_rad(lerpf(C_REI[i], C_ALTA[i] + (6.0 if i > 3 else -5.0) * gol, e))
+		"laser": # a cauda se ergue inteira e fica dura; cada tiro dá um coice
+			var e := smoothstep(0.0, 0.10, k) * (1.0 - smoothstep(0.95, 1.0, k)); var fx: Variant = c.get("feixe"); var coice := 0.0; if fx != null: coice = float(fx.forca) if fx.tipo == "laser" else 0.0
+			_p({ALT: -1.3 * e - 0.7 * coice, PIT: 0.10 * e + 0.05 * coice, REC: 1.3 * coice, ARQ: 0.10 * e, TRE: 0.25 * e + 0.8 * coice, OLH: e, QUE: 0.6, RIG: 0.7 * e, VIV: 1.0 - 0.9 * e}); _ms(M_GUARDA, M_CHAO, 0.55 * e)
+			for i in 6: alvo[TC + i] = deg_to_rad(lerpf(C_REI[i], C_ALTA[i] + (9.0 if i > 3 else -4.0) * coice, e))
 		"apaga":
 			var e := smoothstep(0.0, 0.30, k) * (1.0 - smoothstep(0.575, 0.63, k)); var b := _pulso(k, 0.58, 0.62, 0.74, 0.96); var sg := smoothstep(0.15, 0.57, k) * e; _p({ALT: 1.7 * e - 2.2 * b, PIT: 0.34 * e - 0.10 * b, REC: 0.9 * e, ARQ: 0.12 * e, ERG: e, TRE: 0.8 * sg, OLH: maxf(e, b), QUE: 0.8 * e, RIG: 0.5 * maxf(e, b), VIV: 1.0 - 0.8 * e})
 			_ms(M_GUARDA, M_ALTA, e); if b > 0.0: _ms(M_GUARDA, M_CHAO, b)
@@ -330,6 +334,7 @@ func _luzes(c: Dictionary, dt: float, a: String, k: float) -> void:
 		"preso": ve = 0.45 + 0.25 * sin(t * 9.0)
 		"cospe": ve = 0.2 + 1.1 * _pulso(k, 0.05, 0.33, 0.85, 1.0)
 		"varre": ve = 0.35
+		"laser": ve = 0.3 + 1.2 * float(c.get("veneno", 1.0)) * (1.0 - smoothstep(0.93, 1.0, k))
 		"devora": gole = 0.95 - fmod(t * 0.55, 1.0) * 1.1
 		"atordoado": lz = maxf(lz, 0.25)
 		"preso_luz": lz = 1.0; forca = 1.22 + 0.12 * sin(t * 13.0)
