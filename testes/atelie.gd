@@ -1,5 +1,5 @@
 extends Node3D
-## Ateliê de fotos com estados falsos. Args após "--": --saida=/pasta --cams=inicio,mata,flor,tora,arvore,cogumelo,heroi,heroi_costas,mutuca,vespa,bombardeiro,bruxa,louva,lacraia,urutau_tronco,urutau_voo,combate,aberta
+## Ateliê de fotos com estados falsos. Args após "--": --saida=/pasta --cams=inicio,mata,flor,tora,arvore,cogumelo,heroi,heroi_costas,mutuca,vespa,bombardeiro,bruxa,louva,lacraia,urutau_tronco,urutau_voo,combate,aberta,base_ID (o pé de um tronco)
 ## --so=mata|clima|criaturas (monta só o necessário) --prog=0..1 (flores acesas) --ameaca=0..1 --sol=0..1 --qualidade=2 --quadros=6 --acao=golpe --k=0.5 --nome=x --passar=60 (quadros simulados antes)
 var a := {}; var t := 0.0
 func _ready() -> void:
@@ -28,6 +28,18 @@ func _ready() -> void:
 		if solta or c == "combate":
 			for i in (1 if solta else 7): var tp: String = c if solta else ["mutuca", "vespa", "mutuca", "bombardeiro", "bruxa", "mutuca", "vespa"][i]; var m := BichoModelo.criar(tp); add_child(m); vivos.append([m, bicho_falso(tp), hp if solta else hp + dir * (9 + i * 1.7) + Vector3(sin(i * 2.0) * 5, cos(i * 1.7) * 2.5 + 1, 0), dir if solta else -dir])
 			if c == "combate": o = hp + dir * 8; p = hp - dir * 4.6 + Vector3.UP * 1.6
+		if c.begins_with("base_"): # o pé de um tronco ou cogumelo, visto do lado em que o chão é mais baixo: base_165 é o obstáculo de id 165
+			for x: Dictionary in Mapa.obstaculos():
+				if int(x.id) != int(c.get_slice("_", 1)) or not x.t in [Mapa.TRONCO, Mapa.COGUMELO]: continue
+				var pe := Vector2(x.pts[0].x, x.pts[0].z); var rr: float = x.r[0]; var lado := Vector2.RIGHT; var fundo := 1e9
+				for i in 48:
+					var v := Vector2.from_angle(TAU * i / 48.0); var y := Mapa.altura(pe.x + v.x * rr * 1.1, pe.y + v.y * rr * 1.1); if y < fundo: fundo = y; lado = v
+				var b := pe + lado * rr; var l := b
+				for f: float in [1.7, 1.2, 0.8, 0.5]: # não fotografa de dentro do tronco vizinho
+					l = pe + lado * (rr + maxf(3.0, rr * f)) + lado.orthogonal() * rr * 0.5; var livre := true
+					for w: Dictionary in Mapa.obstaculos(): livre = livre and (w.id == x.id or w.t != Mapa.TRONCO or l.distance_to(Vector2(w.pts[0].x, w.pts[0].z)) > float(w.r[0]) + 1.0)
+					if livre: break
+				o = Vector3(b.x, fundo + rr * 0.35, b.y); p = Vector3(l.x, maxf(Mapa.altura(l.x, l.y) + 1.6, fundo + rr * 0.25), l.y); hp = p + (p - o) * 3.0; cam.fov = 62
 		if chefe:
 			var tp := c.get_slice("_", 0); var m := ChefeModelo.criar(tp); add_child(m); var cf := chefe_falso(tp, c); var base: Vector3 = ch.call(Mapa.FLORES[1], 0.0); var d2 := Vector3(-0.5, 0, 1).normalized(); vivos.append([m, cf, base + (Vector3.UP * (18.0 if c == "urutau_voo" else 0.0)), d2]); hp = base + d2 * (30 if tp == "urutau" else 15) + Vector3.UP * 4; dir = -d2; o = base + Vector3.UP * {"louva": 4.5, "lacraia": 2.0, "urutau": 13.0}[tp]; p = hp + d2 * 5 + Vector3(2, 1.5, 0); cam.fov = 58
 			if tp == "lacraia": for i in 26: var an := i * 0.24; cf.pts.append(base + Vector3(cos(an) * (4 + i * 0.28), 0, sin(an) * (4 + i * 0.28))); cf.pts[i].y = Mapa.altura(cf.pts[i].x, cf.pts[i].z) + 1.5 + maxf(0, 3 - i) * 1.3
