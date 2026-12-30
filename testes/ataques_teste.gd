@@ -20,6 +20,14 @@ func _roda(n: Noite, acao: String, seg: float, parado := true) -> Dictionary:
 		n.ev.clear(); r["tonto_max"] = maxf(r.get("tonto_max", 0.0), n.h.tonto); r["prensa_max"] = maxf(r.get("prensa_max", 0.0), n.h.prensa); r["espinhos"] = maxi(r.get("espinhos", 0), n.tiros.filter(func(q: Dictionary) -> bool: return q.tipo == "espinho").size())
 		if n.chefe != null and n.chefe.acao != acao and t > 10 and acao != "": break
 	r["doeu"] = v - n.h.vida; return r
+## voa em volta do chefe a `raio`, sempre na mesma curva, por `seg` segundos
+func _foge(n: Noite, seg: float, raio: float) -> Dictionary:
+	var r := {"caca": false, "longe": 0.0, "doeu": 0.0}; var casa := Vector2(n.chefe.pos.x, n.chefe.pos.z); var v: float = n.h.vida; var a := 0.0
+	for t in int(seg * 60):
+		if n.chefe == null: break
+		a += 17.0 / raio * Noite.DT; var alvo := n.chao(casa + Vector2.from_angle(a) * raio, 16.0); n.h.vel = (alvo - (n.h.pos as Vector3)).limit_length(17.0) if t > 0 else Vector3.ZERO; n.h.pos = (n.h.pos as Vector3) + (n.h.vel as Vector3) * Noite.DT; n.h.lume = n.h.lume_max
+		n.passo(_nada()); n.ev.clear(); r.caca = r.caca or Ataques.cacando(n.chefe); r.longe = maxf(r.longe, Vector2(n.chefe.pos.x, n.chefe.pos.z).distance_to(casa))
+	r.doeu = v - n.h.vida; return r
 func _init() -> void:
 	dados = JSON.parse_string(FileAccess.get_file_as_string("res://data/noite.json"))
 	var n := _luta("louva", 0); n._c_acao("espinho", 2.3); var r := _roda(n, "espinho", 4.0); _diz(int(r.get("louva_espinho", r.espinhos)) >= 3 and r.doeu > 0.0, "louva: tres levas de espinhos, e acertam quem fica parado (%.0f)" % r.doeu); _diz(n.chefe.abertura, "louva: fica aberta depois")
@@ -34,6 +42,17 @@ func _init() -> void:
 	n = _luta("urutau", 0); n.chefe.pos = n.h.pos + Vector3(0, 20, 60); n._c_acao("guincho", 2.1); n.chefe.k = 0.5; n.chefe.t = 1.05; r = _roda(n, "guincho", 3.0); _diz(r.tonto_max <= 0.0, "urutau: fora do circulo, nada")
 	n = _luta("sapo", 1); n._c_acao("jorro", 2.5); r = _roda(n, "jorro", 4.0); _diz(r.doeu > 0.0 and n.chefe.abertura, "sapo: o jato acerta quem fica parado (%.0f) e ele abre a guarda" % r.doeu)
 	n = _luta("teiu", 2); n.h.pos = (n.chefe.pts[0] as Vector3) + (n.chefe.dir as Vector3) * 20.0 + Vector3.UP * 12.0; n._c_acao("sopro", 1.75); r = _roda(n, "sopro", 3.0); _diz(r.doeu > 0.0 and r.prensa_max > 1.0, "teiu: o sopro derruba e prende (%.1f s)" % r.prensa_max)
+	# quem foge para longe: o chefe vai buscar, e volta
+	for q: Array in [["louva", 0], ["lacraia", 0], ["urutau", 0], ["teiu", 2], ["aranha", 3]]:
+		n = _luta(q[0], q[1]); r = _foge(n, 14.0, 50.0); _diz(r.caca and r.longe > 45.0, "%s: persegue quem fica longe (foi a %.0f da arena)" % [q[0], r.longe]); _diz(r.doeu > 0.0, "%s: e alcanca quem voa sempre na mesma curva (%.0f)" % [q[0], r.doeu])
+	n = _luta("louva", 0); n.h.pos = n.chao(Mapa.FLORES[0] + Vector2(24, 0), 12.0); n.chefe.pos = n.chao(Mapa.FLORES[0]); n.chefe.caca = 6.0; var pulou := Ataques.comeca_voo(n, n.chefe, 1.0); r = _roda(n, "salto", 4.0); _diz(pulou and r.doeu > 0.0 and n.chefe.acao == "atordoado" and n.chefe.abertura, "louva: o salto longo pega quem fica parado (%.0f) e deixa ele aberto" % r.doeu)
+	n = _luta("louva", 0); n.h.pos = n.chao(Mapa.FLORES[0] + Vector2(24, 0), 12.0); n.chefe.pos = n.chao(Mapa.FLORES[0]); n.chefe.caca = 6.0; Ataques.comeca_voo(n, n.chefe, 1.0); var antes: float = n.h.vida
+	for i in 200:
+		if n.chefe.acao != "salto": break
+		if n.chefe.k > Ataques.VOO_TRAVA: n.h.pos += Vector3(0, 0, 17.0 * Noite.DT) # virou depois que ele travou o ponto
+		n.passo(_nada()); n.ev.clear()
+	_diz(n.h.vida >= antes, "louva: e erra quem muda de direcao na hora")
+	n = _luta("louva", 0); var tf := {"pos": n.h.pos + Vector3(40, 0, 0)}; var tl := {"pos": n.h.pos + Vector3(75, 0, 0)}; _diz(is_equal_approx(n._chega(tf), 1.0) and n._chega(tl) < 0.35, "fagulha: inteira ate 45, fraca de muito longe (%.2f)" % n._chega(tl)); n.estilo = "farol"; _diz(is_equal_approx(n._chega(tl), 1.0), "fagulha: o Farol continua acertando de longe")
 	var viu := {}
 	for k in 12: n = _luta("breu", 5); n._rg.seed = k * 77 + 1; n.chefe.pos = (n as Fase).arena(); Ataques.comeca_laser(n as Fase, n.chefe, 1.0); var quer: int = n.chefe.rajada; if k < 3: r = _roda(n, "laser", 7.0); _diz(int(r.get("breu_laser", 0)) == quer and r.doeu > 0.0, "breu: carrega e atira %d vezes (%.0f)" % [quer, r.doeu])
 	else: viu[quer] = true

@@ -16,38 +16,72 @@ static func alcance(o: Vector3, d: Vector3, ate: float) -> float:
 	return ate
 static func seg(p: Vector3, a: Vector3, b: Vector3) -> float: var ab := b - a; return p.distance_to(a + ab * clampf((p - a).dot(ab) / maxf(0.001, ab.length_squared()), 0.0, 1.0))
 
-# ---------------------------------------------------------------- louva-a-deus: espinhos das garras
+# ---------------------------------------------------------------- quem foge para longe: a perseguição
+## Ficou a mais de LONGE do chefe por PACIENCIA segundos: ele sai do cercado e vai buscar, por CACA segundos. Depois volta para a arena.
+const LONGE := 26.0; const PACIENCIA: Array[float] = [4.0, 3.0, 2.5]; const CACA := 6.0; const SOLTO := 110.0
+static func vigia(n: Noite, c: Dictionary) -> void:
+	var v := Vector2(n.h.vel.x, n.h.vel.z); var va: Vector2 = c.get("v_ant", v); var w := clampf(va.angle_to(v) / DT, -1.5, 1.5) if v.length() > 5.0 and va.length() > 5.0 else 0.0
+	c["v_ant"] = v; c["curva"] = lerpf(float(c.get("curva", 0.0)), w, 0.08); c["caca"] = maxf(0.0, float(c.get("caca", 0.0)) - DT); var l: float = n._perto_chefe(n.h.pos).distance_to(n.h.pos)
+	c["longe_t"] = float(c.get("longe_t", 0.0)) + DT if l > LONGE and c.caca <= 0.0 else maxf(0.0, float(c.get("longe_t", 0.0)) - DT * 2.0)
+	if c.longe_t > PACIENCIA[n.dific]: c.longe_t = 0.0; c.caca = CACA; c["respostas"] = 0
+static func cacando(c: Dictionary) -> bool: return float(c.get("caca", 0.0)) > 0.0
+## o limite do cercado de cada chefe, maior enquanto ele persegue
+static func cerco(c: Dictionary, raio: float) -> float: return SOLTO if cacando(c) else raio
+## onde a pessoa vai estar daqui a `tv` segundos se continuar fazendo a mesma curva. Mudou de rumo, escapou
+static func adiante(n: Noite, c: Dictionary, tv: float) -> Vector3:
+	var p: Vector3 = (n.h.pos as Vector3) + (n.h.vel as Vector3).rotated(Vector3.UP, -float(c.get("curva", 0.0)) * tv * 0.5) * tv; p.y = maxf(p.y, Mapa.altura(p.x, p.z) + 1.0); return p
+
+# ---------------------------------------------------------------- louva-a-deus: o salto longo e os espinhos das garras
+## o salto longo: agacha, trava o ponto onde a pessoa vai passar, corta o caminho dela no ar e cai um pouco adiante
+const VOO_SAI := 0.18; const VOO_TRAVA := 0.30; const VOO_PEGA := 0.50; const VOO_CAI := 0.86
+static func comeca_voo(n: Noite, c: Dictionary, pr: float) -> bool:
+	if Vector2(n.h.pos.x, n.h.pos.z).distance_to(Mapa.FLORES[n.flor]) > cerco(c, 36.0): return false # só sai do cercado quando está caçando
+	if not Mapa.ve((c.pos as Vector3) + Vector3.UP * 8.0, n.h.pos): return false # tronco no meio: ele não atravessa
+	c["de"] = c.pos; c["voo"] = true; n._c_acao("salto", 2.2 * pr); n._e("louva_ergue", (c.pos as Vector3) + Vector3.UP * 8.0); return true
+static func voo(n: Noite, c: Dictionary) -> void:
+	if c.k < VOO_TRAVA:
+		n._vira(c, 6.0); var m := adiante(n, c, (VOO_PEGA - float(c.k)) * float(c.dur)); var o: Vector3 = c.de; m = o + (m - o).limit_length(SOLTO); var ru := Vector3(m.x - o.x, 0, m.z - o.z).normalized()
+		var fl := Mapa.FLORES[n.flor]; var q := (Vector2(m.x + ru.x * 9.0, m.z + ru.z * 9.0) - fl).limit_length(SOLTO) + fl; q = q.limit_length(Mapa.RAIO - 12.0); var s: Vector3 = Mapa.colide(n.chao(q, 4.0), 3.0)[0]; c["meio"] = m; c["para"] = n.chao(Vector2(s.x, s.z)); if c.k < VOO_SAI: return
+	if not c.has("subiu"): c["subiu"] = true; n._e("louva_salto", c.pos)
+	var u := clampf((float(c.k) - VOO_SAI) / (VOO_CAI - VOO_SAI), 0.0, 1.0); var um := (VOO_PEGA - VOO_SAI) / (VOO_CAI - VOO_SAI); var de: Vector3 = c.de; var m: Vector3 = c.meio; var pa: Vector3 = c.para; var alto := maxf(m.y - 5.0, Mapa.altura(m.x, m.z) + 5.0); var p: Vector3
+	if u < um: var x := u / um; p = de.lerp(m, x); p.y = lerpf(de.y, alto, sin(x * PI * 0.5))
+	else: var x := (u - um) / (1.0 - um); p = m.lerp(pa, x); p.y = lerpf(alto, pa.y, 1.0 - cos(x * PI * 0.5))
+	c.pos = p; var d := Vector3(pa.x - de.x, 0, pa.z - de.z); if d.length() > 1.0: c.dir = (c.dir as Vector3).slerp(d.normalized(), 0.2).normalized() if (c.dir as Vector3).dot(d.normalized()) > -0.9 else d.normalized()
 static func espinho(n: Noite, c: Dictionary) -> void:
 	var f: int = c.fase; var h: Dictionary = n.h; n._vira(c, 4.0); if c.k < 0.34: c["leva"] = 0; return
 	var levas := 2 + f; var q := int((float(c.k) - 0.34) / 0.54 * levas) + 1
 	if q > int(c.leva) and q <= levas:
-		c.leva = q; var s := 1.0 if q % 2 == 0 else -1.0; var b := Basis.looking_at(c.dir, Vector3.UP); var o: Vector3 = (c.pos as Vector3) + b * Vector3(1.9 * s, 8.6, -4.2); var tv := o.distance_to(h.pos) / 62.0; var pre: float = [0.35, 0.65, 0.85][n.dific]; var d: Vector3 = ((h.pos as Vector3) + (h.vel as Vector3) * tv * pre - o).normalized(); n._e("louva_espinho", o, d)
-		for k in 3: n.tiros.append({"id": n._novo(), "tipo": "espinho", "pos": o, "vel": d.rotated(Vector3.UP, (k - 1) * 0.085) * 62.0, "t": 1.7, "dano": 14.0})
-	if c.k >= 1: n._c_acao("atordoado", 1.6); c.abertura = true
+		c.leva = q; var s := 1.0 if q % 2 == 0 else -1.0; var b := Basis.looking_at(c.dir, Vector3.UP); var o: Vector3 = (c.pos as Vector3) + b * Vector3(1.9 * s, 8.6, -4.2); var l: float = o.distance_to(h.pos); var ve := remap(clampf(l, 25.0, 55.0), 25.0, 55.0, 62.0, 84.0); var abre := minf(0.085, 2.3 / maxf(1.0, l)); var d: Vector3 = ((adiante(n, c, o.distance_to(h.pos) / ve) if q % 2 == 1 else (h.pos as Vector3)) - o).normalized() # uma leva onde você vai estar, a outra onde você está
+		n._e("louva_espinho", o, d)
+		for k in 3: n.tiros.append({"id": n._novo(), "tipo": "espinho", "pos": o, "vel": d.rotated(Vector3.UP, (k - 1) * abre) * ve, "t": 105.0 / ve, "dano": 14.0})
+	if c.k >= 1: n._c_acao("atordoado", n._folga(1.6)); c.abertura = true
 
 # ---------------------------------------------------------------- lacraia: a bola e a gosma que fica
 const RAIO_BOLA := 4.2
 static func comeca_bola(n: Noite, c: Dictionary) -> void:
-	var p: Vector3 = c.pts[0]; c["alto_t"] = 0.0; c["rolou"] = c.conta; c["centro"] = Vector3(p.x, maxf(p.y, Mapa.altura(p.x, p.z) + RAIO_BOLA + 0.3), p.z); c["rola"] = 0.0; c["recuo"] = 0.0; c["rumo"] = Vector3(c.dir.x, 0.0, c.dir.z).normalized() if Vector2(c.dir.x, c.dir.z).length() > 0.1 else Vector3.FORWARD; c["pinga"] = 0.0
-	n._c_acao("bola", [5.2, 6.4, 7.4][n.dific]); n._e("lacraia_bola", c.centro)
+	var p: Vector3 = c.pts[0]; c["alto_t"] = 0.0; c["rolou"] = c.conta; c["centro"] = Vector3(p.x, maxf(p.y, Mapa.altura(p.x, p.z) + RAIO_BOLA + 0.3), p.z); c["rola"] = 0.0; c["recuo"] = 0.0; c["rumo"] = Vector3(c.dir.x, 0.0, c.dir.z).normalized() if Vector2(c.dir.x, c.dir.z).length() > 0.1 else Vector3.FORWARD; c["pinga"] = 0.0; c["fora"] = cacando(c)
+	var ro: float = [5.2, 6.4, 7.4][n.dific]; var en: float = ro * 0.15 * (1.7 if n.dific == 1 and n._ensina() else 1.0) # no Cavaleiro, com você perto, ela demora mais para se enrolar
+	n._c_acao("bola", ro * 0.85 + en); c["enrolou"] = en / (ro * 0.85 + en); n._e("lacraia_bola", c.centro)
 static func bola(n: Noite, c: Dictionary) -> void:
 	var h: Dictionary = n.h; var f: int = c.fase; var o: Vector3 = c.centro; var ru: Vector3 = c.rumo; var d: Vector3 = (h.pos as Vector3) - o; var vel := 0.0; c.recuo = maxf(0.0, float(c.recuo) - DT)
-	if c.k > 0.15: # enrolou: sai girando, no chão e no ar, e vira devagar, para dar tempo de sair da frente
-		vel = ([18.0, 22.0, 24.0][n.dific] + 2.5 * f) * smoothstep(0.15, 0.24, float(c.k)); var quer := d.normalized() if c.recuo <= 0.0 else ru
+	var en: float = c.enrolou; if cacando(c) or d.length() > 30.0 and c.k < en: c["fora"] = true # fugiu no meio do giro: ela sai do cercado atrás
+	if c.k > en: # enrolou: sai girando, no chão e no ar, e vira devagar, para dar tempo de sair da frente
+		vel = ([18.0, 22.0, 24.0][n.dific] + 2.5 * f) * smoothstep(en, en + 0.09, float(c.k)) * (1.4 if c.get("fora", false) and d.length() > 16.0 else 1.0); var quer := d.normalized() if c.recuo <= 0.0 else ru
+		if c.recuo <= 0.0 and c.get("fora", false): quer = (adiante(n, c, minf(1.4, d.length() / maxf(8.0, vel))) - o).normalized() # atrás de quem foge, ela corta o caminho
 		ru = ru.slerp(quer, 1.0 - exp(-DT * (1.7 + 0.25 * f))).normalized() if ru.dot(quer) > -0.95 else ru.rotated(Vector3.UP, 0.05).normalized()
 		if c.recuo > 0.0: vel *= 0.7
 		o += ru * vel * DT; var q: Array = Mapa.colide(o, RAIO_BOLA); var nn: Vector3 = q[1]; o = q[0]
 		if nn.length() > 0.01: # bateu: quica
 			nn = nn.normalized(); if ru.dot(nn) < -0.35: n._e("golpe_chao", o - nn * RAIO_BOLA, nn, 0.8); ru = ru.bounce(nn).lerp(d.normalized(), 0.35).normalized()
-		var fl := Mapa.FLORES[n.flor]; var fora := Vector2(o.x, o.z) - fl; if fora.length() > 42.0: fora = fora.normalized() * 42.0; o.x = fl.x + fora.x; o.z = fl.y + fora.y
+		var fl := Mapa.FLORES[n.flor]; var fora := Vector2(o.x, o.z) - fl; fora = fora.limit_length(SOLTO if c.get("fora", false) else 42.0); o.x = fl.x + fora.x; o.z = fl.y + fora.y
 		if o.distance_to(h.pos) < RAIO_BOLA + 1.3 and c.recuo <= 0.0 and (h.imune <= 0.0 or h.esq > 0.0): n.machuca(24, o, 26); ru = -d.normalized() if d.length() > 0.1 else ru; c.recuo = 0.55
 		if f >= 2: c.pinga = float(c.pinga) + DT; if c.pinga > [1.6, 1.15, 0.85][n.dific]: c.pinga = 0.0; n.tiros.append({"id": n._novo(), "tipo": "gosma", "pos": o + Vector3.DOWN * RAIO_BOLA, "vel": Vector3(n._rg.randf_range(-3, 3), 2.0, n._rg.randf_range(-3, 3)), "t": 5.0, "dano": 13.0})
 	c.rumo = ru; c.centro = o; c.dir = ru; c.pos = o; c.rola = float(c.rola) + (4.0 if vel <= 0.0 else vel / RAIO_BOLA * 1.25) * DT
 	var ei := ru.cross(Vector3.UP); ei = ei.normalized() if ei.length() > 0.05 else c.get("eixo", Vector3.RIGHT);
-	c["eixo"] = ((c.get("eixo", ei) as Vector3).slerp(ei, 0.12) if (c.get("eixo", ei) as Vector3).dot(ei) > -0.9 else ei).normalized(); var u := (c.eixo as Vector3).cross(Vector3.UP).normalized(); var v := u.cross(c.eixo).normalized(); var junta := 1.0 if c.k > 0.15 else smoothstep(0.0, 0.15, float(c.k)) * 0.3
+	c["eixo"] = ((c.get("eixo", ei) as Vector3).slerp(ei, 0.12) if (c.get("eixo", ei) as Vector3).dot(ei) > -0.9 else ei).normalized(); var u := (c.eixo as Vector3).cross(Vector3.UP).normalized(); var v := u.cross(c.eixo).normalized(); var junta := 1.0 if c.k > en else smoothstep(0.0, en, float(c.k)) * 0.3
 	for i in 26:
 		var r := RAIO_BOLA if i < 17 else 2.35; var a: float = -c.rola + (i if i < 17 else i - 17) * 1.55 / r + (0.0 if i < 17 else 0.5); var p: Vector3 = o + (u * cos(a) + v * sin(a)) * r + (c.eixo as Vector3) * (0.55 * sin(i * 0.74) if i < 17 else 0.9 * cos(i * 0.9)); c.pts[i] = (c.pts[i] as Vector3).lerp(p, junta)
-	if c.k >= 1: c.erase("eixo"); c.dir = Vector3(ru.x, 0, ru.z).normalized() if Vector2(ru.x, ru.z).length() > 0.1 else Vector3.FORWARD; n._c_acao("atordoado", 2.3); c.abertura = true; n._e("golpe_chao", o, Vector3.UP, 1.3)
+	if c.k >= 1: c.erase("eixo"); c.dir = Vector3(ru.x, 0, ru.z).normalized() if Vector2(ru.x, ru.z).length() > 0.1 else Vector3.FORWARD; n._c_acao("atordoado", n._folga(2.3)); c.abertura = true; n._e("golpe_chao", o, Vector3.UP, 1.3)
 ## cada poça cresce até alguém estourar. Tocou, estourou em cima de você
 const GOSMAS := 16; const GOSMA_MAX := 4.2
 static func gosma_cai(n: Noite, p: Vector3) -> void:
@@ -115,19 +149,32 @@ static func jorro(n: Fase, c: Dictionary) -> void:
 	if c.k >= 1: c.erase("abriu"); n._abre(1.5)
 
 # ---------------------------------------------------------------- teiú: a ventania que derruba
-const BAFO := 48.0
+const BAFO := 48.0; const BAFO_LONGO := 80.0 # atrás de quem foge ele enche mais o peito
 static func ventania(n: Fase, c: Dictionary, cab: Vector3) -> void:
 	var h: Dictionary = n.h; var o := cab + (c.dir as Vector3) * 2.6 + Vector3.UP * 0.4; var d: Vector3 = (h.pos as Vector3) - o
-	if c.k < 0.36: c["mirou"] = d.normalized(); c["feixe"] = null; return
+	if c.k < 0.36: c["mirou"] = d.normalized(); c["feixe"] = null; c["bafo"] = BAFO_LONGO if cacando(c) else BAFO; return
+	var bafo: float = c.bafo
 	var frente: float = (float(c.k) - 0.36) * float(c.dur) * 95.0; if not c.has("abriu"): c["abriu"] = true; n._e("teiu_ventania", o, c.mirou)
-	var m: Vector3 = c.mirou; c.feixe = {"tipo": "ar", "de": o, "ate": o + m * minf(BAFO, frente), "forca": 1.0 - smoothstep(0.80, 1.0, float(c.k))} if c.k < 0.98 else null
-	if not c.fez and frente > d.length() and d.length() < BAFO: # a frente do vento chegou nele
-		c.fez = true; if m.dot(d.normalized()) > cos(deg_to_rad(23.0)) and Mapa.ve(o, h.pos) and n.machuca(15, (h.pos as Vector3) + Vector3.UP * 2.0, 6.0): h["prensa"] = [1.1, 1.6, 2.0][n.dific]; h.inv = 0.0; n._e("derruba", h.pos)
-	if c.k >= 1: c.erase("abriu"); c.feixe = null; n._t_corre(c, 1)
+	var m: Vector3 = c.mirou; c.feixe = {"tipo": "ar", "de": o, "ate": o + m * minf(bafo, frente), "forca": 1.0 - smoothstep(0.80, 1.0, float(c.k))} if c.k < 0.98 else null
+	if not c.fez and frente > d.length() and d.length() < bafo: # a frente do vento chegou nele
+		c.fez = true; if m.dot(d.normalized()) > cos(minf(deg_to_rad(23.0), atan(19.0 / maxf(1.0, d.length())))) and Mapa.ve(o, h.pos) and n.machuca(15, (h.pos as Vector3) + Vector3.UP * 2.0, 6.0): h["prensa"] = [1.1, 1.6, 2.0][n.dific]; h.inv = 0.0; n._e("derruba", h.pos)
+	if c.k >= 1:
+		c.erase("abriu"); c.feixe = null; if bafo > BAFO and h.prensa <= 0.0: n._abre(1.6) # escapou do sopro longo: ele fica sem ar. Quem caiu ainda tem de sair da frente dele
+		else: n._t_corre(c, 1)
 ## enquanto o vento prende, ninguém sobe
 static func prensa(h: Dictionary) -> void:
 	h.prensa = maxf(0.0, float(h.prensa) - DT); if h.inv > 0.0: return
 	h.vel.y = minf(h.vel.y, -34.0) if h.pos.y - Mapa.altura(h.pos.x, h.pos.z) > 2.8 else minf(h.vel.y, 0.6)
+
+# ---------------------------------------------------------------- Tecelã: os fios que descem do teto
+## três levas enquanto ela procura por cima: uma onde você está, outra onde você vai estar. Cada uma estala antes (o sinal é o mesmo da teia do chão)
+static func fios(n: Fase, c: Dictionary) -> void:
+	var q := int(c.k > 0.36) + int(c.k > 0.50) + int(c.k > 0.64); if c.k > 0.28 and not c.has("mirou"): c["mirou"] = true; n._e("aranha_mira", c.pos)
+	if q <= int(c.puls): return
+	c.puls = q; if q == 3: c.erase("mirou")
+	var o: Vector3 = (c.pos as Vector3) + Vector3.DOWN * 4.0; var l := o.distance_to(n.h.pos); var ve := remap(clampf(l, 25.0, 60.0), 25.0, 60.0, 46.0, 72.0); var on: Vector3 = adiante(n, c, l / ve) if q % 2 == 1 else (n.h.pos as Vector3); var d := (on - o).normalized(); n._e("aranha_teia", o)
+	var lado := d.cross(Vector3.UP if absf(d.y) < 0.9 else Vector3.RIGHT).normalized()
+	for s in range(-1, 2): n.tiros.append({"id": n._novo(), "tipo": "teia", "reto": true, "pos": o, "vel": (d + lado * s * minf(0.09, 2.6 / maxf(1.0, l))).normalized() * ve, "t": 110.0 / ve, "dano": 7.0})
 
 # ---------------------------------------------------------------- Breu: a luz do ferrão, três ou cinco tiros
 const CARGA := 0.95; const TIRO := 0.74

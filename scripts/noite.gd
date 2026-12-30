@@ -286,10 +286,10 @@ func _tiros() -> void:
 					_fere(b, dano, t.vel.normalized()); if t.get("furou", []).size() < (tem("perfura") + Besouro.fura(t) if not t.get("lanca", false) else 99): t["furou"] = t.get("furou", []) + [b.id]; t.alvo = null; continue
 					Besouro.bateu(self, t, dano); foi = true; break
 			if not foi and not gosmas.is_empty() and Ataques.tiro_na_gosma(self, t.pos, _fogo() * longe * float(t.get("forca", 1.0))): foi = true
-			if not foi and chefe != null and _dist_chefe(t.pos) < 0.6: _fere_chefe(_fogo() * longe * float(t.get("forca", 1.0)), t.pos); _e("impacto", t.pos, -t.vel.normalized()); Besouro.bateu(self, t, 0.0); foi = true
+			if not foi and chefe != null and _dist_chefe(t.pos) < 0.6: var chega := _chega(t); _fere_chefe(_fogo() * longe * chega * float(t.get("forca", 1.0)), t.pos); _e("impacto", t.pos, -t.vel.normalized(), chega); Besouro.bateu(self, t, 0.0); foi = true
 			if foi: t.t = 0; continue
 		else:
-			if not t.tipo in ["farpa", "ferrao", "espinho"]: t.vel.y -= 15.0 * DT
+			if not t.tipo in ["farpa", "ferrao", "espinho"] and not t.has("reto"): t.vel.y -= 15.0 * DT
 			t.pos += t.vel * DT
 			if t.pos.distance_to(h.pos) < 1.3: _estoura(t); continue
 			if flor >= 0 and etapa == Etapa.ONDAS and t.pos.distance_to(centro_flor()) < 4.0: flor_vida -= 2.6 * [0.6, 1.0, 1.4][dific]; _e("flor_dano", t.pos); _estoura(t); continue
@@ -300,6 +300,8 @@ func _tiros() -> void:
 			if t.t > 0: continue
 			if t.tipo != "fagulha": _estoura(t)
 	for i in range(tiros.size() - 1, -1, -1): if tiros[i].t <= 0: tiros.remove_at(i)
+## a fagulha esfria no caminho: contra chefe, de 45 em diante ela perde força. O Farol queima de longe, é o jeito dele
+func _chega(t: Dictionary) -> float: return 1.0 if estilo == "farol" else lerpf(1.0, 0.3, smoothstep(45.0, 64.0, (t.pos as Vector3).distance_to(h.pos)))
 func _estoura(t: Dictionary) -> void:
 	if t.tipo == "espinho": t.t = 0; _e("espinho_bate", t.pos, -(t.vel as Vector3).normalized()); if h.pos.distance_to(t.pos) < 1.7: machuca(t.dano, (t.pos as Vector3) - (t.vel as Vector3).normalized(), 9.0)
 	if t.tipo == "espinho": return
@@ -514,6 +516,12 @@ func _escorrega(o: Vector3, r: float) -> void:
 const VIDA := {"louva": 1900.0, "lacraia": 3300.0, "urutau": 3000.0}
 ## o peso da mão dos chefes da mata (o das terras está em PESO, fase.gd)
 const MAO := {"louva": 0.75, "lacraia": 1.25, "urutau": 0.82}
+## a mata ensina: no Vaga-lume e no Cavaleiro os três chefes dela avisam mais devagar e ficam abertos por mais tempo
+const AVISO := {"louva": 1.25, "lacraia": 1.35, "urutau": 1.2}; const ABERTO := {"louva": 1.35, "lacraia": 1.55, "urutau": 1.4}
+## a folga é de quem está perto, lutando: quem fica longe só atirando não ganha tempo nenhum
+func _ensina() -> bool: return dific < 2 and h.pos.distance_to(chefe.pos) < Ataques.LONGE + 4.0
+func _aviso(s: float) -> float: return s * float(AVISO[chefe.tipo]) if dific == 1 and (chefe.tipo == "urutau" or _ensina()) else s # ela vem de longe: o mergulho avisa sempre
+func _folga(s: float) -> float: return s * float(ABERTO[chefe.tipo]) if _ensina() else s
 func _comeca_chefe(tipo: String) -> void:
 	corpos = corpos.filter(func(x: Dictionary) -> bool: return x.tipo != tipo); etapa = Etapa.CHEFE; _aviso_chefe = 1.0; flor = maxi(flor, 0); if not acesas[flor]: flor = acesas.rfind(true)
 	var c := chao(Mapa.FLORES[flor] - Vector2(h.pos.x - Mapa.FLORES[flor].x, h.pos.z - Mapa.FLORES[flor].y).normalized() * 18.0); var v: float = VIDA[tipo] * [0.7, 1.0, 1.35][dific]
@@ -549,18 +557,23 @@ func _chefe() -> void:
 		_ao_chao(c)
 		if c.k >= 1: _deita(c); chefe = null; _aviso_chefe = 0; h.vida = h.vida_max; h.lume = h.lume_max; _oferece()
 		return
+	Ataques.vigia(self, c)
 	if c.tipo == "louva": _louva(c)
 	else: _lacraia(c)
 func _vira(c: Dictionary, vel: float) -> void: var d: Vector3 = h.pos - c.pos; d.y = 0; if d.length() > 0.5: d = d.normalized(); c.dir = (c.dir as Vector3).rotated(Vector3.UP, clampf((c.dir as Vector3).signed_angle_to(d, Vector3.UP), -vel * DT, vel * DT)).normalized()
 func _louva(c: Dictionary) -> void:
-	var d: Vector3 = h.pos - c.pos; var dh := Vector2(d.x, d.z).length(); var f: int = c.fase; var pr: float = [1.25, 1.0, 0.85][dific] * [1.0, 0.86, 0.74][f - 1] * lerpf(1.05, 0.88, _grau())
+	var d: Vector3 = h.pos - c.pos; var dh := Vector2(d.x, d.z).length(); var f: int = c.fase; var pr: float = [1.25, 1.0, 0.85][dific] * [1.0, 0.86, 0.74][f - 1] * lerpf(1.05, 0.88, _grau()) * _aviso(1.0)
 	match String(c.acao):
 		"surge": _vira(c, 3.0); if c.k >= 1: _c_acao("anda", 0.9)
 		"anda":
-			_vira(c, 2.6); if dh > 8: c.pos += c.dir * (9.0 + f * 2.0) * DT
-			if c.k >= 1 or dh < 7.5:
+			_vira(c, 2.6); if dh > 8 and Vector2(c.pos.x, c.pos.z).distance_to(Mapa.FLORES[flor]) < Ataques.cerco(c, 34.0): c.pos += c.dir * (9.0 + f * 2.0) * DT
+			if c.k >= 1 or dh < 7.5 or d.length() > 22.0 and c.k > 0.5:
 				var r := _rg.randf(); if c.get("ante", "") == "espinho": c["ante"] = "espinho_"
 				elif c.get("ante", "") == "espinho_": c["ante"] = ""
+				if d.length() > 22.0: # longe: espinhos, salto longo, espinhos
+					c["alterna"] = int(c.get("alterna", 0)) + 1; if c.alterna % 2 == 1 or not Ataques.comeca_voo(self, c, pr): _c_acao("espinho", 2.3 * pr); _e("louva_ergue", c.pos + Vector3.UP * 8.0)
+					return
+				if (_na_arena(c.pos) - (c.pos as Vector3)).length() > 14.0 and not Ataques.cacando(c): c["de"] = c.pos; c["para"] = chao(Vector2(c.pos.x, c.pos.z) + (Mapa.FLORES[flor] - Vector2(c.pos.x, c.pos.z)).limit_length(45.0)); _c_acao("salto", 1.35 * pr); _e("louva_salto", c.pos); return # a caçada acabou: volta para perto da flor
 				if f >= 2 and dh < 13.0 and d.y < 9.0 and _de_frente(c, d) < 0.1: _gira(c, pr) # as costas dele não são lugar seguro
 				elif (d.y > 8.0 or dh > 19.0) and r < 0.62 and c.get("ante", "") != "espinho": c["ante"] = "espinho"; _c_acao("espinho", 2.3 * pr); _e("louva_ergue", c.pos + Vector3.UP * 8.0); return # no alto ou longe: espinhos
 				elif d.y > 9.5 and dh < 24.0 and r < 0.9: c["de"] = c.pos; c["para"] = _na_arena(h.pos + h.vel * 0.45); _c_acao("salto", 1.3 * pr); _e("louva_salto", c.pos) # voar por cima dele também não é lugar seguro
@@ -575,19 +588,20 @@ func _louva(c: Dictionary) -> void:
 				c.conta += 1
 				if f >= 2 and dh < 13.0 and _de_frente(c, d) < 0.1: _gira(c, pr)
 				elif c.conta % (2 if f < 3 else 3) != 0 and dh < 15: _c_acao("golpe", 0.95 * pr); _e("louva_golpe", c.pos)
-				else: _c_acao("atordoado", 2.1); c.abertura = true
+				else: _c_acao("atordoado", _folga(2.1)); c.abertura = true
 		"espinho": Ataques.espinho(self, c)
 		"gira": # abre as patas, encolhe e varre a volta inteira; escapa quem sobe ou se afasta
 			if c.k > 0.42 and c.k < 0.74:
 				c.dir = (c.gira0 as Vector3).rotated(Vector3.UP, TAU * smoothstep(0.42, 0.72, c.k)).normalized(); if not c.has("girou"): c["girou"] = true; _e("louva_salto", c.pos)
 				if not c.fez and dh < 12.0 and d.y > -2 and d.y < 8.0 and _de_frente(c, d) > 0.5: c.fez = true; machuca(22, c.pos + Vector3.UP * 4, 26)
-			if c.k >= 1: c.erase("girou"); _c_acao("atordoado", 2.1); c.abertura = true
+			if c.k >= 1: c.erase("girou"); _c_acao("atordoado", _folga(2.1)); c.abertura = true
 		"salto":
-			c.pos = (c.de as Vector3).lerp(c.para, smoothstep(0.18, 0.86, c.k)); c.pos.y = Mapa.altura(c.pos.x, c.pos.z) + sin(PI * clampf((c.k - 0.18) / 0.68, 0, 1)) * float(c.get("alto", 15.0))
+			if c.get("voo", false): Ataques.voo(self, c)
+			else: c.pos = (c.de as Vector3).lerp(c.para, smoothstep(0.18, 0.86, c.k)); c.pos.y = Mapa.altura(c.pos.x, c.pos.z) + sin(PI * clampf((c.k - 0.18) / 0.68, 0, 1)) * float(c.get("alto", 15.0))
 			if c.k < 0.18: c["alto"] = clampf(d.y + 1.0, 12.0, 21.0)
 			if c.k > 0.26 and c.k < 0.8 and not c.get("pegou", false) and ((c.pos as Vector3) + Vector3.UP * 5.0).distance_to(h.pos) < 5.2: c["pegou"] = true; machuca(20, c.pos + Vector3.UP * 4.0, 18)
 			if c.k > 0.86 and not c.fez: c.fez = true; _e("golpe_chao", c.pos, Vector3.UP, 1.5); if dh < 9.5 and d.y < 6.5: machuca(23, c.pos, 22)
-			if c.k >= 1: c["pegou"] = false; _c_acao("atordoado", 1.6); c.abertura = true
+			if c.k >= 1: c["pegou"] = false; c.erase("voo"); c.erase("subiu"); _c_acao("atordoado", _folga(1.6)); c.abertura = true
 		"asas":
 			if c.k > 0.35 and not c.fez: c.fez = true; if dh < 26: h.tranco = Vector3(d.x, 3, d.z).normalized() * 30.0
 				# chama o enxame
@@ -609,6 +623,10 @@ func _lacraia(c: Dictionary) -> void:
 	var cab: Vector3 = c.pts[0]; var f: int = c.fase; var vel := 17.0 + f * 2.5; var alvo: Vector3 = h.pos; var d := alvo - cab; var fl := Mapa.FLORES[flor]
 	if c.acao == "bola": Ataques.bola(self, c); return
 	if Ataques.conta_alto(self, c, 8.5) > [3.6, 2.6, 2.0][dific] and c.acao == "corre" and c.t > 0.8 and c.conta > int(c.get("rolou", -1)): Ataques.comeca_bola(self, c); return # ficou só voando: ela vira bola e vai buscar
+	if Ataques.cacando(c) and c.acao == "corre" and c.t > 0.6 and c.respostas == 0: # fugiu para longe: uma vez ela cospe na rota, na outra a bola sai do cercado
+		c.respostas = 1; c["alterna"] = int(c.get("alterna", 0)) + 1; if c.alterna % 2 == 1: _c_acao("cospe", 3.4); _e("lacraia_cospe", cab)
+		else: Ataques.comeca_bola(self, c)
+		return
 	match String(c.acao):
 		"surge": alvo = chao(fl, 5.0); if c.k >= 1: _c_acao("corre", 5.0); c["modo"] = 0
 		"corre":
@@ -617,7 +635,7 @@ func _lacraia(c: Dictionary) -> void:
 			if c.k >= 1:
 				c.conta += 1
 				if c.conta % 5 == 3 or f >= 2 and c.conta % 5 == 0: Ataques.comeca_bola(self, c); return
-				elif f >= 2 and c.conta % 3 == 2: _c_acao("bote", [2.3, 2.0, 1.75][dific]); c["de"] = cab; _e("lacraia_cospe", cab)
+				elif f >= 2 and c.conta % 3 == 2: _c_acao("bote", _aviso([2.3, 2.0, 1.75][dific])); c["de"] = cab; _e("lacraia_cospe", cab)
 				elif c.conta % 2 == 1: _c_acao("cospe", 3.4); _e("lacraia_cospe", cab)
 				else:
 					_c_acao("enrola", 3.0)
@@ -625,7 +643,7 @@ func _lacraia(c: Dictionary) -> void:
 						for i in 1 + f: nasce("vespa" if i % 2 == 0 else "mutuca", cab + Vector3.UP * 4)
 		"cospe":
 			vel = 0.0 if c.k > 0.1 else vel; c.abertura = c.k > 0.12; var n := int(c.k * (4 + f * 2)); if n > int(c.get("n", 0)) and c.k > 0.2:
-				for s in 3: var tv := clampf(d.length() / 26.0, 0.4, 1.6); tiros.append({"id": _novo(), "tipo": "gosma", "pos": cab + Vector3.UP, "vel": (h.pos + h.vel * tv * 0.7 + Vector3(_rg.randf_range(-3, 3), 0, _rg.randf_range(-3, 3)) * s - cab) / tv + Vector3.UP * 7.5 * tv, "t": 5.0, "dano": 13.0})
+				for s in 3: var foge := d.length() > 28.0; var tv := clampf(d.length() / 26.0, 0.4, 1.6) + (0.3 * s if foge else 0.0); var cai := Ataques.adiante(self, c, tv if foge else tv + 0.55 * s) + Vector3(_rg.randf_range(-3, 3), 0, _rg.randf_range(-3, 3)) * s * (0.3 if foge else 1.0); tiros.append({"id": _novo(), "tipo": "gosma", "pos": cab + Vector3.UP, "vel": (cai - cab) / tv + Vector3.UP * 7.5 * tv, "t": 5.0, "dano": 13.0}) # uma no caminho, as outras mais adiante
 				_e("brasa", cab, d.normalized())
 			c["n"] = n; if c.k >= 1: c.abertura = false; c.n = 0; _c_acao("corre", 5.5)
 		"bote": # ergue o pescoço, abre as pinças, escolhe o ponto e se atira; errou, fica com elas cravadas no chão
@@ -638,8 +656,8 @@ func _lacraia(c: Dictionary) -> void:
 				var x := smoothstep(0.45, 0.60, c.k); cab = (c.de as Vector3).lerp(c.para, x); cab.y = maxf(cab.y, Mapa.altura(cab.x, cab.z) + 1.2); var v: Vector3 = (c.para as Vector3) - c.de; if v.length() > 0.5: c.dir = v.normalized()
 				if not c.fez and cab.distance_to(h.pos) < 3.2: c.fez = true; machuca(25, cab, 24)
 			else: cab.y = lerpf(cab.y, Mapa.altura(cab.x, cab.z) + 1.3, 0.12); if not c.abertura: c.abertura = true; _e("golpe_chao", cab, Vector3.UP, 1.2)
-			if c.k >= 1: _c_acao("atordoado", 1.7); c.abertura = true
-		"enrola": var a: float = c.t * 2.6; alvo = chao(fl + Vector2(cos(a), sin(a)) * lerpf(11.0, 6.0, c.k), 1.4); vel = 24.0; if c.k >= 1: _c_acao("atordoado", 2.2); c.abertura = true
+			if c.k >= 1: _c_acao("atordoado", _folga(1.7)); c.abertura = true
+		"enrola": var a: float = c.t * 2.6; alvo = chao(fl + Vector2(cos(a), sin(a)) * lerpf(11.0, 6.0, c.k), 1.4); vel = 24.0; if c.k >= 1: _c_acao("atordoado", _folga(2.2)); c.abertura = true
 		"atordoado": vel = 0; if c.k >= 1: c.abertura = false; _c_acao("corre", 5.0)
 	if vel > 0:
 		var q := Vector2(alvo.x, alvo.z) - fl; if q.length() > 34: q = q.normalized() * 34; alvo = Vector3(fl.x + q.x, alvo.y, fl.y + q.y)
@@ -663,28 +681,28 @@ func _urutau_final() -> void:
 	if chefe == null:
 		var o := chao(Vector2(0, 74), 8.0); if h.pos.distance_to(o) < 34.0: _nasce_urutau()
 		return
-	var c: Dictionary = chefe; c.t += DT; c.k = clampf(c.t / c.dur, 0, 1); c.dano_t = maxf(0, c.dano_t - DT); c["brecha"] = maxf(0.0, float(c.get("brecha", 0.0)) - DT); c.alvo = h.pos; c.fase = 1 if c.vida > c.vida_max * 0.62 else 2; var d: Vector3 = h.pos - c.pos
+	var c: Dictionary = chefe; c.t += DT; c.k = clampf(c.t / c.dur, 0, 1); c.dano_t = maxf(0, c.dano_t - DT); c["brecha"] = maxf(0.0, float(c.get("brecha", 0.0)) - DT); c.alvo = h.pos; c.fase = 1 if c.vida > c.vida_max * 0.62 else 2; var d: Vector3 = h.pos - c.pos; Ataques.vigia(self, c)
 	match String(c.acao):
 		"tronco": if c.k >= 1: _c_acao("grita", 1.5); _e("urutau_grito", c.pos + Vector3.UP * 18)
 		"grita": _vira(c, 2.0); if c.k >= 1: _c_acao("voa", 4.2)
 		"voa":
 			var a: float = c.t * 0.55 + float(c.conta) * 1.7; var alvo := Vector3(cos(a) * 58, 0, 20 + sin(a) * 58); alvo.y = Mapa.altura(alvo.x, alvo.z) + 27.0; var v: Vector3 = (alvo - c.pos).limit_length(30.0); c.vel = (c.vel as Vector3).lerp(v, 0.04); c.pos += c.vel * DT; if c.vel.length() > 1: c.dir = c.vel.normalized()
 			if c.k > 0.45 and not c.fez: c.fez = true; if bichos.size() < 4: for i in 2 + c.fase + dific: nasce(["mutuca", "vespa"][i % 2], c.pos + Vector3.DOWN * 6)
-			if c.k >= 1:
-				if c.conta % 3 == 1 and c.get("ante", -1) != c.conta: c["ante"] = c.conta; _c_acao("guincho", [2.5, 2.1, 1.8][dific]); _e("urutau_puxa", c.pos)
+			if c.k >= 1 or Ataques.cacando(c) and c.k > 0.5: # de quem fica longe ele não espera a volta inteira
+				if c.conta % 3 == 1 and c.get("ante", -1) != c.conta and not Ataques.cacando(c): c["ante"] = c.conta; _c_acao("guincho", _aviso([2.5, 2.1, 1.8][dific])); _e("urutau_puxa", c.pos)
 				elif c.fase == 2 and c.conta % 2 == 1: c["de"] = c.pos; c["para"] = _pouso(); _c_acao("pousa", 1.6)
-				else: c["de"] = c.pos; c["para"] = h.pos; _c_acao("mergulha", [1.5, 1.12, 0.92][dific]); _e("urutau_mergulha", c.pos)
+				else: c["de"] = c.pos; c["para"] = h.pos; _c_acao("mergulha", _aviso([1.5, 1.12, 0.92][dific])); _e("urutau_mergulha", c.pos)
 		"guincho": Ataques.guincho(self, c)
 		"mergulha":
-			if c.k < 0.7: c.para = h.pos + (h.vel as Vector3) * 0.2
+			if c.k < 0.7: c.para = Ataques.adiante(self, c, (1.0 - float(c.k)) * float(c.dur)) if Ataques.cacando(c) else h.pos + (h.vel as Vector3) * 0.2
 			c.pos = (c.de as Vector3).lerp(c.para, pow(c.k, 1.8)); c.dir = ((c.para as Vector3) - c.de).normalized(); if c.k >= 1:
 				_e("golpe_chao", c.pos, Vector3.UP, 2.5); if h.pos.distance_to(c.pos) < 6.5: h.imune = minf(h.imune, 0.0) if h.inv <= 0 else h.imune; machuca(34, c.pos, 28)
-				c.pos = chao(Vector2(c.pos.x, c.pos.z)); c.dir.y = 0; c.dir = (c.dir as Vector3).normalized(); c.conta += 1; _c_acao("atordoado", 3.6); c.abertura = true
+				c.pos = chao(Vector2(c.pos.x, c.pos.z)); c.dir.y = 0; c.dir = (c.dir as Vector3).normalized(); c.conta += 1; _c_acao("atordoado", _folga(3.6)); c.abertura = true
 		"pousa": c.pos = (c.de as Vector3).lerp(c.para, smoothstep(0, 1, c.k)); c.dir = (Vector3(h.pos.x, c.pos.y, h.pos.z) - c.pos).normalized(); if c.k >= 1: c.olhar = c.dir; _c_acao("olha", 8.0); _e("urutau_abre", c.pos + Vector3.UP * 18)
 		"olha": # apague-se, contorne e acerte os olhos por fora do cone
 			var olho: Vector3 = c.pos + Vector3.UP * 18.5; var dd: Vector3 = h.pos - olho; var l := dd.length(); var busca := dd / l if h.aceso or l < 9 else Vector3(sin(c.t * 1.3), -0.3, cos(c.t * 1.1)).normalized(); c.olhar = (c.olhar as Vector3).slerp(busca, 1.0 - exp(-DT * 1.6)).normalized() if (c.olhar as Vector3).dot(busca) > -0.97 else (c.olhar as Vector3).rotated(Vector3.UP, 0.04); var vendo: bool = (dd / l).dot(c.olhar) > cos(deg_to_rad(24)) and (h.brilho > 0.3 or l < 9) and Mapa.ve(olho, h.pos); escondido = not vendo; exposto = clampf(exposto + (DT / 1.2 if vendo else -DT / 2.0), 0, 1); var fr: Vector3 = c.olhar; fr.y = 0; c.dir = (c.dir as Vector3).slerp(fr.normalized(), 0.02).normalized()
-			if c.dano_t > 0.1 and not vendo: exposto = 0; c.conta += 1; _c_acao("atordoado", 4.4); c.abertura = true; _e("urutau_grito", olho)
-			elif exposto >= 1 or c.k >= 1: exposto = 0; c.conta += 1; c["de"] = olho; c["para"] = h.pos; _c_acao("mergulha", [1.25, 1.0, 0.85][dific]); _e("urutau_mergulha", olho)
+			if c.dano_t > 0.1 and not vendo: exposto = 0; c.conta += 1; _c_acao("atordoado", _folga(4.4)); c.abertura = true; _e("urutau_grito", olho)
+			elif exposto >= 1 or c.k >= 1: exposto = 0; c.conta += 1; c["de"] = olho; c["para"] = h.pos; _c_acao("mergulha", _aviso([1.25, 1.0, 0.85][dific])); _e("urutau_mergulha", olho)
 		"atordoado": if c.k >= 1: c.abertura = false; _c_acao("voa", 4.4 if c.fase == 1 else 3.4)
 ## amanheceu: as asas dela param no meio do ar, e ela cai lá de cima até o pé da árvore
 func _cai_urutau() -> void:

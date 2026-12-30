@@ -366,8 +366,8 @@ func _chefe() -> void:
 		return
 	match String(c.tipo):
 		"sapo": _sapo(c)
-		"teiu": _teiu(c)
-		"aranha": _aranha(c)
+		"teiu": Ataques.vigia(self, c); _teiu(c)
+		"aranha": Ataques.vigia(self, c); _aranha(c)
 		"mariposa": _mariposa(c)
 		"breu": _breu(c)
 func _chama(lista: Array, p: Vector3, teto_ := 5) -> void:
@@ -429,6 +429,9 @@ func _sapo(c: Dictionary) -> void:
 func _teiu(c: Dictionary) -> void:
 	var cab: Vector3 = c.pts[0]; var f: int = c.fase; var pr := _pressa(f); var quente: float = 1.0 + 0.22 * float(c.get("brasa", 0.0) > 0.0); c["brasa"] = maxf(0.0, c.get("brasa", 0.0) - DT); var alvo: Vector3 = h.pos; var vel := 0.0; var gira := 3.9; var alto: float = ALTO_TEIU[0]; var d := alvo - cab; var dh := _plano(d); var livre := false; var fundo := false
 	if Ataques.conta_alto(self, c, 8.5) > [2.8, 2.0, 1.5][dific] and c.acao == "corre" and c.modo == 0 and c.t > 0.4 and cab.distance_to(h.pos) < 40.0: c["alto_t"] = 0.0; _c_acao("sopro", 1.75 * pr); _e("teiu_inspira", cab) # ficou no alto: ele derruba
+	elif Ataques.cacando(c) and c.acao == "corre" and c.modo == 0 and c.t > 0.4 and d.length() > 22.0: # fugiu para longe: por baixo da terra se estiver baixo, no sopro se estiver alto
+		c.respostas = int(c.respostas) + 1; if Ataques.alto(self) < 14.0 or c.respostas % 3 == 0 or not Mapa.ve(cab + Vector3.UP * 3.0, h.pos): c["busca"] = true; _c_acao("cava", 1.35); _e("teiu_cava", cab)
+		else: _c_acao("sopro", 1.95 * pr); _e("teiu_inspira", cab)
 	if f >= 2 and c.cauda: # a cauda solta e continua lutando sozinha
 		c.cauda = false; c.solta = c.pts.slice(9, 16); c["solta_t"] = 12.0; c["solta_v"] = Vector3(_rg.randf_range(-1, 1), 0, _rg.randf_range(-1, 1)).normalized() * 9.0; _e("cauda_solta", c.pts[9])
 	match String(c.acao):
@@ -445,7 +448,7 @@ func _teiu(c: Dictionary) -> void:
 				if c.k >= 1: _t_escolhe(c, dh, f, pr)
 			else: # arrancada: raspa a pata, trava a direção e vai
 				vel = 3.0 if c.k < 0.28 else 39.0 * quente; gira = 6.0 if c.k < 0.28 else 1.1; if c.k > 0.28 and cab.distance_to(h.pos) < 3.4 and h.pos.y - Mapa.altura(h.pos.x, h.pos.z) < 8.0: machuca(23, cab, 24)
-				if c.k >= 1 or c.k > 0.4 and (Vector2(cab.x, cab.z) - Mapa.ARENA).length() > 42.0: # ferido, ele se vira e vem de novo
+				if c.k >= 1 or c.k > 0.4 and (Vector2(cab.x, cab.z) - Mapa.ARENA).length() > Ataques.cerco(c, 42.0): # ferido, ele se vira e vem de novo
 					c["voltas"] = int(c.get("voltas", 0)) + 1; if c.voltas < f: _t_corre(c, 1)
 					else: c["voltas"] = 0; _t_corre(c, 0)
 		"bote":
@@ -461,10 +464,11 @@ func _teiu(c: Dictionary) -> void:
 			fundo = true; alvo = cab + (c.dir as Vector3) * 10.0; vel = 9.0; alto = lerpf(3.0, -7.0, smoothstep(0.1, 0.6, c.k)); if int(c.t * 60.0) % 9 == 0: _e("terra", chao(Vector2(cab.x, cab.z)), Vector3.UP, 0.5)
 			if c.k >= 1: c.pos = chao(Vector2(cab.x, cab.z)); _c_acao("sob", [3.4, 2.8, 2.3][dific])
 		"sob":
-			fundo = true; if c.k < 0.84: var v := Vector3(h.pos.x - c.pos.x, 0, h.pos.z - c.pos.z).limit_length(1.0) * (19.0 + 2.0 * f) * quente; c.pos = _na_roda(c.pos + v * DT, 42.0); c.vel = v; if v.length() > 2: c.dir = v.normalized()
+			fundo = true; var foge: bool = c.get("busca", false) # atrás de quem foge, sai na frente dele
+			if c.k < 0.84: var on: Vector3 = Ataques.adiante(self, c, (1.0 - float(c.k)) * float(c.dur) + 0.3) if foge else h.pos; var v := Vector3(on.x - c.pos.x, 0, on.z - c.pos.z).limit_length(1.0) * (34.0 if foge else (19.0 + 2.0 * f) * quente); c.pos = _na_roda(c.pos + v * DT, Mapa.RAIO - 20.0 if foge else 42.0); c.vel = v; if v.length() > 2: c.dir = v.normalized()
 			if int(c.t * 60.0) % 14 == 0: _e("terra", c.pos, Vector3.UP, 0.35)
 			for i in 16: c.pts[i] = c.pos + Vector3.DOWN * (8.0 + i * 0.3)
-			if c.k >= 1: _c_acao("irrompe", 1.5)
+			if c.k >= 1: c.erase("busca"); _c_acao("irrompe", 1.5)
 			return
 		"sol": # toma sol: se ninguém incomodar, volta em brasa
 			c.abertura = c.k > 0.1; alto = 2.2
@@ -473,7 +477,7 @@ func _teiu(c: Dictionary) -> void:
 				else: _abre(1.3)
 		"atordoado": alto = 1.6; if c.k >= 1: c.abertura = false; _t_corre(c, 0)
 	if not livre and vel > 0.0:
-		var fora := Vector2(alvo.x, alvo.z) - Mapa.ARENA; if fora.length() > 40.0: fora = fora.normalized() * 40.0; alvo = Vector3(Mapa.ARENA.x + fora.x, 0, Mapa.ARENA.y + fora.y)
+		var fora := Vector2(alvo.x, alvo.z) - Mapa.ARENA; fora = fora.limit_length(Ataques.cerco(c, 40.0)); alvo = Vector3(Mapa.ARENA.x + fora.x, 0, Mapa.ARENA.y + fora.y)
 		var q := Vector3(alvo.x - cab.x, 0, alvo.z - cab.z).normalized(); var dd := Vector3(c.dir.x, 0, c.dir.z).normalized(); c.dir = dd.rotated(Vector3.UP, clampf(dd.signed_angle_to(q, Vector3.UP), -gira * DT, gira * DT)); cab += (c.dir as Vector3) * vel * DT; c.vel = (c.dir as Vector3) * vel
 	elif not livre and c.acao in ["bote", "atordoado", "sol"]: c.vel = Vector3.ZERO
 	if not livre: var y := Mapa.altura(cab.x, cab.z) + alto; cab.y = lerpf(cab.y, y, 0.12)
@@ -511,13 +515,15 @@ func _t_solta(c: Dictionary) -> void:
 func _aranha(c: Dictionary) -> void:
 	var d: Vector3 = h.pos - c.pos; var dh := _plano(d); var f: int = c.fase; var pr := _pressa(f); c.luz = move_toward(c.luz, 1.0 if c.abertura else 0.3 + 0.12 * f, DT * 1.6)
 	if not c.acao in ["fio", "surge"]: _empurra(c.pos + Vector3.UP * 7.0, 4.6)
+	Ataques.conta_alto(self, c, 13.0)
 	match String(c.acao):
 		"surge": var ch := arena(); c.pos = Vector3(ch.x, lerpf(c.ancora.y - 5.0, ch.y + 7.0, smoothstep(0.0, 1.0, c.k)), ch.z); _vira(c, 3.0); if c.k >= 1: c.pos = ch; _a_anda(c)
 		"anda":
 			_vira(c, 3.2); var a: float = c.t * 0.8 + c.conta * 2.1; var alvo := _na_roda(h.pos + Vector3(cos(a), 0, sin(a)) * 17.0); var v: Vector3 = alvo - c.pos; v.y = 0; v = v.limit_length(1.0) * (12.0 + 2.5 * f); c.vel = (c.vel as Vector3).lerp(v, 0.1); c.pos = _na_roda(c.pos + (c.vel as Vector3) * DT, 38.0)
 			if c.k >= 1:
-				c.conta += 1; c.vel = Vector3.ZERO; var r := _rg.randf()
-				if c.conta % 5 == 0: _c_acao("danca", 4.6); c["puls"] = 0; _e("aranha_danca", c.pos)
+				c.conta += 1; c.vel = Vector3.ZERO; var r := _rg.randf(); var foge := Ataques.cacando(c) and d.length() > 22.0
+				if (foge or c.alto_t > [4.0, 3.0, 2.5][dific]) and c.conta - int(c.get("subiu", -9)) >= 2: c["subiu"] = c.conta; c["caca_alto"] = true; c["puls"] = 0; c["de"] = c.pos + Vector3.UP * 7.0; _c_acao("fio", 5.2 * pr); _e("aranha_fio", c.pos) # longe ou no alto: ela sobe e caça de cima
+				elif c.conta % 5 == 0: _c_acao("danca", 4.6); c["puls"] = 0; _e("aranha_danca", c.pos)
 				elif f >= 2 and r < 0.18 and bichos.size() < 3: _c_acao("ovos", 1.8); _e("aranha_ovos", c.pos)
 				elif r < 0.45: _c_acao("teia", 1.7 * pr); c["puls"] = 0; _e("aranha_mira", c.pos)
 				elif r < 0.72: c["de"] = c.pos; c["para"] = _na_roda(h.pos + (h.vel as Vector3) * 0.7); _c_acao("bote", 1.2 * pr); _e("aranha_bote", c.pos)
@@ -538,11 +544,15 @@ func _aranha(c: Dictionary) -> void:
 		"fio": # sobe, procura por cima e despenca onde a marca parou
 			var x: Vector3 = c.pos; var alt := Mapa.teto(x.x, x.z) - 10.0; c.ancora = Vector3(x.x, Mapa.teto(x.x, x.z), x.z)
 			if c.k < 0.25: x.y = lerpf(c.de.y, alt, smoothstep(0.0, 0.25, c.k))
-			elif c.k < 0.78: var v := Vector3(d.x, 0, d.z).limit_length(1.0) * (14.0 + 2.0 * f); x += v * DT; var q := _na_roda(x, 40.0); x.x = q.x; x.z = q.z; x.y = lerpf(x.y, alt, 0.05)
-			elif c.k > 0.93: x.y = lerpf(x.y, Mapa.altura(x.x, x.z) + 7.0, smoothstep(0.93, 1.0, c.k))
+			elif c.k < 0.78:
+				var caca: bool = c.get("caca_alto", false); var on: Vector3 = Ataques.adiante(self, c, (0.96 - float(c.k)) * float(c.dur)) if caca else h.pos; var v := Vector3(on.x - x.x, 0, on.z - x.z).limit_length(1.0) * ((14.0 + 40.0 * smoothstep(0.25, 0.40, c.k)) if caca else 14.0 + 2.0 * f); x += v * DT; var q := _na_roda(x, Ataques.SOLTO if caca else 40.0); x.x = q.x; x.z = q.z; x.y = lerpf(x.y, minf(alt, Mapa.teto(x.x, x.z) - 8.0), 0.05)
+				if caca: Ataques.fios(self, c)
+			elif c.k > 0.93:
+				x.y = lerpf(x.y, Mapa.altura(x.x, x.z) + 7.0, smoothstep(0.93, 1.0, c.k)); var hy: float = h.pos.y - x.y
+				if c.get("caca_alto", false) and not c.fez and _plano(h.pos - x) < 6.5 and hy > -8.0 and hy < c.pos.y - x.y + 6.0: c.fez = true; machuca(20, x, 24) # quem está no caminho da queda leva, em qualquer altura
 			c.pos = x; _vira(c, 3.0)
 			if c.k >= 1: c.pos = chao(Vector2(x.x, x.z)); _e("golpe_chao", c.pos, Vector3.UP, 1.7); if _plano(h.pos - c.pos) < 8.0 and h.pos.y - c.pos.y < 13.0: machuca(29, c.pos, 26)
-			if c.acao == "fio" and c.k >= 1: _anel(c.pos, 20.0, 26.0, 11.0, false); _abre(2.7)
+			if c.acao == "fio" and c.k >= 1: c.erase("caca_alto"); _anel(c.pos, 20.0, 26.0, 11.0, false); _abre(2.7)
 		"ovos":
 			if c.k > 0.55 and not c.fez: c.fez = true; _chama(["aranhinha", "aranhinha", "aranhinha", "aranhinha", "aranhinha"].slice(0, 2 + f), c.pos - (c.dir as Vector3) * 6.0)
 			if c.k >= 1: _a_anda(c)

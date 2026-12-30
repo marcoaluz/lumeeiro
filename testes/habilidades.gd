@@ -13,7 +13,7 @@ const CHEFE := {
 	"aranha_bote": [2.8, 20.0, 1], "aranha_teia": [1.9, 20.0, 1], "aranha_fio": [6.6, 16.0, 1], "aranha_danca": [4.8, 18.0, 2], "aranha_ovos": [4.0, 17.0, 3],
 	"mariposa_rasante": [3.0, 28.0, 1], "mariposa_raio": [4.2, 24.0, 2], "mariposa_olhos": [4.4, 22.0, 2], "mariposa_po": [4.6, 22.0, 2], "mariposa_bebe": [7.0, 20.0, 1], "mariposa_chama": [4.0, 22.0, 2],
 	"breu_garra": [3.0, 15.0, 2], "breu_ferrao": [3.6, 20.0, 1], "breu_varre": [2.8, 16.0, 1], "breu_corre": [3.2, 28.0, 1], "breu_cai": [4.6, 20.0, 2], "breu_cospe": [3.4, 24.0, 2], "breu_apaga": [4.0, 22.0, 2], "breu_devora": [5.0, 20.0, 3], "rei_investida": [3.4, 26.0, 3],
-	"louva_espinho": [3.0, 17.0, 2], "lacraia_bola": [5.6, 20.0, 2], "lacraia_gosma": [7.0, 18.0, 2], "urutau_guincho": [3.4, 19.0, 1], "sapo_jorro": [3.4, 24.0, 1], "teiu_sopro": [3.0, 22.0, 1], "breu_laser": [5.6, 27.0, 1],
+	"louva_voo": [3.6, 40.0, 1], "aranha_fios": [6.6, 34.0, 1], "louva_espinho": [3.0, 17.0, 2], "lacraia_bola": [5.6, 20.0, 2], "lacraia_gosma": [7.0, 18.0, 2], "urutau_guincho": [3.4, 19.0, 1], "sapo_jorro": [3.4, 24.0, 1], "teiu_sopro": [3.0, 22.0, 1], "breu_laser": [5.6, 27.0, 1],
 	"louva_morta": [4.0, 14.0, 1], "lacraia_morta": [4.5, 16.0, 1], "sapo_morta": [4.5, 20.0, 1], "teiu_morta": [4.5, 18.0, 1], "aranha_morta": [5.0, 20.0, 1], "mariposa_morta": [5.5, 22.0, 1],
 	"esquiva": [2.4, 8.5, 1], "vendaval_esquiva": [3.4, 8.5, 1]}
 var _lista: PackedStringArray; var _i := -1; var _nome := ""; var _tg := 0.0; var _dur := 0.0; var _pre := PRE; var _marcou := false; var _q0 := 0; var _lado := 1.0; var _o := Vector3.ZERO; var _al := Vector3.ZERO; var _cortou := false; var _casa := {}; var _fez := {}; var _rumo := Vector3(0, 0, -1); var _espera_chefe := 0.0; var _alt0 := 6.0; var _seta: Polygon2D; var _canto := Vector3.INF; var _flor := 3; var _luz: DirectionalLight3D; var _ld := Vector3.RIGHT; var _depois_rei := 0.0
@@ -63,7 +63,7 @@ func _monta_chefe() -> void:
 			var dc := maxf(float(v[1]) * 0.72, float(TAM[tipo]) * 0.95) + 7.0; var o := (p + c) * 0.5 + e.cross(Vector3.UP) * s * dc + Vector3.UP * dc * 0.3; var nota := livre
 			for alto: float in [1.0, 6.0, 13.0]: nota += float(_livre_de(o, c + Vector3.UP * alto)) + float(_livre_de(o, p + Vector3.UP * (alto - 6.0) * 0.4)) + float(_livre_de(o + Vector3.UP * 3.0, (p + c) * 0.5 + Vector3.UP * alto))
 			if nota > melhor: melhor = nota; d = e; _lado = s
-	var h: Dictionary = n.h; h.pos = n.chao(Vector2(c.x + d.x * v[1], c.z + d.z * v[1]), 5.0 if tipo != "mariposa" else 9.0) if not _nome in ["louva_espinho", "teiu_sopro", "breu_laser", "lacraia_bola", "sapo_jorro"] else n.chao(Vector2(c.x + d.x * v[1], c.z + d.z * v[1]), 12.0); _alt0 = h.pos.y
+	var h: Dictionary = n.h; h.pos = n.chao(Vector2(c.x + d.x * v[1], c.z + d.z * v[1]), 5.0 if tipo != "mariposa" else 9.0) if not _nome in ["louva_voo", "aranha_fios", "louva_espinho", "teiu_sopro", "breu_laser", "lacraia_bola", "sapo_jorro"] else n.chao(Vector2(c.x + d.x * v[1], c.z + d.z * v[1]), 12.0); _alt0 = h.pos.y
 	if n.chefe == null or n.chefe.tipo != tipo or n.chefe.acao == "persegue":
 		if tipo == "urutau": n.etapa = Noite.Etapa.FINAL; n._nasce_urutau()
 		else:
@@ -87,6 +87,7 @@ func _age() -> void: # dispara a ação do chefe, com o mesmo preparo que a regr
 		"louva_golpe", "esquiva", "vendaval_esquiva": n._c_acao("golpe", 1.25); n._e("louva_golpe", x.pos)
 		"louva_gira": n._gira(x, 1.0)
 		"louva_salto": n._c_acao("salto", 1.35); n._e("louva_salto", x.pos)
+		"louva_voo": x["caca"] = 6.0; Ataques.comeca_voo(n, x, 1.0)
 		"louva_some": n._c_acao("some", 1.6); n._e("louva_some", x.pos + Vector3.UP * 4)
 		"louva_asas": n._c_acao("asas", 1.7); n._e("louva_asas", x.pos + Vector3.UP * 6)
 		"lacraia_corre": n._c_acao("corre", 5.0); x.t = 2.4; x["modo"] = 1
@@ -119,6 +120,7 @@ func _age() -> void: # dispara a ação do chefe, com o mesmo preparo que a regr
 		"teiu_sol": n._c_acao("sol", 4.2); x["sol_vida"] = x.vida; n._e("teiu_sol", x.pts[0])
 		"aranha_bote": n._c_acao("bote", 1.2); n._e("aranha_bote", x.pos)
 		"aranha_teia": n._c_acao("teia", 1.7); n._e("aranha_mira", x.pos)
+		"aranha_fios": x["caca"] = 6.0; x["caca_alto"] = true; x["puls"] = 0; x["de"] = x.pos + Vector3.UP * 7.0; n._c_acao("fio", 5.2); n._e("aranha_fio", x.pos)
 		"aranha_fio": x["de"] = x.pos + Vector3.UP * 7.0; n._c_acao("fio", 5.2); n._e("aranha_fio", x.pos)
 		"aranha_danca": n._c_acao("danca", 4.6); n._e("aranha_danca", x.pos)
 		"aranha_ovos": n._c_acao("ovos", 1.8); n._e("aranha_ovos", x.pos)
@@ -235,6 +237,7 @@ func _camera(_a: float, dt: float) -> void:
 			var bd: Vector3 = n.chefe.dir; al = (n.chefe.pos as Vector3) + bd * 6.0 + Vector3.UP * 7.5; o = al + bd.cross(Vector3.UP) * 27.0 + Vector3.UP * 4.0; k = 60.0
 		if _nome == "teiu_cauda": var so: Array = n.chefe.solta; var fim: Vector3 = so[3] if so.size() > 3 else n.chefe.pts[12]; al = (n.chefe.pts[6] as Vector3).lerp(fim, 0.55); o = al + lado * 23.0 + Vector3.UP * 10.0
 		if _nome == "rei_investida": var rd := (q - p).normalized(); al = p.lerp(q, 0.5); o = p - rd * 5.0 + lado * 3.6 + Vector3.UP * 1.8; k = 5.0; campo = 58.0
+		if _nome == "aranha_fios" and _fez.has("age"): var tras := Vector3(q.x - p.x, 0, q.z - p.z); tras = tras.normalized() if tras.length() > 4.0 else lado; o = q + tras * 8.0 + Vector3.UP * 1.5; al = q.lerp(p, 0.5) # de trás do besouro, olhando para o teto
 		if _nome == "aranha_fio" and _fez.has("age"): al = p + Vector3.UP * 4.0; o = p + lado * 19.0 + Vector3.UP * 7.0 # ela está no teto: a câmera espera embaixo, onde ela cai
 		if _nome == "louva_some" and _cortou and _fez.has("age"): o = _o; al = p.lerp(q, 0.4)
 		if _nome == "urutau_persegue": al = p.lerp(q, 0.4); o = p + Vector3(10, 6, 24)
