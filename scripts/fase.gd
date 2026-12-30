@@ -31,9 +31,9 @@ func _empurra(c: Vector3, r: float) -> void:
 
 ## o peso da mão de cada chefe, acertado com testes/dureza_teste.gd para a jornada subir sempre
 ## a vida a mais de cada chefe das terras, para o golpe especial não encurtar a luta
-const FOLEGO := {"sapo": 1.05, "teiu": 1.15, "aranha": 1.6, "mariposa": 1.45, "breu": 1.25}
-const RITMO := {"aranha": 0.80, "mariposa": 0.74, "breu": 0.92} # quanto menor, menos tempo para respirar entre um golpe e outro
-const PESO := {"sapo": 0.72, "teiu": 1.45, "aranha": 2.8, "mariposa": 2.5, "breu": 1.25}
+const FOLEGO := {"sapo": 1.05, "teiu": 1.15, "aranha": 1.75, "mariposa": 1.6, "breu": 1.35}
+const RITMO := {"aranha": 0.68, "mariposa": 0.62, "breu": 0.84} # quanto menor, menos tempo para respirar entre um golpe e outro
+const PESO := {"sapo": 0.72, "teiu": 1.45, "aranha": 2.4, "mariposa": 2.5, "breu": 1.45}
 func machuca(dano: float, de: Vector3, forca := 9.0) -> bool: return super(dano * (1.0 + 0.13 * terra) * (float(PESO[chefe.tipo]) if chefe != null else (aperto(1) if u.is_empty() else 1.0)), de, forca)
 # ---------------------------------------------------------------- passo
 func passo(i: Dictionary) -> void:
@@ -517,7 +517,7 @@ func _aranha(c: Dictionary) -> void:
 			_vira(c, 3.2); var a: float = c.t * 0.8 + c.conta * 2.1; var alvo := _na_roda(h.pos + Vector3(cos(a), 0, sin(a)) * 17.0); var v: Vector3 = alvo - c.pos; v.y = 0; v = v.limit_length(1.0) * (12.0 + 2.5 * f); c.vel = (c.vel as Vector3).lerp(v, 0.1); c.pos = _na_roda(c.pos + (c.vel as Vector3) * DT, 38.0)
 			if c.k >= 1:
 				c.conta += 1; c.vel = Vector3.ZERO; var r := _rg.randf()
-				if c.conta % 4 == 0: _c_acao("danca", 4.6); c["puls"] = 0; _e("aranha_danca", c.pos)
+				if c.conta % 5 == 0: _c_acao("danca", 4.6); c["puls"] = 0; _e("aranha_danca", c.pos)
 				elif f >= 2 and r < 0.18 and bichos.size() < 3: _c_acao("ovos", 1.8); _e("aranha_ovos", c.pos)
 				elif r < 0.45: _c_acao("teia", 1.7 * pr); c["puls"] = 0; _e("aranha_mira", c.pos)
 				elif r < 0.72: c["de"] = c.pos; c["para"] = _na_roda(h.pos + (h.vel as Vector3) * 0.7); _c_acao("bote", 1.2 * pr); _e("aranha_bote", c.pos)
@@ -526,7 +526,7 @@ func _aranha(c: Dictionary) -> void:
 			c.pos = (c.de as Vector3).lerp(c.para, smoothstep(0.28, 0.9, c.k)); c.pos.y = Mapa.altura(c.pos.x, c.pos.z) + sin(PI * clampf((c.k - 0.28) / 0.62, 0, 1)) * 13.0
 			if c.k > 0.88 and not c.fez: c.fez = true; _e("golpe_chao", c.pos, Vector3.UP, 1.2); if dh < 8.4 and d.y < 12.0: machuca(24, c.pos, 22)
 			if c.k >= 1:
-				c["botes"] = int(c.get("botes", 0)) + 1; if c.botes < f: c["de"] = c.pos; c["para"] = _na_roda(h.pos + (h.vel as Vector3) * 0.7); _c_acao("bote", 1.05 * pr); _e("aranha_bote", c.pos)
+				c["botes"] = int(c.get("botes", 0)) + 1; if c.botes < f + 1: c["de"] = c.pos; c["para"] = _na_roda(h.pos + (h.vel as Vector3) * 0.7); _c_acao("bote", 1.05 * pr); _e("aranha_bote", c.pos)
 				else: c.botes = 0; _abre(1.4)
 		"teia":
 			_vira(c, 4.0); var q := int(c.k > 0.40) + int(c.k > 0.55) + int(c.k > 0.70); if q > int(c.puls):
@@ -553,7 +553,7 @@ func _aranha(c: Dictionary) -> void:
 			if c.k >= 1: c.abertura = false; _a_anda(c)
 		"atordoado": if c.k >= 1: c.abertura = false; _a_anda(c)
 	if c.acao in ["anda", "teia", "danca", "ovos", "atordoado"]: c.pos.y = lerpf(c.pos.y, Mapa.altura(c.pos.x, c.pos.z), 0.3)
-func _a_anda(c: Dictionary) -> void: _c_acao("anda", [1.7, 1.25, 0.95][clampi(int(c.fase) - 1, 0, 2)])
+func _a_anda(c: Dictionary) -> void: _c_acao("anda", [1.2, 0.9, 0.7][clampi(int(c.fase) - 1, 0, 2)])
 
 # ---------------------------------------------------------------- a Mariposa Imperatriz
 func _mariposa(c: Dictionary) -> void:

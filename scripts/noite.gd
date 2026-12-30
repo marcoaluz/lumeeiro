@@ -323,7 +323,7 @@ func _solta_ambar(p: Vector3, v: int, cada := 3) -> void:
 
 # ---------------------------------------------------------------- inimigos comuns
 ## o que as ondas ganham em cada terra: [vida dos bichos, peso do golpe, pressa entre um ataque e outro, quantos vão na flor em vez dele]; acertado com testes/dureza_teste.gd (chefe=ondas1 a ondas5)
-const APERTO := [[1.0, 1.0, 1.0, 1.0], [1.0, 0.33, 1.2, 0.8], [1.15, 2.1, 0.75, 0.42], [1.25, 2.4, 0.56, 0.35], [1.4, 2.5, 0.5, 0.35], [1.3, 2.6, 0.5, 0.35]]
+const APERTO := [[1.3, 1.0, 0.45, 0.6], [1.15, 0.45, 0.9, 0.7], [1.15, 2.7, 0.5, 0.12], [1.75, 2.8, 0.3, 0.28], [2.1, 3.0, 0.25, 0.25], [1.3, 2.7, 0.42, 0.12]]
 func aperto(i: int) -> float: return APERTO[clampi(Mapa.mundo, 0, 5)][i]
 func nasce(tipo: String, p: Vector3, elite := false) -> void:
 	var v: float = TIPOS[tipo].vida * (2.4 if elite else 1.0) * [0.75, 1.0, 1.3][dific] * aperto(0); bichos.append({"id": _novo(), "tipo": tipo, "pos": p, "vel": Vector3.ZERO, "dir": Vector3.FORWARD, "vida": v, "vida_max": v, "acao": "voa", "k": 0.0, "dur": 1.0, "elite": elite, "escala": 1.35 if elite else 1.0, "alvo": Vector3.ZERO, "t": _rg.randf() * 9.0, "cd": _rg.randf_range(1.2, 3.0), "fase": _rg.randf() * TAU, "na_flor": _rg.randf() < float(NA_FLOR[tipo]) * aperto(3)})
@@ -513,7 +513,7 @@ func _escorrega(o: Vector3, r: float) -> void:
 
 const VIDA := {"louva": 1900.0, "lacraia": 3300.0, "urutau": 3000.0}
 ## o peso da mão dos chefes da mata (o das terras está em PESO, fase.gd)
-const MAO := {"louva": 0.75, "lacraia": 1.25, "urutau": 1.0}
+const MAO := {"louva": 0.75, "lacraia": 1.25, "urutau": 0.82}
 func _comeca_chefe(tipo: String) -> void:
 	corpos = corpos.filter(func(x: Dictionary) -> bool: return x.tipo != tipo); etapa = Etapa.CHEFE; _aviso_chefe = 1.0; flor = maxi(flor, 0); if not acesas[flor]: flor = acesas.rfind(true)
 	var c := chao(Mapa.FLORES[flor] - Vector2(h.pos.x - Mapa.FLORES[flor].x, h.pos.z - Mapa.FLORES[flor].y).normalized() * 18.0); var v: float = VIDA[tipo] * [0.7, 1.0, 1.35][dific]

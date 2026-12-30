@@ -182,7 +182,7 @@ O dano nos inimigos comuns cresce 16% a cada terra. O Trovão não se gasta se n
 
 ## 9. Inimigos
 
-Vida e dano no normal, antes do aperto de cada terra.
+Vida e dano de base, no Normal. Cada terra aperta mais: a vespa, por exemplo, tem 49 de vida e 18 de dano na Mata, e chega à Copa com 242 e 82. A tabela completa está em `docs/O_JOGO.md`.
 
 | Inimigo | Vida | Dano | O que faz | Como vencer |
 |---|---|---|---|---|
@@ -223,9 +223,9 @@ Vida e dano no normal, antes do aperto de cada terra.
 | **Urutau** | 3.000 | voa em círculo, mergulha rápido, **grito que deixa tonto**; na segunda fase pousa e procura com os olhos | depois do mergulho, ou acertar os olhos sem ser visto |
 | **Sapo-Boi** | 7.140 | língua rápida que puxa, em sequência, salto com onda, bote por baixo d'água, chama enxame, **jato de água** | o papo cheio: investida nele no coaxo; e o fôlego depois do jato |
 | **Teiú** | 10.900 | arrancada, bote, rabada, cava e irrompe, **sopro que derruba**; perde a cauda, que continua lutando | depois de irromper, ou enquanto toma sol. Se ninguém incomodar, volta em brasa |
-| **A Tecelã** | 17.600 | botes em sequência, teia, despenca do teto, solta aranhinhas | quando dança e a lanterna de vidro acende |
-| **Mariposa Imperatriz** | 21.000 | rasante, pó, raios, hipnose, bebe a luz | apagar a lanterna enquanto ela bebe; clarão ou investida nos olhos |
-| **Breu** | 33.750 | pinças, ferrão, varrida de cauda, corrida, some e cai do alto, **luz do ferrão**, onda que apaga a lanterna, come as lanternas da casa | o ferrão que erra fica preso; a corrida que bate na parede; clarão enquanto ele come; o descanso depois do último tiro |
+| **A Tecelã** | 19.250 | de dois a quatro botes em sequência, teia, despenca do teto, solta aranhinhas | quando dança e a lanterna de vidro acende |
+| **Mariposa Imperatriz** | 23.200 | rasante, pó, raios, hipnose, bebe a luz | apagar a lanterna enquanto ela bebe; clarão ou investida nos olhos |
+| **Breu** | 36.450 | pinças, ferrão, varrida de cauda, corrida, some e cai do alto, **luz do ferrão**, onda que apaga a lanterna, come as lanternas da casa | o ferrão que erra fica preso; a corrida que bate na parede; clarão enquanto ele come; o descanso depois do último tiro |
 
 ### Os golpes contra quem só voa alto
 

@@ -3,6 +3,8 @@ A mata inteira se apagou. Sobrou você.
 
 Aventura de ação em terceira pessoa, no ar. Você é o último Lumeeiro, um besouro-cavaleiro com uma lanterna viva no corpo. O Breu, o Escorpião-Rei, apagou a sua colônia numa noite só. Você atravessa seis terras atrás dele: voa rasante entre raízes do tamanho de prédios, acorda flores, defende cada uma de enxames, enfrenta sete predadores de besouro, salva o Pisco, o último vaga-lume, e desce ao coração da Árvore-Mãe para acabar com a noite.
 
+**O jogo inteiro explicado** (história, objetivo de cada fase, habilidades, chefes e dificuldade): [`docs/O_JOGO.md`](docs/O_JOGO.md). Conta o final.
+
 ## Abrir
 1. Instale o **Godot 4.5.1** (versão comum, não a .NET).
 2. Abra `project.godot`. A primeira importação leva alguns minutos: são texturas grandes.
@@ -62,7 +64,7 @@ Em *Opções > Controles* dá para trocar qualquer tecla ou botão do mouse, men
 O jogo grava um registro em `%APPDATA%\Godot\app_userdata\Lumeeiro\logs`. O arquivo `godot.log` diz a placa de vídeo, a qualidade e qualquer erro.
 
 ## Gravar a narração (ElevenLabs)
-O jogo já roda inteiro com legendas. São 238 frases curtas, de uma narradora só (o espírito da mata, que guia quem joga), e todas já estão gravadas. O roteiro completo, na ordem e com a direção de cada trecho, está em `docs/ROTEIRO.md`.
+O jogo já roda inteiro com legendas. São 245 frases curtas, de uma narradora só (o espírito da mata, que guia quem joga), e todas já estão gravadas. O roteiro completo, na ordem e com a direção de cada trecho, está em `docs/ROTEIRO.md`.
 
 Ponha a chave no arquivo `.env`, na raiz do projeto, numa linha `ELEVENLABS_API_KEY=...`. Depois, no terminal, na pasta do projeto:
 
@@ -75,7 +77,7 @@ python ferramentas/gerar_vozes.py --voz ID_DA_VOZ
 A amostra grava só seis frases, para provar a voz antes de gastar crédito com o resto. Os arquivos vão para `assets/vozes` e o jogo os usa sozinho, com as cenas esperando a frase acabar. A chave fica só no `.env`, que o git ignora: não a escreva em nenhum outro arquivo.
 
 ## Mexer no jogo
-`CLAUDE.md` explica como o projeto é montado e o que não pode quebrar; `docs/GDD.md` tem as regras. Os textos e os números da evolução ficam em `data/noite.json`.
+`CLAUDE.md` explica como o projeto é montado e o que não pode quebrar; `docs/MECANICAS.md` tem as regras com os números; `docs/GDD.md`, o porquê de cada uma. Os textos e os números da evolução ficam em `data/noite.json`.
 
 Atalhos de teste, depois de `--` na linha de comando do Godot:
 
