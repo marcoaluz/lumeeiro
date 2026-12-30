@@ -1,16 +1,16 @@
 extends SceneTree
 ## O quanto cada chefe é difícil: o robô luta com três mãos (iniciante 0.35, médio 0.6, bom 0.85) nas três dificuldades, com a evolução que se teria ali.
-## godot --headless -s testes/dureza_teste.gd -- chefe=louva [dif=0,1,2] [n=2] [estilo=farol] [golpe=nenhum|raio|abalo|trovao|enxame]
+## godot --headless -s testes/dureza_teste.gd -- chefe=louva [dif=0,1,2] [n=2] [estilo=farol] [golpe=nenhum|raio|abalo|trovao|enxame] [de=12: começa da 13ª luta, para dividir em processos]
 const MUNDO := {"louva": 0, "lacraia": 0, "urutau": 0, "sapo": 1, "teiu": 2, "aranha": 3, "mariposa": 4, "breu": 5}
 const PAC := ["faisca", "chifre", "lanterna", "asa", "carapaca", "nova", "leque", "escudo", "companheira", "faisca", "vento", "folego", "chifre", "perfura", "eco", "carapaca", "lanterna"]
 func _init() -> void:
-	var a := {"chefe": "louva", "dif": "0,1,2", "n": "2", "estilo": "", "per": "0.35,0.6,0.85"}; for x in OS.get_cmdline_user_args(): a[x.get_slice("=", 0)] = x.get_slice("=", 1)
+	var a := {"chefe": "louva", "dif": "0,1,2", "n": "2", "estilo": "", "per": "0.35,0.6,0.85", "de": "0"}; for x in OS.get_cmdline_user_args(): a[x.get_slice("=", 0)] = x.get_slice("=", 1)
 	var dados: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/noite.json")); var tp: String = a.chefe; if tp.begins_with("ondas"): _so_ondas(dados, a, int(tp.right(1))); quit(); return
 	var m: int = MUNDO[tp]; Mapa.troca(m)
 	for d: String in String(a.dif).split(","): for p: String in String(a.per).split(","):
 		var caiu := 0; var tempo := 0.0; var perdeu := 0.0; var esq := 0; var golpes := 0; var resta := 0.0; var N := int(a.n)
 		for j in N:
-			var n: Noite = Fase.new(dados, int(d), j + 1) if m > 0 else Noite.new(dados, int(d), j + 1); n.robo["estilo"] = a.estilo; if a.has("golpe"): n.robo["golpe"] = a.golpe
+			var j2 := j + int(a.de); var n: Noite = Fase.new(dados, int(d), j2 + 1) if m > 0 else Noite.new(dados, int(d), j2 + 1); n.robo["estilo"] = a.estilo; if a.has("golpe"): n.robo["golpe"] = a.golpe
 			if m > 0: (n as Fase).herda(_pac(m, 3), {"ambar": 420 * m + 330, "mudas": m}) # chega ao chefe com as três cartas e o âmbar da própria terra
 			else: for q in (1 if tp == "louva" else 3): n._aplica(PAC[q])
 			if m == 0: n.ambar = 70 if tp == "louva" else 190

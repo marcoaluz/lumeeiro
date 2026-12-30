@@ -234,7 +234,7 @@ Ficar parado lá em cima não é mais lugar seguro.
 | Golpe | Quando vem | O que faz | Como escapar |
 |---|---|---|---|
 | **Espinhos** (Louva-a-Deus) | besouro alto ou longe | três levas de três espinhos, mais uma leva a cada fase; 14 de dano cada | sair da linha a cada leva; no fim ele fica tonto 1,6 s (2,2 s para quem está perto) |
-| **Bola** (Lacraia) | 2,6 s voando alto, e de vez em quando | enrola e persegue rolando, no chão e no ar, por 6,4 s; 24 de dano. Da segunda fase em diante, pinga gosma | ela vira devagar: espere chegar perto e mude de lado. No fim fica aberta 2,3 s (3,6 s para quem está perto) |
+| **Bola** (Lacraia) | 2,6 s voando alto, e de vez em quando | enrola e persegue rolando, no chão e no ar, por 6,4 s; 24 de dano. Da segunda fase em diante, pinga gosma | ela vira devagar: espere chegar perto e mude de lado. No fim fica aberta 2,3 s (5,1 s para quem está perto) |
 | **Gosma** (Lacraia) | toda vez que ela cospe | a poça fica e **cresce** até 4,2 m. Encostou, estoura: de 12 a 26 de dano, e deixa lento | estourar de longe com fagulhas, clarão ou golpe especial. Estourar perto dela machuca ela |
 | **Grito** (Urutau) | a cada três ataques | círculo de 24 m. Quem está dentro fica **tonto 1,7 s**, sem atacar nem investir, e ele mergulha em cima na hora | sair do círculo antes do grito, ou investir no instante dele |
 | **Jato de água** (Sapo-Boi) | a cada quatro ataques, ou besouro alto | jato que acompanha o voo; 20 de dano e empurra | voar de lado sem parar |
@@ -259,7 +259,7 @@ A **fagulha** bate inteira até 45 m do chefe e vai perdendo força: a 64 m só 
 
 ### A Mata ensina
 
-No Cavaleiro, os três chefes da Mata avisam cada golpe por mais tempo (Louva-a-Deus 25%, Lacraia 35%, Urutau 20%) e, no Vaga-lume e no Cavaleiro, ficam abertos por mais tempo (35%, 55% e 40%). Só vale para quem luta de perto, a até 30 m. Na Lenda e nas outras terras não há essa folga.
+No Cavaleiro, os três chefes da Mata avisam cada golpe por mais tempo (Louva-a-Deus 25%, Lacraia 35%, Urutau 40%) e, no Vaga-lume e no Cavaleiro, ficam abertos por mais tempo (35%, 120% e 90%). Só vale para quem luta de perto, a até 30 m; o Urutau se recompõe antes se você se afasta. Na Lenda e nas outras terras não há essa folga.
 
 ### Os vencidos ficam
 

@@ -517,11 +517,14 @@ const VIDA := {"louva": 1900.0, "lacraia": 3300.0, "urutau": 3000.0}
 ## o peso da mão dos chefes da mata (o das terras está em PESO, fase.gd)
 const MAO := {"louva": 0.75, "lacraia": 1.25, "urutau": 0.82}
 ## a mata ensina: no Vaga-lume e no Cavaleiro os três chefes dela avisam mais devagar e ficam abertos por mais tempo
-const AVISO := {"louva": 1.25, "lacraia": 1.35, "urutau": 1.2}; const ABERTO := {"louva": 1.35, "lacraia": 1.55, "urutau": 1.4}
+const AVISO := {"louva": 1.25, "lacraia": 1.35, "urutau": 1.4}; const ABERTO := {"louva": 1.35, "lacraia": 2.2, "urutau": 1.9}
 ## a folga é de quem está perto, lutando: quem fica longe só atirando não ganha tempo nenhum
 func _ensina() -> bool: return dific < 2 and h.pos.distance_to(chefe.pos) < Ataques.LONGE + 4.0
 func _aviso(s: float) -> float: return s * float(AVISO[chefe.tipo]) if dific == 1 and (chefe.tipo == "urutau" or _ensina()) else s # ela vem de longe: o mergulho avisa sempre
-func _folga(s: float) -> float: return s * float(ABERTO[chefe.tipo]) if _ensina() else s
+func _folga(s: float) -> float: chefe["base"] = s; return s * float(ABERTO[chefe.tipo]) if _ensina() else s
+## o Urutau: passou da abertura de sempre e a pessoa se afastou, ele se recompõe. A sobra é de quem veio lutar, senão circular de longe compensa
+func _recompoe(c: Dictionary) -> void:
+	var b: float = c.get("base", 0.0); if c.acao == "atordoado" and b > 0.0 and is_equal_approx(c.dur, b * float(ABERTO[c.tipo])) and c.t >= b and not _ensina(): c.t = c.dur; c.k = 1.0
 func _comeca_chefe(tipo: String) -> void:
 	corpos = corpos.filter(func(x: Dictionary) -> bool: return x.tipo != tipo); etapa = Etapa.CHEFE; _aviso_chefe = 1.0; flor = maxi(flor, 0); if not acesas[flor]: flor = acesas.rfind(true)
 	var c := chao(Mapa.FLORES[flor] - Vector2(h.pos.x - Mapa.FLORES[flor].x, h.pos.z - Mapa.FLORES[flor].y).normalized() * 18.0); var v: float = VIDA[tipo] * [0.7, 1.0, 1.35][dific]
@@ -681,7 +684,7 @@ func _urutau_final() -> void:
 	if chefe == null:
 		var o := chao(Vector2(0, 74), 8.0); if h.pos.distance_to(o) < 34.0: _nasce_urutau()
 		return
-	var c: Dictionary = chefe; c.t += DT; c.k = clampf(c.t / c.dur, 0, 1); c.dano_t = maxf(0, c.dano_t - DT); c["brecha"] = maxf(0.0, float(c.get("brecha", 0.0)) - DT); c.alvo = h.pos; c.fase = 1 if c.vida > c.vida_max * 0.62 else 2; var d: Vector3 = h.pos - c.pos; Ataques.vigia(self, c)
+	var c: Dictionary = chefe; c.t += DT; c.k = clampf(c.t / c.dur, 0, 1); c.dano_t = maxf(0, c.dano_t - DT); c["brecha"] = maxf(0.0, float(c.get("brecha", 0.0)) - DT); c.alvo = h.pos; c.fase = 1 if c.vida > c.vida_max * 0.62 else 2; var d: Vector3 = h.pos - c.pos; Ataques.vigia(self, c); _recompoe(c)
 	match String(c.acao):
 		"tronco": if c.k >= 1: _c_acao("grita", 1.5); _e("urutau_grito", c.pos + Vector3.UP * 18)
 		"grita": _vira(c, 2.0); if c.k >= 1: _c_acao("voa", 4.2)

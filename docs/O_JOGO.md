@@ -423,18 +423,20 @@ O nível se troca a qualquer hora em *Opções*.
 ### Quanto cada chefe cobra
 Medido com um jogador simulado de habilidade média, no nível Cavaleiro. 100% é uma barra de vida inteira: passar disso só é possível se curando durante a luta.
 
-| Chefe | Terra | Vida que ele tira | Derrotas em 12 lutas | Duração |
+| Chefe | Terra | Vida que ele tira | Derrotas em 36 lutas | Duração |
 |---|---|---|---|---|
-| Louva-a-Deus | Mata | 97% | 2 | 34 s |
-| Lacraia | Mata | 97% | 6 | 1 min 21 s |
-| Urutau | Mata | 121% | 6 | 1 min 4 s, mais a fuga |
-| Sapo-Boi | Brejo | 95% | 0 | 44 s |
-| Teiú | Campo | 117% | 0 | 1 min 46 s |
-| A Tecelã | Gruta | 132% | 4 | 58 s |
-| Mariposa Imperatriz | Copa | 119% | 1 | 1 min 40 s |
-| **Breu** | Cerne | **144%** | 2 | 1 min 54 s |
+| Louva-a-Deus | Mata | 84% | 8 | 32 s |
+| Lacraia | Mata | 85% | 2 | 1 min 7 s |
+| Urutau | Mata | 98% | 5 | 1 min 1 s, mais a fuga |
+| Sapo-Boi | Brejo | 39% | 0 | 23 s |
+| Teiú | Campo | 76% | 1 | 1 min 33 s |
+| A Tecelã | Gruta | 149% | 3 | 55 s |
+| Mariposa Imperatriz | Copa | 129% | 2 | 1 min 36 s |
+| **Breu** | Cerne | **197%** | 4 | 2 min 1 s |
 
-Três coisas para notar. A **Mata** é o primeiro grande filtro: a Lacraia e o Urutau derrubam metade das vezes, porque o besouro ainda tem pouco. O **Brejo** é um respiro. E a **Tecelã** é o segundo muro. Da Copa em diante o Pisco levanta o besouro uma vez, por isso há menos derrotas mesmo com os chefes tirando mais vida.
+Três coisas para notar. A **Mata** cobra quase uma barra de vida em cada chefe, porque o besouro ainda tem pouco. O **Brejo** é um respiro. E a **Tecelã** é o segundo muro. Da Copa em diante o Pisco levanta o besouro uma vez, por isso há poucas derrotas mesmo com os chefes tirando mais vida.
+
+Quem está começando cai bem mais: na Mata, esse jogador perde de metade a dois terços das lutas contra cada chefe, e ainda assim termina a noite em 12 de cada 15 tentativas, em cerca de meia hora.
 
 Na **Lenda**, esse mesmo jogador quase sempre cai na primeira tentativa contra os três últimos chefes. No **Vaga-lume**, ele passa.
 

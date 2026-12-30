@@ -53,6 +53,12 @@ func _init() -> void:
 		n.passo(_nada()); n.ev.clear()
 	_diz(n.h.vida >= antes, "louva: e erra quem muda de direcao na hora")
 	n = _luta("louva", 0); var tf := {"pos": n.h.pos + Vector3(40, 0, 0)}; var tl := {"pos": n.h.pos + Vector3(75, 0, 0)}; _diz(is_equal_approx(n._chega(tf), 1.0) and n._chega(tl) < 0.35, "fagulha: inteira ate 45, fraca de muito longe (%.2f)" % n._chega(tl)); n.estilo = "farol"; _diz(is_equal_approx(n._chega(tl), 1.0), "fagulha: o Farol continua acertando de longe")
+	var ab := []
+	for lado: float in [12.0, 60.0]: # a mata ensina, mas a sobra da abertura e de quem fica perto
+		n = _luta("urutau", 0); n.h.pos = (n.chefe.pos as Vector3) + Vector3(12, 6, 0); n._c_acao("atordoado", n._folga(3.6)); n.chefe.abertura = true; var tt := 0
+		while n.chefe.acao == "atordoado" and tt < 900: tt += 1; n.h.pos = (n.chefe.pos as Vector3) + Vector3(lado, 6, 0); n.h.vel = Vector3.ZERO; n.passo(_nada()); n.ev.clear()
+		ab.append(tt / 60.0)
+	_diz(ab[0] > 6.0 and ab[1] < 3.8, "urutau: aberto %.1f s para quem fica perto, %.1f s para quem se afasta" % ab)
 	var viu := {}
 	for k in 12: n = _luta("breu", 5); n._rg.seed = k * 77 + 1; n.chefe.pos = (n as Fase).arena(); Ataques.comeca_laser(n as Fase, n.chefe, 1.0); var quer: int = n.chefe.rajada; if k < 3: r = _roda(n, "laser", 7.0); _diz(int(r.get("breu_laser", 0)) == quer and r.doeu > 0.0, "breu: carrega e atira %d vezes (%.0f)" % [quer, r.doeu])
 	else: viu[quer] = true
