@@ -64,8 +64,8 @@ func _monta_terra(m: int) -> void:
 	if mata != null:
 		_limpa(); get_viewport().disable_3d = true; n = null
 		for t: String in _reserva: for b: Node in _reserva[t]: b.queue_free()
-		for x: Node in _chefes.values() + _sem + [mata, clima, mar, _orbe]: if x != null and is_instance_valid(x): x.queue_free()
-		_reserva.clear(); _chefes.clear(); _sem.clear(); mata = null; clima = null; mar = null; _orbe = null; await get_tree().process_frame; await get_tree().process_frame
+		for x: Node in _chefes.values() + _sem + [mata, clima, mar, _orbe, _sant]: if x != null and is_instance_valid(x): x.queue_free()
+		_reserva.clear(); _chefes.clear(); _sem.clear(); mata = null; clima = null; mar = null; _orbe = null; _sant = null; await get_tree().process_frame; await get_tree().process_frame
 	Mapa.troca(m); Mapa.obstaculos(); Mapa.sementes(); var nome: String = Mapa.NOMES[m]
 	clima = Clima.new() if m == 0 else (load("res://scripts/clima_%s.gd" % nome) as GDScript).new(); add_child(clima); clima.montar(cam); await _respira()
 	mata = Mata.new() if m == 0 else (load("res://scripts/terra_%s.gd" % nome) as GDScript).new(); add_child(mata); mata.montar(int(Dados.opcoes.qualidade)); await _respira()
@@ -74,6 +74,7 @@ func _monta_terra(m: int) -> void:
 	for t: String in CHEFES[m]: var c := ChefeModelo.criar(t); add_child(c); c.visible = false; _chefes[t] = c; await _respira()
 	for t: String in _tipos_da_terra(m): _reserva[t] = []; for i in 3 if t != "aleluia" else 14: var b := BichoModelo.criar(t); add_child(b); b.visible = false; _reserva[t].append(b)
 	for i in Mapa.sementes().size(): var x := SementeModelo.new(); x.tipo = SEMENTES[m]; add_child(x); x.global_position = Mapa.sementes()[i]; _sem.append(x)
+	_sant = Santuario.new(); add_child(_sant); _sant.montar(); Santuario.limpa(mata); MiniMapa.imagem(); await _respira()
 	_orbe = SementeModelo.new(); _orbe.tipo = SEMENTES[m] if m != Mapa.GRUTA else "lume"; add_child(_orbe); _orbe.scale = Vector3.ONE * 2.6; _orbe.visible = false
 	Som.terra(nome); _aplica_opcoes(true); await _aquece(); _pronto = true
 func _tipos_da_terra(m: int) -> Array:
@@ -122,6 +123,7 @@ func _acaba_terra() -> void:
 ## o robô não assiste às cenas, a não ser que peçam (--cenas)
 func _pressa() -> bool: return _args.has("robo") and not _args.has("cenas")
 var _cena_fim := Callable()
+var _sant: Santuario;
 ## a cena curta de cada vigilante, antes da luta: uma vez por jornada (quem morre e volta não vê de novo). Devolve true se ela vai tocar
 var _vistos := {}
 func _apresenta(tipo: String) -> bool:
@@ -154,10 +156,13 @@ func _abre_evolucao(depois: Callable, viagem := false) -> void:
 	if _args.has("robo"): n.compra_auto(); _atualiza_forma(); _fecha_evolucao.call_deferred()
 func _dados_evolucao(viagem: bool) -> Dictionary:
 	var l: Array = []
-	for r: String in n.arv: var e: Dictionary = dados.evolucao[r]; var nv := n.ramo(r); l.append({"id": r, "nome": e.nome, "icone": e.icone, "nivel": nv, "prox": e.niveis[nv] if nv < e.niveis.size() else {}, "paga": n.custo(r) >= 0 and n.custo(r) <= n.ambar, "estilo": dados.estilos[r], "meu": n.estilo == Noite.ESTILOS[r], "livre": nv >= 2})
-	return {"ambar": n.ambar, "ramos": l, "viagem": viagem, "muda": _muda_nova if viagem else {}, "golpes": Especial.RAMO.keys().map(_dado_golpe)}
+	for r: String in n.arv: var e: Dictionary = dados.evolucao[r]; var nv := n.ramo(r); l.append({"id": r, "nome": e.nome, "icone": e.icone, "nivel": nv, "prox": e.niveis[nv] if nv < e.niveis.size() else {}, "paga": n.custo(r) >= 0 and n.custo(r) <= n.ambar and not n.travado(r), "abre": (dados.santuario.abre % _nome_terra(n.abre_em(r))) if n.travado(r) else "", "estilo": dados.estilos[r], "meu": n.estilo == Noite.ESTILOS[r], "livre": nv >= 2})
+	return {"ambar": n.ambar, "ramos": l, "viagem": viagem, "muda": _muda_nova if viagem else {}, "aqui": _gasta_aqui(viagem), "recado": "" if _gasta_aqui(viagem) else String(dados.santuario.viagem if viagem else dados.santuario.sossego if n.perto_santuario() else dados.santuario.longe), "golpes": Especial.RAMO.keys().map(_dado_golpe)}
+## o âmbar só se gasta no santuário; trocar de estilo ou de golpe já aprendido vale em qualquer lugar
+func _gasta_aqui(viagem: bool) -> bool: return not viagem and n.no_santuario()
 func _dado_golpe(id: String) -> Dictionary:
 	var g := Especial.golpe_de(id); var f := n.gp.ficha(n, id); var d := {"id": id, "nome": f.nome, "desc": f.desc, "corpo": f.get("corpo", ""), "custo": n.gp.custo(n, id), "tem": id in n.gp.tem, "livre": n.gp.livre(n, id), "paga": n.gp.paga(n, id), "ativo": n.gp.ativo == id if id == g else n.gp.via.get(g, "") == id}
+	if id == g and not d.tem and not d.livre and n.ramo(Especial.RAMO[g]) >= 1: d["espera"] = dados.santuario.golpe_abre
 	if id == g: d["vias"] = Especial.VIAS[g].map(_dado_golpe)
 	return d
 func _comprou(r: String) -> void:
@@ -165,6 +170,8 @@ func _comprou(r: String) -> void:
 		if n.escolhe_estilo(r.trim_prefix("estilo:")): _atualiza_forma(); heroi.evento("melhoria"); Som.tocar("melhoria")
 		else: Som.tocar("ambar_falta")
 		ui.evolucao_nova(_dados_evolucao(ui.evolucao_viagem())); return
+	var troca := r.begins_with("golpe:") and r.trim_prefix("golpe:") in n.gp.tem
+	if not troca and not _gasta_aqui(ui.evolucao_viagem()): Som.tocar("ambar_falta"); ui.evolucao_nova(_dados_evolucao(ui.evolucao_viagem())); return
 	if r.begins_with("golpe:"):
 		var q := n.gp.pega(n, r.trim_prefix("golpe:"))
 		if q == "": Som.tocar("ambar_falta")
@@ -364,6 +371,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	for a: String in ["investir", "nova", "apagar", "especial"]: if e.is_action_pressed(a) and not e.is_echo(): _aperto[a] = _t
 	if e.is_action_pressed("pausa"): _pausa(); get_viewport().set_input_as_handled()
 	elif e.is_action_pressed("evoluir") and not n.etapa in [Noite.Etapa.ESCOLHA, Noite.Etapa.ULTIMA, Noite.Etapa.REI, Noite.Etapa.MORTO, Noite.Etapa.AMANHECE, Noite.Etapa.VENCIDA, Noite.Etapa.MELHORIA]: Som.tocar("clique"); _abre_evolucao(_comeca_de_novo); get_viewport().set_input_as_handled()
+	elif e.is_action_pressed("interagir") and not e.is_echo() and not n.sem_fim and n.no_santuario() and not n.pode_acender(): Som.tocar("clique"); _abre_evolucao(_comeca_de_novo); get_viewport().set_input_as_handled()
 	elif e.is_action_pressed("foto"): _ir("foto"); get_viewport().set_input_as_handled()
 func _controle() -> bool: return ui.aparelho() > 0
 func _entrada() -> Dictionary:
@@ -459,6 +467,7 @@ func _mostra(a: float, dt: float) -> void:
 	fx.fagulhas(fg, dt); _mostra_ambar(p); _mostra_pisco(p, dt); Som.ouvinte(cam.global_transform); Som.estado(est, am, dt); Som.progresso(n.progresso())
 func _mostra_ambar(p: Vector3) -> void:
 	var l: Array = []; if not n.sem_fim and not _demo: for q in n.pepitas: if q.tem: l.append(q.pos)
+	if _sant != null and not n.sem_fim: _sant.mostrar(p, not _demo and _pode_evoluir(), n.h.t, Noite.DT)
 	_ambar.mostrar(l, n.gotas.filter(func(g: Dictionary) -> bool: return g.has("ambar")), p, n.h.t)
 ## o Pisco voa ao lado; na decisão final chega perto e oferece a luz
 func _mostra_pisco(p: Vector3, dt: float) -> void:
@@ -535,6 +544,16 @@ func _camera(a: float, dt: float) -> void:
 func _tela(p: Vector3) -> Dictionary:
 	var tam := get_viewport().get_visible_rect().size; var atras := cam.is_position_behind(p); var s := cam.unproject_position(p); if atras: s = tam * 0.5 - (s - tam * 0.5).normalized() * tam.length()
 	return {"pos": s, "fora": atras or not Rect2(tam * 0.05, tam * 0.9).has_point(s), "dist": p.distance_to(n.h.pos), "k": 0.0}
+func _pode_evoluir() -> bool: return (n.pode_comprar() or n.gp.pode_algo(n)) and not n.etapa in [Noite.Etapa.ESCOLHA, Noite.Etapa.ULTIMA, Noite.Etapa.REI]
+## o que o mapa do canto mostra: o chão vem pronto de `MiniMapa`; aqui vão as marcas, em posição do mundo
+func _dados_mapa() -> Dictionary:
+	var E := Noite.Etapa; if not Dados.opcoes.get("minimapa", true) or n.etapa in [E.FUGA, E.ESCOLHA, E.ULTIMA, E.REI, E.AMANHECE]: return {}
+	var l: Array = []; for k in n.nf: l.append(["flor_acesa" if n.acesas[k] else "flor", Mapa.FLORES[k], k == n.flor])
+	if not n.sem_fim: var s := Mapa.santuario(); l.append(["santuario", Vector2(s.x, s.z), _pode_evoluir()])
+	if n.etapa in [E.VOO, E.FINAL, E.LUME]: var o := n.objetivo(); l.append(["objetivo", Vector2(o.x, o.z), true])
+	for b in n.bichos: if b.acao != "morre": l.append(["inimigo", Vector2(b.pos.x, b.pos.z), false])
+	if n.chefe != null and n.chefe.acao != "morre": l.append(["chefe", Vector2(n.chefe.pos.x, n.chefe.pos.z), true])
+	var f := -cam.global_basis.z; return {"imagem": MiniMapa.imagem(), "meio": MiniMapa.meio, "pos": Vector2(n.h.pos.x, n.h.pos.z), "giro": atan2(f.x, -f.z), "mira": atan2(n.h.mira.x, -n.h.mira.z), "marcas": l}
 func _hud(_a: float, dt: float) -> void:
 	if modo != Modo.JOGO: return
 	var h: Dictionary = n.h; var mk: Array = []; var ob := ""; var E := Noite.Etapa; var nova_ := n is Fase; var pn: Array = _terras.painel(mk) if nova_ else ["", "", 0.0]; ob = pn[0]
@@ -558,7 +577,9 @@ func _hud(_a: float, dt: float) -> void:
 	if not nova_ and n.u.get("acao", "") in ["mergulha", "grita"]: var m := _tela(n.u.pos); m.tipo = "perigo"; m.k = n.u.k if n.u.acao == "mergulha" else 0.1; mk.append(m)
 	var ch: Variant = null; if n.chefe != null and n.chefe.acao != "morre" and not n.etapa in [E.FUGA, E.ESCOLHA, E.ULTIMA, E.REI]: ch = {"nome": _nome_chefe(n.chefe.tipo)[0], "vida": maxf(0, n.chefe.vida / n.chefe.vida_max), "aberta": n._guarda_aberta()}
 	var tam := get_viewport().get_visible_rect().size; var it: String = pn[1]; if not nova_ and (n.pode_acender() or n.inter > 0): it = "Segure para acordar a flor"
-	var d := {"vida": h.vida / h.vida_max, "vida_max": h.vida_max / 20.0, "lume": h.lume / h.lume_max, "aceso": h.aceso, "investida_pronta": 1.0 - h.inv_cd / h.inv_cd_max, "carga": h.carga, "especial_id": (n.gp.via_ativa() if n.gp.via_ativa() != "" else n.gp.ativo), "especial_pronta": n.gp.carga if n.gp.vivo.is_empty() else 0.0, "ambar": n.ambar, "pode_evoluir": (n.pode_comprar() or n.gp.pode_algo(n)) and not n.etapa in [E.ESCOLHA, E.ULTIMA, E.REI], "calado": n.etapa == E.ESCOLHA, "nova_pronta": (1.0 - h.nova_cd / 2.6) if h.lume >= n.custo_nova() else minf(0.98, h.lume / n.custo_nova()), "rasante": h.rasante, "sequencia": n.seq, "ameaca": n.ameaca if not (n is Fase and n.chefe != null and n.exposto < 0.02 and n.chefe.acao != "olhos") else 0.0, "exposto": n.exposto, "sem_aviso": n.etapa == E.FUGA, "escondido": n.escondido, "onda": n.onda if n.etapa == E.ONDAS else 0, "ondas": 0 if n.sem_fim else (3 if not n is Fase else (_T().ondas[mini(n.nf - 1, n.n_acesas())] as Array).size()), "restam": n.bichos.size() + n._pend.size() if n.etapa == E.ONDAS else 0, "flor": clampf(n.flor_vida / 100.0, 0, 1) if n.etapa == E.ONDAS and not n.sem_fim else -1.0, "chefe": ch, "marcadores": mk, "mira": tam * Vector2(0.5, 0.44), "mira_quente": n.quente(), "objetivo": ob, "interagir": it, "interagir_k": pn[2] if nova_ else n.inter}
+	if it == "" and not n.sem_fim and n.perto_santuario() and n.etapa in [E.VOO, E.LUME, E.FINAL]: it = String(dados.santuario.usar) if n.no_santuario() else "[ ]" + String(dados.santuario.sossego)
+	if not n.sem_fim and n.bichos.is_empty() and n.chefe == null and n.u.is_empty() and n.etapa in [E.VOO, E.LUME, E.FINAL] and not n.perto_santuario() and (_pode_evoluir() or h.pos.distance_to(Mapa.santuario()) < 60.0): var ms := _tela(Mapa.santuario() + Vector3.UP * Santuario.ALTO); ms.tipo = "santuario"; mk.append(ms)
+	var d := {"vida": h.vida / h.vida_max, "vida_max": h.vida_max / 20.0, "lume": h.lume / h.lume_max, "aceso": h.aceso, "investida_pronta": 1.0 - h.inv_cd / h.inv_cd_max, "carga": h.carga, "especial_id": (n.gp.via_ativa() if n.gp.via_ativa() != "" else n.gp.ativo), "especial_pronta": n.gp.carga if n.gp.vivo.is_empty() else 0.0, "ambar": n.ambar, "pode_evoluir": _pode_evoluir(), "evoluir_txt": "[Tab] Evoluir" if n.sem_fim else String(dados.santuario.levar), "apagar_pronta": n.apagar_pronta() if h.cego <= 0.0 else 0.0, "mapa": _dados_mapa(), "calado": n.etapa == E.ESCOLHA, "nova_pronta": (1.0 - h.nova_cd / 2.6) if h.lume >= n.custo_nova() else minf(0.98, h.lume / n.custo_nova()), "rasante": h.rasante, "sequencia": n.seq, "ameaca": n.ameaca if not (n is Fase and n.chefe != null and n.exposto < 0.02 and n.chefe.acao != "olhos") else 0.0, "exposto": n.exposto, "sem_aviso": n.etapa == E.FUGA, "escondido": n.escondido, "onda": n.onda if n.etapa == E.ONDAS else 0, "ondas": 0 if n.sem_fim else (3 if not n is Fase else (_T().ondas[mini(n.nf - 1, n.n_acesas())] as Array).size()), "restam": n.bichos.size() + n._pend.size() if n.etapa == E.ONDAS else 0, "flor": clampf(n.flor_vida / 100.0, 0, 1) if n.etapa == E.ONDAS and not n.sem_fim else -1.0, "chefe": ch, "marcadores": mk, "mira": tam * Vector2(0.5, 0.44), "mira_quente": n.quente(), "objetivo": ob, "interagir": it, "interagir_k": pn[2] if nova_ else n.inter}
 	ui.quadro(d, dt)
 func _flor_de(p: Vector3) -> int:
 	var m := 0; for k in n.nf: if Vector2(p.x, p.z).distance_to(Mapa.FLORES[k]) < Vector2(p.x, p.z).distance_to(Mapa.FLORES[m]): m = k
@@ -673,7 +694,8 @@ func _aulas(dt: float) -> void:
 		if h.t > 7: _diz("semente", 5.0)
 		if h.t > 14: _diz("subir", 4.5)
 		if n.pegas > 0 and n.bichos.is_empty(): _diz("rasante", 6.0)
-	if n.pode_comprar() and n.bichos.is_empty() and n.chefe == null: _diz("ambar", 7.0)
+	if n.pode_comprar() and n.bichos.is_empty() and n.chefe == null and not n.sem_fim: _diz("ambar", 7.0)
+	if n.no_santuario() and not n.sem_fim: _diz("santuario", 6.0)
 	if n.etapa == Noite.Etapa.VOO and n.bichos.is_empty() and h.t > 24.0: _diz("pepita", 5.0)
 	if n.mudas >= 1 and not n.bichos.is_empty(): _diz("carga", 7.0)
 	if n.chefe != null and n.chefe.acao != "surge": _diz("esquiva", 6.5)
@@ -726,6 +748,9 @@ func _eventos() -> void:
 			"morte": heroi.evento("morte"); toca.call("morre"); cam.treme(0.8); _alvo_ritmo = 0.35; _ritmo = 0.35; _lento = 1.4
 			"renasce": fx.solta("renasce", p); heroi.evento("renasce"); toca.call("renasce")
 			"apaga", "acende": heroi.evento(e[0]); toca.call(e[0])
+			"apaga_falta":
+				if not mudo: toca.call("ambar_falta"); if _dica_t <= 0.0: _dica_t = 2.4; ui.dica(_texto("apaga_falta"), 1.8)
+			"veio_seco": if n.n_acesas() < n.nf: _diz("veio_seco", 7.0)
 			"recolhe": toca.call("recolhe", p)
 			"semente":
 				fx.solta("cura", p); heroi.evento("cura"); toca.call("melhoria"); clima.clarao(p, Color(1, 0.66, 0.3), 0.8); _guarda_noite()

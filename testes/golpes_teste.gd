@@ -28,7 +28,9 @@ func luta(dados: Dictionary, dif: int, tipo: String, golpe: String, onde: Vector
 	return [acertou, abriu, false]
 ## desviar com a investida na hora: o chefe abre a guarda, e cada estilo faz o que promete
 func _estilo(dados: Dictionary, e: String, ramo: String) -> void:
-	var n := Noite.new(dados, 1, 1); n.ambar = 9999; var r := []; r.append(not n.escolhe_estilo(ramo)); for i in 4: n.compra(ramo)
+	var n := Noite.new(dados, 1, 1); n.ambar = 9999; n.mudas = 5; var r := []; # o quarto nível só abre da Copa em diante
+	r.append(not n.escolhe_estilo(ramo)); for i in 4: n.compra(ramo)
+	n.mudas = 0; n._recalcula(); n.h.vida = n.h.vida_max
 	if e != "": r.append(n.escolhe_estilo(ramo) and n.estilo == e and n.mestre(e))
 	var g := n.guardar(); var o := Noite.new(dados, 1, 1); o.evolui_de(g); r.append(o.estilo == e and is_equal_approx(o.h.vida_max, n.h.vida_max)); n.acesas[0] = true; n.flor = 0; n._comeca_chefe("lacraia"); var c: Dictionary = n.chefe; c.acao = "corre"; n.h.vida = n.h.vida_max * 0.5; n.h.pos = (c.pos as Vector3) + Vector3(0, 6, 9)
 	var fechada := n._sente(); n.h.imune = 0.3; n.h.esq = 0.3; var v: float = n.h.vida; n.machuca(30, c.pos); r.append(n._guarda_aberta() and n._sente() > fechada * 3.0 and n.h.foco > 0.0 and n.h.vida >= v)

@@ -28,7 +28,7 @@ Dois toques pulam qualquer uma.
 ## Evolução do besouro
 **Trocas de casca** (vêm com a história e mudam o corpo dele): 1. Chifre do Pai: investida carregada, que atravessa tudo e estoura no fim. 2. Couraça de Espinho: dói menos, e quem acerta de perto leva espinho. 3. Lança de Sol: a cada oito fagulhas, uma que fura tudo. 4. Pisco: atira junto, repete o clarão, levanta o herói uma vez a cada flor. 5. Armadura de Sol: mais vida, mais luz, e o brilho alcança mais longe.
 
-**Âmbar** (cai dos inimigos e está escondido pela terra): quatro ramos com quatro níveis cada, comprados a qualquer hora com Tab ou entre as terras.
+**Âmbar** (cai dos inimigos e está escondido pela terra): quatro ramos com quatro níveis cada, comprados só no santuário de cada terra. Teto por ramo: Mata 1, Brejo 2, Campo e Gruta 3, Copa e Cerne 4; um golpe especial a mais por terra. Os bichos de cada terra soltam 360 ao todo, liberados conforme as flores acendem.
 
 | | 50 | 110 | 190 | 300 |
 |---|---|---|---|---|

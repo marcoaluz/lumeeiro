@@ -189,7 +189,7 @@
   {
    "id": "sombra",
    "nome": "Amigo do breu",
-   "desc": "Apagado, o breu não machuca.",
+   "desc": "A lanterna fica apagada por mais tempo e descansa mais depressa.",
    "icone": "sombra"
   },
   {
@@ -220,15 +220,17 @@
   "investir": "[Shift] ou [Botão direito]: investida de chifre. Atravessa golpes e quebra carapaças.",
   "investir_c": "[Shift]: investida de chifre. Atravessa golpes e quebra carapaças.",
   "nova": "Lume cheio? [E] solta um clarão em volta de você.",
-  "apagar": "Ele caça pela luz. [Q] apaga a lanterna.",
+  "apagar": "Ele caça pela luz. [Q] apaga a lanterna por alguns segundos.",
+  "apaga_falta": "A lanterna ainda está descansando.",
   "acender": "Passou. [Q] acende de novo.",
   "bombardeiro": "A carapaça dele é grossa: acerte por trás ou use a investida.",
   "bruxa": "A bruxa bebe o seu lume de perto. Derrube-a primeiro.",
   "olhos": "Apague-se, saia da frente e acerte os olhos.",
   "carga": "Segure [Shift] depois da investida e solte: a investida carregada atravessa tudo.",
   "carga_c": "Segure o botão da investida e solte: ela atravessa tudo.",
-  "ambar": "Âmbar! Aperte [Tab] para gastar no chifre, na casca, nas asas ou na lanterna.",
-  "ambar_c": "Âmbar! Abra a evolução no menu de pausa para gastar.",
+  "ambar": "Seu âmbar já vira casca. Leve até o santuário: é a gota dourada no mapa.",
+  "santuario": "Este é o santuário. Só aqui o âmbar vira chifre, casca, asa e lanterna.",
+  "veio_seco": "Os bichos daqui já deram o âmbar que tinham. Acenda outra flor para achar mais.",
   "pepita": "Gotas de âmbar brilham pelo caminho. Voe até elas.",
   "espinho": "No alto ou de longe, os espinhos alcançam você. Saia da linha a cada leva.",
   "bola": "Ela rola atrás de você, no chão e no ar. Vire na hora da batida.",
@@ -238,8 +240,18 @@
   "esquiva": "Invista bem na hora do golpe: o chefe abre a guarda, e aí você bate.",
   "estilo": "Já dá para escolher um estilo de luta. Aperte [Tab].",
   "estilo_c": "Já dá para escolher um estilo de luta, na evolução do menu de pausa.",
-  "golpes": "Um golpe especial já cabe no seu âmbar. Aperte [tab] e abra os golpes.",
+  "golpes": "Um golpe especial já cabe no seu âmbar. Aprenda no santuário.",
   "especial": "O golpe especial está carregado. Aperte [r] para soltar."
+ },
+ "santuario": {
+  "nome": "Santuário",
+  "usar": "Entrar no santuário",
+  "levar": "Leve ao santuário",
+  "sossego": "O santuário só abre quando tudo está calmo.",
+  "longe": "Aqui você só olha. O âmbar se gasta no santuário de cada terra.",
+  "viagem": "Guarde o âmbar: há um santuário logo na chegada da próxima terra.",
+  "abre": "Abre em: %s",
+  "golpe_abre": "Cada terra ensina um golpe só. O próximo abre na terra seguinte."
  },
  "falas": {
   "canto": [

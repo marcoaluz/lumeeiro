@@ -18,7 +18,7 @@ func _compra(dados: Dictionary) -> void:
 	n.arv.chifre = 1; r.append(n.gp.pega(n, "raio") == "compra" and n.ambar == 9999 - n.gp.custo(n, "raio")); r.append(n.gp.pega(n, "prisma") == "") # caminho pede o terceiro nível
 	n.arv.chifre = 3; r.append(n.gp.pega(n, "prisma") == "compra" and n.gp.via_ativa() == "prisma"); r.append(n.gp.pega(n, "agulha") == "compra" and n.gp.via_ativa() == "agulha")
 	var antes := n.ambar; r.append(n.gp.pega(n, "prisma") == "escolhe" and n.gp.via_ativa() == "prisma" and n.ambar == antes); r.append(n.gp.pega(n, "raio") == "escolhe" and n.gp.via_ativa() == "")
-	n.ambar = 0; n.arv.asas = 1; r.append(n.gp.pega(n, "trovao") == "") # sem âmbar não leva
+	n.ambar = 0; n.arv.asas = 1; n.mudas = 1; r.append(n.gp.pega(n, "trovao") == "") # sem âmbar não leva
 	diz("comprar e escolher", not false in r, r)
 ## cada forma solta uma vez no meio de seis bichos e uma vez contra um chefe: tem de ferir os dois, acabar no tempo e voltar a carregar
 func _solta(dados: Dictionary, g: String, v: String) -> void:

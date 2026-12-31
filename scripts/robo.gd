@@ -1,7 +1,9 @@
 class_name Robo
 ## Jogador automático: prova que a noite tem fim e anima o título. pericia 0..1
 static func joga(n: Noite, pericia := 0.8) -> Dictionary:
-	var i := _joga(n, pericia); i["especial"] = _especial(n, pericia); return i if pericia >= 0.7 else _humano(n, i, pericia)
+	var i := _joga(n, pericia); i["especial"] = _especial(n, pericia); if i.apagar and n.h.aceso and not n.pode_apagar(): i.apagar = false # a luz ainda está descansando
+	if i.apagar and not n.h.aceso and n.chefe != null and n.chefe.acao == "bebe": i.apagar = false # enquanto ela bebe, ele não acende: não daria para apagar de novo
+	return i if pericia >= 0.7 else _humano(n, i, pericia)
 ## solta o golpe especial quando há gente em volta ou o chefe está perto (quem é bom espera a guarda abrir)
 static func _especial(n: Noite, pericia: float) -> bool:
 	if not n.gp.pronto() or not n.h.aceso: return false

@@ -35,6 +35,8 @@ Tudo gira em torno do **lume**, a luz que ele carrega: é a munição, é o que 
 | Modo foto | P | Back |
 | Pausa | Esc | Start |
 
+**O mapa do canto** gira com a câmera: para cima é a frente. Mostra as flores (acesas em âmbar), o objetivo, o santuário (a gota) e os inimigos em vermelho. Desliga-se em Opções, Jogo.
+
 Todas as ações de jogo do teclado e do mouse podem ser trocadas em Opções, Controles.
 
 ## 3. O besouro
@@ -52,7 +54,7 @@ Todas as ações de jogo do teclado e do mouse podem ser trocadas em Opções, C
 - **Rasante.** Voar colado em casca, musgo ou tora acelera até 125% a mais e enche o lume. Quanto mais perto, mais forte.
 - **Investida.** Atravessa golpes por um instante, quebra a carapaça do bombardeiro, rasga teias e volta na hora quando derruba alguém. Derrubar com o chifre também devolve 5 de lume.
 - **Clarão.** Empurra e atordoa tudo em volta por 1,1 s e apaga os tiros inimigos.
-- **Lanterna apagada.** Os inimigos perdem o besouro de vista e as espreitas não o acham. Depois de sete segundos o escuro cobra 2,6 de vida por segundo, até sobrar 15%.
+- **Lanterna apagada.** Os inimigos perdem o besouro de vista e as espreitas não o acham. Dura **6 segundos** e a luz volta sozinha. Depois a lanterna descansa: de 3 segundos (um toque curto) a 8 (usou tudo). O ícone da folha, à esquerda do chifre, mostra o quanto falta.
 - **Lume no fim.** Abaixo de 45 ele volta sozinho, devagar.
 - **Sequência.** Cada inimigo derrotado em seguida soma 2% de força (até 40%) e 1,5% de velocidade (até 20%). Zera ao levar um golpe ou depois de 4,5 s sem derrubar ninguém.
 - **Depois de um golpe** ele fica 0,75 s sem levar outro.
@@ -86,7 +88,7 @@ Três sorteadas por flor. Quase todas podem ser pegas duas vezes.
 | Fagulha viva | fagulhas +30% |
 | Fome de luz | as gotas vêm do dobro da distância e enchem 40% mais |
 | Barriga no chão | rasante enche o lume 50% mais rápido |
-| Amigo do breu | apagado, o escuro não machuca (uma vez só) |
+| Amigo do breu | a lanterna fica apagada por 10 s em vez de 6 e descansa 50% mais depressa (uma vez só) |
 | Rastro de brasa | a investida explode onde acerta |
 
 A partir do Brejo entram mais seis:
@@ -117,7 +119,24 @@ Vêm com a história, uma ao fim de cada terra. Mudam o corpo e a forma de jogar
 
 ![](img/tela_evolucao.jpg)
 
-O **âmbar** cai de quem é derrotado, dos chefes, e está escondido em gotas pela terra (10 cada). Gasta-se a qualquer hora. São quatro ramos de quatro níveis; a árvore inteira custa 2.600.
+O **âmbar** cai de quem é derrotado, dos chefes, e está escondido em gotas pela terra (10 cada). São quatro ramos de quatro níveis; a árvore inteira custa 2.600, e os golpes especiais mais 1.640.
+
+**Só se gasta no santuário.** Há um em cada terra, perto de onde se chega: um círculo de pedras com uma gota de âmbar no meio, a gota dourada no mapa do canto. Chegue perto e aperte F, sem inimigo nem espreita em volta. Fora dele, Tab abre a árvore só para olhar; trocar de besouro ou de golpe já aprendido vale em qualquer lugar. Na noite sem fim, gasta-se onde quiser.
+
+![](img/santuario.jpg)
+
+**A árvore abre aos poucos:**
+
+| Terra | Nível máximo de cada ramo | Golpes especiais que dá para ter |
+|---|---|---|
+| A Mata | 1 | 1 |
+| O Brejo | 2 (abre os quatro besouros) | 2 |
+| O Campo de Sol | 3 (abre os caminhos dos golpes) | 3 |
+| A Gruta das Teias | 3 | 4 |
+| A Copa e o Cerne | 4 (mestre) | 4 |
+
+**Caçar no mesmo lugar não rende.** Os bichos de cada terra soltam 360 de âmbar ao todo, em partes iguais: uma ao chegar e outra a cada flor acesa. Acabou a parte, eles param de soltar até a próxima flor. As gotas escondidas (200 por terra, 120 no Cerne) e o âmbar dos chefes vêm por fora.
+
 
 | Ramo | 50 | 110 | 190 | 300 |
 |---|---|---|---|---|

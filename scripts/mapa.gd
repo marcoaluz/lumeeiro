@@ -20,7 +20,7 @@ static var _ru: FastNoiseLite; static var _rm: FastNoiseLite; static var _obs: A
 const CEL := 16.0
 static func troca(m: int) -> void:
 	if m == mundo: return
-	mundo = m; var t: Dictionary = TERRAS[m]; RAIO = t.raio; INICIO = t.inicio; ARENA = t.arena; TETO = t.teto; FLORES.assign(t.flores); _obs = []; _grade = {}; _liv = {}; _sem = []; _pep = []
+	mundo = m; var t: Dictionary = TERRAS[m]; RAIO = t.raio; INICIO = t.inicio; ARENA = t.arena; TETO = t.teto; FLORES.assign(t.flores); _obs = []; _grade = {}; _liv = {}; _sem = []; _pep = []; _sant = Vector3.INF
 static func _r() -> void:
 	if _ru: return
 	_ru = FastNoiseLite.new(); _ru.seed = 11; _ru.frequency = 0.0075; _ru.fractal_octaves = 4; _rm = FastNoiseLite.new(); _rm.seed = 5; _rm.frequency = 0.045; _rm.fractal_octaves = 3
@@ -39,7 +39,7 @@ static func normal(x: float, z: float) -> Vector3: return Vector3(altura(x - 0.6
 ## Obstáculos: {t, id, pts: [Vector3...], r: [raio em cada ponto], oco: raio interno ou 0, chapeu: {c, rx, ry} no cogumelo}
 static func obstaculos() -> Array:
 	if not _obs.is_empty(): return _obs
-	if mundo != MATA: _obs = MapaTerras.obstaculos(); _indexa(); return _obs
+	if mundo != MATA: _obs = MapaTerras.obstaculos(); _indexa(); _firma_santuario(); return _obs
 	_r(); var g := RandomNumberGenerator.new(); g.seed = 77; var ch := func(p: Vector2, d := 0.0) -> Vector3: return Vector3(p.x, altura(p.x, p.y) + d, p.y)
 	var livre := func(p: Vector2, r: float) -> bool:
 		if p.length() > RAIO - 6 or p.length() < R_ARVORE + r + 16 or p.distance_to(INICIO) < 18 + r: return false
@@ -83,16 +83,17 @@ static func obstaculos() -> Array:
 		var p := Vector2.from_angle(g.randf() * TAU) * sqrt(g.randf()) * (RAIO - 10); var r := g.randf_range(1.8, 7.0)
 		if not livre.call(p, r): continue
 		n += 1; _obs.append({"t": PEDRA, "id": _obs.size(), "pts": [ch.call(p, -r * 0.25), ch.call(p, r * 0.25)], "r": [r, r * 0.85], "oco": 0.0})
-	_indexa(); return _obs
+	_indexa(); _firma_santuario(); return _obs
 static func _indexa() -> void:
-	for o: Dictionary in _obs:
-		var b := AABB(o.pts[0], Vector3.ZERO); var m := 0.0
-		for i in o.pts.size(): b = b.expand(o.pts[i]); m = maxf(m, o.r[i])
-		if o.has("chapeu"): m = maxf(m, o.chapeu.rx)
-		b = b.grow(m + 2.5)
-		for x in range(floori(b.position.x / CEL), floori(b.end.x / CEL) + 1): for z in range(floori(b.position.z / CEL), floori(b.end.z / CEL) + 1):
-			var k := Vector2i(x, z); if not _grade.has(k): _grade[k] = []
-			_grade[k].append(o)
+	for o: Dictionary in _obs: _na_grade(o)
+static func _na_grade(o: Dictionary) -> void:
+	var b := AABB(o.pts[0], Vector3.ZERO); var m := 0.0
+	for i in o.pts.size(): b = b.expand(o.pts[i]); m = maxf(m, o.r[i])
+	if o.has("chapeu"): m = maxf(m, o.chapeu.rx)
+	b = b.grow(m + 2.5)
+	for x in range(floori(b.position.x / CEL), floori(b.end.x / CEL) + 1): for z in range(floori(b.position.z / CEL), floori(b.end.z / CEL) + 1):
+		var k := Vector2i(x, z); if not _grade.has(k): _grade[k] = []
+		_grade[k].append(o)
 static func perto(p: Vector3) -> Array: obstaculos(); return _grade.get(Vector2i(floori(p.x / CEL), floori(p.z / CEL)), [])
 ## Empurra uma esfera para fora de tudo. Devolve [posição, normal somada, distância livre até a superfície mais próxima]
 static func colide(p: Vector3, r: float) -> Array:
@@ -179,6 +180,30 @@ static func _tira(h: Array) -> Array:
 		if m == k: break
 		var t: Variant = h[m]; h[m] = h[k]; h[k] = t; k = m
 	return r
+## o santuário: um só por terra, no chão, perto de onde se chega. É onde o âmbar vira casca
+static var _sant := Vector3.INF
+static func santuario() -> Vector3:
+	if _sant == Vector3.INF: obstaculos() # montar os obstáculos já escolhe o lugar e firma as pedras
+	if _sant != Vector3.INF: return _sant
+	var nota := -1e9; var ida := (FLORES[0] - INICIO).normalized()
+	for i in 1400: # em espiral a partir da chegada: o lugar mais aberto e mais plano, ao lado do caminho
+		var p := INICIO + Vector2.from_angle(i * 2.39996) * (24.0 + (34.0 if mundo != COPA else 80.0) * sqrt(i / 1400.0)); if p.length() > RAIO - 14.0 or p.distance_to(ARENA) < R_ARENA + 8.0: continue
+		var y := altura(p.x, p.y); if mundo in [BREJO, COPA] and y < 0.6 or teto(p.x, p.y) - y < 13.0: continue
+		if FLORES.any(func(f: Vector2) -> bool: return f.distance_to(p) < CLAREIRA + 6.0): continue
+		var c := Vector3(p.x, y, p.y); var baixo := 0.0; for k in 8: var q := p + Vector2.from_angle(k * TAU / 8.0) * 4.2; baixo = maxf(baixo, absf(altura(q.x, q.y) - y))
+		var r: Array = colide(c + Vector3.UP * 5.0, 4.4); if (r[1] as Vector3).length() > 0.01: continue
+		if sementes().any(func(s: Vector3) -> bool: return s.distance_to(c) < 12.0): continue
+		var n := minf(float(r[2]), 9.0) - baixo * 5.0 - absf(p.distance_to(INICIO) - 36.0) * 0.12 + 2.0 * (p - INICIO).normalized().dot(ida); if n > nota: nota = n; _sant = c
+	if _sant == Vector3.INF: _sant = Vector3(INICIO.x, altura(INICIO.x, INICIO.y - 20.0), INICIO.y - 20.0)
+	return _sant
+## as seis pedras em pé (a sétima é a porta), no chão do santuário: [transformação, altura, largura]. O desenho e a colisão saem daqui
+static func pedras_santuario() -> Array:
+	var l: Array = []; var r := RandomNumberGenerator.new(); r.seed = 40 + mundo; var porta := atan2(INICIO.x - santuario().x, INICIO.y - santuario().z)
+	for i in range(1, 7): var a := porta + i * TAU / 7.0 + r.randf_range(-0.10, 0.10); var h := r.randf_range(2.1, 3.6); var w := r.randf_range(0.55, 0.80); l.append([Transform3D(Basis(Vector3.UP, a) * Basis(Vector3.RIGHT, r.randf_range(-0.16, -0.05)) * Basis(Vector3.BACK, r.randf_range(-0.08, 0.08)) * Basis.from_scale(Vector3(1.0, 1.0, 0.62)), Vector3(sin(a), 0, cos(a)) * r.randf_range(3.35, 3.65)), h, w])
+	return l
+static func _firma_santuario() -> void: # só na grade: a lista de obstáculos é a da arte, e não muda
+	var c := santuario(); _na_grade({"t": PEDRA, "id": -1, "pts": [c + Vector3.DOWN, c + Vector3.UP * 1.3, c + Vector3.UP * 4.2], "r": [0.9, 0.9, 0.7], "oco": 0.0})
+	for p: Array in pedras_santuario(): var t: Transform3D = p[0]; _na_grade({"t": PEDRA, "id": -1, "pts": [c + t * Vector3.DOWN, c + t * (Vector3.UP * (float(p[1]) - 0.3))], "r": [float(p[2]) * 0.85, float(p[2]) * 0.6], "oco": 0.0})
 ## gotas de âmbar escondidas pela terra: perto do chão, das cascas e dos cantos, sempre em lugar livre
 static var _pep: Array = []
 static func pepitas() -> Array:

@@ -184,6 +184,7 @@ func _linhas_op() -> Array:
 		0: return [
 			{"n": "Dificuldade", "k": "dificuldade", "v": [0, 1, 2], "p": ["Vaga-lume", "Cavaleiro", "Lenda"], "x": ["Para passear pelas terras e ver a história.", "A jornada do jeito que foi pensada.", "Os inimigos batem forte e perdoam pouco."]},
 			{"n": "Menos aflição", "k": "aracno", "v": [false, true], "p": ["Não", "Sim"], "x": ["A lacraia e as aranhas aparecem como elas são, com todas as pernas.", "Troca a lacraia por um embuá de musgo e as aranhas por lanternas de seda, mais mansas de ver. Vale a partir do próximo Continuar."]},
+			{"n": "Mapa no canto", "k": "minimapa", "v": [false, true], "p": ["Não", "Sim"], "x": ["A tela fica limpa: você se guia pelas luzes.", "Um mapa pequeno mostra as flores, o santuário e quem está por perto."]},
 			{"n": "Sensibilidade", "k": "sensibilidade", "de": 0.2, "ate": 3.0, "passo": 0.1, "f": "x", "x": ["O quanto a câmera gira com o mouse e com o analógico."]},
 			{"n": "Inverter olhar", "k": "inverter_y", "v": [false, true], "p": ["Não", "Sim"], "x": ["Empurrar para a frente olha para cima.", "Empurrar para a frente olha para baixo, como num avião."]},
 			{"n": "Vibração", "k": "vibracao", "v": [false, true], "p": ["Não", "Sim"], "x": ["O controle fica quieto.", "O controle vibra nas pancadas, no clarão e na investida."]}]
@@ -505,7 +506,9 @@ func _desenha_evolucao(s: Vector2, e: float) -> void:
 		y += 26 * e
 		if cheio: _bloco("Este já chegou ao fim.", A.TEXTO, 26, Vector2(it.c.x, y), 0.5, Color(M, v * 0.75), it.p - 50); continue
 		_bloco(r.prox.nome, A.FORTE, 28, Vector2(it.c.x, y), 0.5, Color(M, v), it.p - 40); y += 38; y += _bloco(r.prox.desc, A.TEXTO, 26, Vector2(it.c.x, y), 0.5, Color(M, v * lerpf(0.84, 1.0, f)), it.p - 50) + 26
+		if r.get("abre", "") != "": _esc_txt(r.abre, A.FORTE, 25, Vector2(it.c.x, y + 12), 0.5, Color(M, v * 0.62)); continue
 		var cu := str(int(r.prox.custo)); var w := _w(cu, A.TITULO, 38); var cc := (A.AMBAR.lerp(M, 0.25) if r.paga else Color(A.BRASA.lightened(0.18), 1.0)); cc.a = v * (1.0 if r.paga else 0.75); A.gota(_folha, Vector2(it.c.x - w / 2 - 14, y + 2), 28, v * (1.0 if r.paga else 0.4)); _folha.draw_string(A.TITULO, Vector2(it.c.x - w / 2 + 10, y + 15), cu, HORIZONTAL_ALIGNMENT_LEFT, -1, 38, cc)
+	if _args.get("recado", "") != "": _bloco(_args.recado, A.TEXTO, 28, Vector2(s.x / 2, topo - (66 if mu.is_empty() else 70) * e), 0.5, Color(A.AMBAR.lerp(M, 0.35), 0.98), s.x - 420)
 	if _itens.size() > 8: _desenha_estilos(e)
 	for k: int in [4, 9]: if _itens.size() > k: var it: Dictionary = _itens[k]; _folha.draw_string(A.TITULO, Vector2(it.x, it.y + 16), it.t, HORIZONTAL_ALIGNMENT_LEFT, -1, 46, Color(M.lerp(A.AMBAR, it.f * 0.5), lerpf(0.8, 1.0, it.f)))
 ## a escolha do estilo, embaixo de cada ramo: fechada até o segundo nível, livre depois, uma acesa de cada vez
@@ -539,8 +542,8 @@ func _desenha_golpes(s: Vector2, e: float) -> void:
 		if not d.tem and d.livre: var cu := str(int(d.custo)); var w := _w(cu, A.TITULO, 26); var pc := c + Vector2(r * 0.78, r * 0.72); A.gota(_folha, pc + Vector2(-2, 0), 24, 1.0 if d.paga else 0.45); _folha.draw_string(A.TITULO, pc + Vector2(14, 9), cu, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, A.AMBAR.lerp(M, 0.25) if d.paga else A.BRASA.lightened(0.18))
 	if _foco < 12:
 		var d := _no_golpe(_foco); var gi := _foco if _foco < 4 else floori((_foco - 4) / 2.0); var pai: Dictionary = _args.golpes[gi]; var ramo: String = _args.ramos.filter(func(x: Dictionary) -> bool: return x.id == Especial.RAMO[pai.id])[0].nome.to_lower(); var ac: bool = d.ativo and pai.ativo; var y := s.y * 0.778; A.sombra(_folha, Rect2(s.x / 2 - 420 * e, y, 840 * e, 130 * e), 0.80)
-		y += _bloco(d.desc, A.TEXTO, 30, Vector2(s.x / 2, y), 0.5, M, minf(s.x - 200, 1000)) + 6 * e; if _foco < 4: y += _bloco(d.corpo, A.TEXTO, 26, Vector2(s.x / 2, y), 0.5, Color(G.COR[pai.id].lerp(M, 0.40), 0.95), 900) + 6 * e
-		var q := "Aceso. Solte com [r] quando a força encher." if ac else ("[aceitar] Usar este" if d.tem else ("[aceitar] Aprender por %d de âmbar" % int(d.custo) if d.paga else ("Faltam %d de âmbar." % (int(d.custo) - int(_args.ambar)) if d.livre else ("Primeiro aprenda %s." % pai.nome if _foco >= 4 and not pai.tem else "Abre no %s nível do ramo %s." % ["primeiro" if _foco < 4 else "terceiro", ramo]))))
+		y += _bloco(d.desc, A.TEXTO, 30, Vector2(s.x / 2, y), 0.5, M, minf(s.x - 200, 1500)) + 6 * e; if _foco < 4: y += _bloco(d.corpo, A.TEXTO, 26, Vector2(s.x / 2, y), 0.5, Color(G.COR[pai.id].lerp(M, 0.40), 0.95), 900) + 6 * e
+		var q: String = "Aceso. Solte com [r] quando a força encher." if ac else String(d.espera) if d.has("espera") else String(_args.recado) if not d.tem and d.paga and not _args.get("aqui", true) else ("[aceitar] Usar este" if d.tem else ("[aceitar] Aprender por %d de âmbar" % int(d.custo) if d.paga else ("Faltam %d de âmbar." % (int(d.custo) - int(_args.ambar)) if d.livre else ("Primeiro aprenda %s." % pai.nome if _foco >= 4 and not pai.tem else "Abre no %s nível do ramo %s." % ["primeiro" if _foco < 4 else "terceiro", ramo]))))
 		_bloco(q, A.TEXTO, 28, Vector2(s.x / 2, y + 4 * e), 0.5, Color(A.AMBAR.lerp(M, 0.35), 0.98), 900)
 	var it: Dictionary = _itens[12]; _folha.draw_string(A.TITULO, Vector2(it.x, it.y + 16), it.t, HORIZONTAL_ALIGNMENT_LEFT, -1, 46, Color(M.lerp(A.AMBAR, it.f * 0.5), lerpf(0.8, 1.0, it.f)))
 func _desenha_final(s: Vector2, x: float, e: float) -> void:

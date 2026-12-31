@@ -1,7 +1,7 @@
 extends Node
 ## Autoload: progresso, opções e controles.
 var caminho := "user://lumeeiro.json"; var caminho_opcoes := "user://lumeeiro_opcoes.json"
-var opcoes := {"musica": 0.7, "efeitos": 0.85, "narracao": 1.0, "qualidade": 1, "escala": 1.0, "brilho": 1.0, "tela_cheia": false, "sincronia": true, "limite": 0, "sensibilidade": 1.0, "inverter_y": false, "tremor": true, "vibracao": true, "aracno": false, "dificuldade": 1, "teclas": {}}
+var opcoes := {"musica": 0.7, "efeitos": 0.85, "narracao": 1.0, "qualidade": 1, "escala": 1.0, "brilho": 1.0, "tela_cheia": false, "sincronia": true, "limite": 0, "sensibilidade": 1.0, "inverter_y": false, "tremor": true, "vibracao": true, "aracno": false, "minimapa": true, "dificuldade": 1, "teclas": {}}
 ## o que dá para trocar no teclado e no mouse. Código positivo é tecla física; negativo é botão do mouse. O que a pessoa trocou mora em opcoes.teclas
 const PADRAO := {"frente": [KEY_W, KEY_UP], "tras": [KEY_S, KEY_DOWN], "esquerda": [KEY_A, KEY_LEFT], "direita": [KEY_D, KEY_RIGHT], "subir": [KEY_SPACE], "descer": [KEY_CTRL, KEY_C], "atirar": [-MOUSE_BUTTON_LEFT], "investir": [KEY_SHIFT, -MOUSE_BUTTON_RIGHT], "nova": [KEY_E], "especial": [KEY_R, -MOUSE_BUTTON_MIDDLE], "apagar": [KEY_Q], "interagir": [KEY_F], "evoluir": [KEY_TAB, KEY_T], "foto": [KEY_P]}
 var jogo := {}

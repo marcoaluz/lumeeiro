@@ -605,7 +605,7 @@ func _mariposa(c: Dictionary) -> void:
 	if olha.length() > 0.1: olha = olha.normalized(); c.dir = (c.dir as Vector3).slerp(olha, 0.06).normalized() if (c.dir as Vector3).dot(olha) > -0.96 else (c.dir as Vector3).rotated(Vector3.UP, 0.08)
 func _m_escolhe(c: Dictionary, f: int, pr: float) -> void:
 	c.conta += 1; var r := _rg.randf()
-	if c.conta % 4 == 2: _c_acao("bebe", 6.5); _e("mariposa_bebe", c.pos)
+	if c.conta % 4 == 2: _c_acao("bebe", 6.5); _ap_cd = 0.0; _e("mariposa_bebe", c.pos) # quem pede para apagar deixa apagar: a lanterna não pode estar descansando
 	elif c.conta % 5 == 4 and f >= 2: _c_acao("olhos", 4.4); _e("mariposa_olhos", c.pos)
 	elif r < 0.36: _c_acao("rasante", 2.3 * pr)
 	elif r < 0.62: _c_acao("po", 2.4); _e("mariposa_po", c.pos)

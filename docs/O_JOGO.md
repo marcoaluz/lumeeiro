@@ -319,7 +319,7 @@ O número ao lado de cada ataque é a vida que ele tira no nível Cavaleiro (o n
 | **Investida carregada** | segurar e soltar; 2,2 vezes o dano e estoura no fim (depois da 1ª casca) |
 | **Clarão** | empurra, atordoa e apaga os tiros em volta; 46 de dano, 60 em chefe |
 | **Rasante** | voar colado nas coisas acelera e enche o lume |
-| **Lanterna apagada** | os inimigos perdem você de vista; depois de sete segundos o escuro machuca |
+| **Lanterna apagada** | os inimigos perdem você de vista; dura 6 segundos, a luz volta sozinha e a lanterna descansa de 3 a 8 segundos |
 | **Sequência** | derrubar um atrás do outro soma força e velocidade |
 | **Golpe especial** | um de quatro golpes grandes, que enche batendo e desviando |
 
@@ -355,6 +355,18 @@ O **âmbar** cai dos inimigos e dos chefes e está escondido pelas terras. Compr
 - **Casca:** mais vida, golpes que doem menos, vida que volta.
 - **Asas:** velocidade e um rastro que corta.
 - **Lanterna:** mais lume, tiro mais forte e mais rápido, clarão maior.
+
+O âmbar só se gasta no **santuário**, um círculo de pedras perto da chegada de cada terra (a gota dourada no mapa do canto). Cada terra libera a árvore até certo ponto, e os bichos dela têm uma quantidade certa de âmbar (360, que se solta conforme as flores acendem). Não adianta ficar caçando num lugar só: avançar é que rende.
+
+![](img/santuario.jpg)
+
+| Terra | Nível máximo de cada ramo | Golpes especiais que dá para ter |
+|---|---|---|
+| A Mata | 1 | 1 |
+| O Brejo | 2 (abre os quatro besouros) | 2 |
+| O Campo de Sol | 3 (abre os caminhos dos golpes) | 3 |
+| A Gruta das Teias | 3 | 4 |
+| A Copa e o Cerne | 4 (mestre) | 4 |
 
 ### 4. Os quatro besouros
 No segundo nível de um ramo abre um besouro novo. Trocar é de graça.

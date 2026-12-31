@@ -19,9 +19,10 @@ func ficha(n: Noite, id: String) -> Dictionary:
 	var g := golpe_de(id); var f: Dictionary = n.dados.especiais[RAMO[g]]; if id == g: return f
 	return f.vias[(VIAS[g] as Array).find(id)]
 func custo(n: Noite, id: String) -> int: return int(ficha(n, id).custo)
-## o golpe pede o primeiro nível do ramo; o caminho pede o golpe e o terceiro nível
+func n_golpes() -> int: return tem.filter(func(x: String) -> bool: return RAMO.has(x)).size()
+## o golpe pede o primeiro nível do ramo, e cada terra ensina um só; o caminho pede o golpe e o terceiro nível
 func livre(n: Noite, id: String) -> bool:
-	var g := golpe_de(id); return n.ramo(RAMO[g]) >= 1 if id == g else (g in tem and n.ramo(RAMO[g]) >= 3)
+	var g := golpe_de(id); return n.ramo(RAMO[g]) >= 1 and (id in tem or n_golpes() <= n.mudas) if id == g else (g in tem and n.ramo(RAMO[g]) >= 3)
 func paga(n: Noite, id: String) -> bool: return not id in tem and livre(n, id) and custo(n, id) <= n.ambar
 func pode_algo(n: Noite) -> bool:
 	for g: String in RAMO: if paga(n, g) or paga(n, VIAS[g][0]) or paga(n, VIAS[g][1]): return true
