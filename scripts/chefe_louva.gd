@@ -9,6 +9,7 @@ const BOTE := [Vector3(0.12, -0.42, -0.90), Vector3(-0.06, -0.10, -1.0), Vector3
 const FECHA := [Vector3(0.12, -0.42, -0.90), Vector3(-0.10, -0.04, -1.0), Vector3(-0.12, -0.75, 0.35)]
 const EXIBE := [Vector3(0.92, 0.05, -0.36), Vector3(0.62, 0.78, -0.10), Vector3(0.45, 0.35, -0.82)]
 const VARRE := [Vector3(0.80, -0.20, -0.56), Vector3(0.86, 0.02, -0.50), Vector3(0.90, -0.10, -0.42)]
+const CAIDA := [Vector3(0.10, -0.06, -1.0), Vector3(0.04, 0.04, -1.0), Vector3(0.30, -0.02, -0.95)] # morto: estendidas no chão, para a frente
 const MOLE := [Vector3(0.35, -0.92, -0.20), Vector3(0.30, -0.30, -0.90), Vector3(0.10, -0.80, -0.55)]
 var esq := Skeleton3D.new(); var corpo := MeshInstance3D.new(); var pelo := MeshInstance3D.new(); var m_pelo: ShaderMaterial; var asas: Array[MeshInstance3D] = []; var m_asa: Array[ShaderMaterial] = []; var m: ShaderMaterial; var ant: Array[MeshInstance3D] = []; var m_ant: Array[ShaderMaterial] = []; var luz := OmniLight3D.new()
 var ix := {}; var L := PackedFloat32Array(); var pose := PackedFloat32Array(); var de := PackedFloat32Array(); var alvo := PackedFloat32Array(); var garras: Array = []; var gde: Array = []; var mist := 1.0; var acao := ""; var t := 0.0; var pri := true; var tranco := 0.0
@@ -61,7 +62,7 @@ func mostrar(c: Dictionary, dt: float) -> void:
 		"some": alvo[SOM] = 0.80 * smoothstep(0.0, 0.35, k); alvo[ALT] = -1.1 * smoothstep(0.0, 0.4, k); alvo[FRE] = balanco * 2.0; alvo[ABD] = 0.2 * k
 		"surge": alvo[SOM] = 0.80 * (1.0 - k); alvo[ALT] = -1.1 * (1.0 - k); alvo[FRE] = balanco * 2.0; g2 = ARMADO; gk = 0.5 * k
 		"atordoado": alvo[ALT] = -1.9 + 0.06 * sin(t * 7.0); alvo[PRO] = 0.55 + 0.05 * sin(t * 2.3); alvo[PIT] = 0.10; alvo[TRE] = 1.0; alvo[ABR] = 0.16 + 0.04 * sin(t * 6.0); alvo[ABD] = -0.35; g2 = MOLE; gk = 1.0; alvo[FRA] = 0.8
-		"morre": alvo[CAI] = smoothstep(0.1, 0.62, k); alvo[ALT] = -3.7 * alvo[CAI]; alvo[PRO] = 0.9 * alvo[CAI]; alvo[TRE] = 1.0 - smoothstep(0.4, 0.8, k); alvo[ABR] = 0.22; g2 = MOLE; gk = alvo[CAI]; alvo[FRA] = 1.0 - k
+		"morre": alvo[CAI] = smoothstep(0.1, 0.62, k); alvo[ALT] = -3.7 * alvo[CAI]; alvo[PRO] = 0.9 * alvo[CAI]; alvo[TRE] = 1.0 - smoothstep(0.4, 0.8, k); alvo[ABR] = 0.22; g2 = CAIDA; gk = alvo[CAI]; alvo[FRA] = 1.0 - k
 	if bool(c.get("abertura", false)): alvo[FRA] = 1.0
 	var mi := mist * mist * (3.0 - 2.0 * mist)
 	for i in NP: pose[i] = lerpf(de[i], alvo[i], mi)
@@ -84,20 +85,22 @@ func _ossos(a: String, dt: float) -> void:
 	for l in 2:
 		var s := 1.0 if l == 0 else -1.0; var n := "D" if l == 0 else "E"; var at := 1.0 + 0.04 * sin(t * 1.9 + l * 2.0); var f := Vector3(s, 1, 1); var d0: Vector3 = garras[0] * f; var d1: Vector3 = (garras[1] as Vector3) * f * Vector3(at, 1, 1); var d2: Vector3 = garras[2] * f; var q0 := aponta(d0, Vector3(0, 0.3, -1)); var q1 := aponta(d1, d2 - d1 * 0.2); var q2 := aponta(d2, -d1 if d2.dot(d1) < 0.9 else Vector3.DOWN); esq.set_bone_pose_rotation(ix["coxa" + n], gp.inverse() * q0); esq.set_bone_pose_rotation(ix["femur" + n], q0.inverse() * q1); esq.set_bone_pose_rotation(ix["tibia" + n], q1.inverse() * q2)
 	# pernas
-	var noar := a == "salto" and p[ABR] > 0.2; var inv := global_transform.affine_inverse(); var pt := Transform3D(Basis(qt), tor); var casas := [Vector3(3.5, 0, -1.7), Vector3(-3.5, 0, -1.7), Vector3(3.9, 0, 3.7), Vector3(-3.9, 0, 3.7)]
+	var noar := a == "salto" and global_position.y - Mapa.altura(global_position.x, global_position.z) > 0.8; var inv := global_transform.affine_inverse(); var pt := Transform3D(Basis(qt), tor); var casas := [Vector3(3.5, 0, -1.7), Vector3(-3.5, 0, -1.7), Vector3(3.9, 0, 3.7), Vector3(-3.9, 0, 3.7)]
 	for i in 4:
 		var nm := ("A" if i < 2 else "B") + ("D" if i % 2 == 0 else "E"); var q: Dictionary = pes[i]; var ca: Vector3 = casas[i]; ca.x *= 1.0 + p[CAI] * 0.5; ca.z -= p[FRE] * 0.25; var w := global_transform * ca + vel * 0.10; w.y = q.p.y
 		if not q.ok or q.p.distance_to(w) > 9.0: w.y = Mapa.altura(w.x, w.z); q.p = w; q.ok = true; q.k = 1.0
 		elif q.k >= 1.0 and not noar:
+			q.p.y = lerpf(q.p.y, Mapa.altura(q.p.x, q.p.z), 1.0 - exp(-dt * 20.0)); w.y = q.p.y # pousou: o pé desce até o chão na hora, sem esperar o próximo passo
 			var par: Dictionary = pes[[3, 2, 1, 0][i]]; var viz: Dictionary = pes[[1, 0, 3, 2][i]]
 			if Vector2(q.p.x - w.x, q.p.z - w.z).length() > 1.15 and viz.k >= 1.0 and pes[[2, 3, 0, 1][i]].k >= 1.0 and (par.k >= 1.0 or par.k < 0.4): q.de = q.p; q.k = 0.0
 		if q.k < 1.0: var alv := global_transform * ca + vel * 0.16; alv.y = Mapa.altura(alv.x, alv.z); q.k = minf(1.0, q.k + dt / clampf(0.30 - vel.length() * 0.012, 0.13, 0.30)); q.p = (q.de as Vector3).lerp(alv, smoothstep(0.0, 1.0, q.k)) + Vector3.UP * sin(q.k * PI) * 1.1
 		var pe: Vector3 = inv * (q.p as Vector3)
 		if noar: pe = pe.lerp(Vector3(ca.x * 0.75, 1.0 + p[ALT], ca.z * 1.25 + 1.2), smoothstep(0.2, 0.7, p[ABR])); q.p = global_transform * pe; q.p.y = maxf(q.p.y, Mapa.altura(q.p.x, q.p.z))
 		var morta := smoothstep(0.35, 1.0, p[CAI]) if a == "morre" else 0.0 # deitada de lado, com as pernas encolhidas
-		if morta > 0.0: pe = pe.lerp(pt * Vector3(ca.x * 0.62, -2.5, ca.z * 0.7), morta); pe.y = maxf(pe.y, 0.15)
+		if morta > 0.0: pe = pe.lerp(Vector3(3.9 if ca.x > 0.0 else 2.9, 0.2, ca.z * 0.8 + 0.3), morta); pe.y = lerpf(pe.y, (inv * _no_chao(global_transform * pe)).y + 0.12, morta)
 		var h: Vector3 = pt * esq.get_bone_rest(ix["pf" + nm]).origin; var lat := Vector3(ca.x, 0, ca.z * 0.45).normalized(); var tz := pe + (lat * -0.75 + Vector3.UP * 0.62).normalized() * L[5]; var v := tz - h; var dd := clampf(v.length(), 0.6, (L[3] + L[4]) * 0.995); var u := v.normalized(); var ca1 := clampf((L[3] * L[3] + dd * dd - L[4] * L[4]) / (2.0 * L[3] * dd), -1.0, 1.0); var pol := (Vector3.UP + lat * 0.35).lerp(pt.basis.y + pt.basis.x * signf(ca.x) * 0.8, morta); pol = (pol - u * pol.dot(u)).normalized(); var jo := h + u * L[3] * ca1 + pol * L[3] * sqrt(1.0 - ca1 * ca1); var tn := h + u * dd
 		var qf := aponta(jo - h, Vector3.UP); var qt2 := aponta(tn - jo, lat); var qs := aponta(pe - tn + lat * 0.05, Vector3.UP); esq.set_bone_pose_rotation(ix["pf" + nm], qt.inverse() * qf); esq.set_bone_pose_rotation(ix["pt" + nm], qf.inverse() * qt2); esq.set_bone_pose_rotation(ix["ps" + nm], qt2.inverse() * qs)
+static func _no_chao(w: Vector3) -> Vector3: return Vector3(w.x, Mapa.altura(w.x, w.z), w.z)
 func _aparencia(a: String) -> void:
 	var p := pose; var tz := esq.get_bone_global_pose(ix.torax); var hd := esq.get_bone_global_pose(ix.cabeca)
 	for i in 4: asas[i].transform = tz * Transform3D(Basis(Vector3.RIGHT, (-0.10 if i < 2 else -0.04) - p[ABD] * 0.1), Vector3((0.28 if i % 2 == 0 else -0.28), 0.62 if i < 2 else 0.50, 0.05 if i < 2 else 0.45)); m_asa[i].set_shader_parameter("abre", p[ABR]); m_asa[i].set_shader_parameter("vibra", 0.25 + p[VIB]); m_asa[i].set_shader_parameter("tempo", t); m_asa[i].set_shader_parameter("some", p[SOM])

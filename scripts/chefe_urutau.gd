@@ -119,7 +119,7 @@ func _ossos(ho: Vector3) -> void:
 			elif i < 22: var j := (i - 10) / 11.0; alv = lerpf(b + p[VAR] * 0.6 - 6.0 * p[FLC] * (1.0 - j), lerpf(-107.0, -128.0, j), f); pai = df
 			else: alv = lerpf(b, -116.0 + (i - 22) * 6.0, f); pai = du
 			esq.set_bone_pose_rotation(v.r[i], qz(((alv - b) - pai) * r))
-		var pe := p[PER]; esq.set_bone_pose_rotation(v.coxa, Quaternion(Vector3.RIGHT, lerpf(-0.9, 1.35, pe) if noar else lerpf(-0.25, 1.1, clampf((pe - 0.35) / 0.65, 0, 1))) * Quaternion(Vector3.BACK, s * 0.10)); esq.set_bone_pose_rotation(v.tarso, Quaternion(Vector3.RIGHT, lerpf(-0.7, 0.25, pe) if noar else 0.0))
+		var pe := p[PER]; esq.set_bone_pose_rotation(v.coxa, Quaternion(Vector3.RIGHT, lerpf(0.0, 1.35, pe) if noar else lerpf(-0.25, 1.1, clampf((pe - 0.35) / 0.65, 0, 1))) * Quaternion(Vector3.BACK, s * 0.10)); esq.set_bone_pose_rotation(v.tarso, Quaternion(Vector3.RIGHT, lerpf(-0.05, 0.25, pe) if noar else 0.0))
 		for j in 4: esq.set_bone_pose_rotation(v.dedos[j], Quaternion(Vector3.RIGHT, (-1.0 if j < 3 else 1.0) * p[GAR] * 1.3))
 	esq.set_bone_pose_rotation(ix.rabo, Quaternion(Vector3.RIGHT, p[RPI] + (0.03 if noar else 0.02)) * Quaternion(Vector3.UP, gira * 0.6))
 	for i in 10: esq.set_bone_pose_rotation(ix["R%d" % i], qz(deg_to_rad((i - 4.5) * (1.2 + 8.0 * p[RAB]))) * Quaternion(Vector3.RIGHT, absf(i - 4.5) * 0.012))

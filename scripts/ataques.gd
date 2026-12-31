@@ -79,8 +79,9 @@ static func bola(n: Noite, c: Dictionary) -> void:
 	c.rumo = ru; c.centro = o; c.dir = ru; c.pos = o; c.rola = float(c.rola) + (4.0 if vel <= 0.0 else vel / RAIO_BOLA * 1.25) * DT
 	var ei := ru.cross(Vector3.UP); ei = ei.normalized() if ei.length() > 0.05 else c.get("eixo", Vector3.RIGHT);
 	c["eixo"] = ((c.get("eixo", ei) as Vector3).slerp(ei, 0.12) if (c.get("eixo", ei) as Vector3).dot(ei) > -0.9 else ei).normalized(); var u := (c.eixo as Vector3).cross(Vector3.UP).normalized(); var v := u.cross(c.eixo).normalized(); var junta := 1.0 if c.k > en else smoothstep(0.0, en, float(c.k)) * 0.3
-	for i in 26:
-		var r := RAIO_BOLA if i < 17 else 2.35; var a: float = -c.rola + (i if i < 17 else i - 17) * 1.55 / r + (0.0 if i < 17 else 0.5); var p: Vector3 = o + (u * cos(a) + v * sin(a)) * r + (c.eixo as Vector3) * (0.55 * sin(i * 0.74) if i < 17 else 0.9 * cos(i * 0.9)); c.pts[i] = (c.pts[i] as Vector3).lerp(p, junta)
+	var a: float = -c.rola; var ra := RAIO_BOLA
+	for i in 26: # uma espiral só: o anel de fora entra no de dentro sem abrir vão entre os gomos
+		var r := lerpf(RAIO_BOLA, 2.35, clampf((i - 14) / 4.0, 0.0, 1.0)); a += 0.0 if i == 0 else 1.55 / ((r + ra) * 0.5); ra = r; var p: Vector3 = o + (u * cos(a) + v * sin(a)) * r + (c.eixo as Vector3) * lerpf(0.55 * sin(i * 0.74), 0.9 * cos((i - 17) * 0.75), clampf((i - 14) / 4.0, 0.0, 1.0)); c.pts[i] = (c.pts[i] as Vector3).lerp(p, junta)
 	if c.k >= 1: c.erase("eixo"); c.dir = Vector3(ru.x, 0, ru.z).normalized() if Vector2(ru.x, ru.z).length() > 0.1 else Vector3.FORWARD; n._c_acao("atordoado", n._folga(2.3)); c.abertura = true; n._e("golpe_chao", o, Vector3.UP, 1.3)
 ## cada poça cresce até alguém estourar. Tocou, estourou em cima de você
 const GOSMAS := 16; const GOSMA_MAX := 4.2

@@ -2,7 +2,7 @@ extends Node3D
 ## Lacraia: 26 gomos em lote sobre c.pts (espaço do mundo), 52 pernas em onda resolvidas no shader, brasa nas juntas. Com Dados.opcoes.aracno vira uma centopeia de madeira e musgo.
 const MALHA := "res://assets/malhas/chefe_lacraia.res"; const GRAO := "res://assets/texturas/chefe_casca_n.png"; const N := 26; const PASSO := 1.55
 static var _cache := {}
-var manso := false; var gomos := MultiMeshInstance3D.new(); var pernas := MultiMeshInstance3D.new(); var cabeca := MeshInstance3D.new(); var cauda := MeshInstance3D.new(); var forc: Array[MeshInstance3D] = []; var ant: Array[MeshInstance3D] = []; var luz := OmniLight3D.new(); var m_g: ShaderMaterial; var m_c: ShaderMaterial; var m_f: ShaderMaterial; var m_p: ShaderMaterial; var m_a: Array[ShaderMaterial] = []
+var manso := false; var gomos := MultiMeshInstance3D.new(); var pernas := MultiMeshInstance3D.new(); var cabeca := MeshInstance3D.new(); var cauda := MeshInstance3D.new(); var forc: Array[MeshInstance3D] = []; var ant: Array[MeshInstance3D] = []; var luz := OmniLight3D.new(); var m_g: ShaderMaterial; var m_c: ShaderMaterial; var m_f: ShaderMaterial; var m_p: ShaderMaterial; var carne := MultiMeshInstance3D.new(); var m_ca: ShaderMaterial; var m_a: Array[ShaderMaterial] = []
 var t := 0.0; var acao := ""; var ergue := 0.0; var abre := 0.0; var veneno := 0.0; var brasa := 0.4; var treme := 0.0; var murcha := 0.0; var tranco := 0.0; var andou := 0.0; var meio := Vector3.INF; var chao := PackedFloat32Array(); var quadro := 0; var bola := 0.0; var ps := PackedVector3Array(); var vel := 0.0
 static func preparar() -> void:
 	if _cache.is_empty(): _cache = {"m": load(MALHA), "g": load(GRAO), "couraca": {"pelicula": load("res://assets/texturas/heroi_pelicula.png"), "reflexo": load("res://assets/texturas/heroi_reflexo.png"), "poros": load("res://assets/texturas/heroi_poros_n.png")}}
@@ -17,11 +17,17 @@ func montar() -> void:
 	preparar(); manso = bool(ChefeModelo.opcao("aracno", false)); var s := "_m" if manso else ""; m_g = ChefeModelo.material("chefe_quitina", {"grao_n": _cache.g, "em_lote": 1.0}); m_c = ChefeModelo.material("chefe_quitina", {"grao_n": _cache.g}); m_f = ChefeModelo.material("chefe_quitina", {"grao_n": _cache.g}); m_p = ChefeModelo.material("chefe_perna", {"madeira": 1.0 if manso else 0.0, "osso": Vector3(0.75, 0.8, 0.55) if manso else Vector3(1.5, 1.6, 0.95)})
 	for mc: ShaderMaterial in [m_g, m_c, m_f, m_p]: for x: String in _cache.couraca: mc.set_shader_parameter(x, _cache.couraca[x])
 	_lote(gomos, _sup("gomo" + s), N - 2, m_g); _lote(pernas, _sup("perna" + s), (N - 2) * 2, m_p)
+	var es := SphereMesh.new(); es.radius = 1.0; es.height = 2.0; es.radial_segments = 20; es.rings = 11; es.is_hemisphere = false; m_ca = ChefeModelo.material("chefe_carne", {"cor": Vector3(0.055, 0.030, 0.015) if manso else Vector3(0.10, 0.022, 0.016)}); var ma_ := ArrayMesh.new(); ma_.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _deita_z(es)); _lote(carne, ma_, N - 1, m_ca)
 	for x: Array in [[cabeca, "cabeca"], [cauda, "cauda"]]: x[0].mesh = _sup(x[1] + s); x[0].material_override = m_c; x[0].top_level = true; add_child(x[0])
 	for i in 2:
 		var sg := 1.0 if i == 0 else -1.0; var a := MeshInstance3D.new(); a.mesh = _sup("antena" + s); var ma := ChefeModelo.material("chefe_antena", {"lado": sg, "comp": 3.0 if manso else 9.0, "ergue": 0.8 if manso else 0.4, "abre": 0.3 if manso else 0.55}); a.material_override = ma; m_a.append(ma); a.position = Vector3(sg * (0.5 if manso else 0.55), 0.55 if manso else 0.10, -1.3); a.custom_aabb = AABB(Vector3(-9, -6, -10), Vector3(18, 14, 12)); cabeca.add_child(a); ant.append(a)
 		if not manso: var f := MeshInstance3D.new(); f.mesh = _sup("forcipula"); f.material_override = m_f; cabeca.add_child(f); forc.append(f)
 	luz.light_color = Color(1.0, 0.42, 0.10); luz.omni_range = 12.0; luz.light_energy = 0.0; luz.light_volumetric_fog_energy = 0.3; add_child(luz); luz.top_level = true; chao.resize(N * 2); ps.resize(N)
+## a esfera com os polos na direção do corpo (Z): as pregas correm em volta dele
+static func _deita_z(e: SphereMesh) -> Array:
+	var ar := e.get_mesh_arrays(); var b := Basis(Vector3.RIGHT, PI * 0.5); var v: PackedVector3Array = ar[Mesh.ARRAY_VERTEX]; var n: PackedVector3Array = ar[Mesh.ARRAY_NORMAL]
+	for i in v.size(): v[i] = b * v[i]; n[i] = b * n[i]
+	ar[Mesh.ARRAY_VERTEX] = v; ar[Mesh.ARRAY_NORMAL] = n; ar[Mesh.ARRAY_TANGENT] = null; return ar
 func evento(n: String) -> void:
 	if n == "dano": tranco = 1.0
 func mostrar(c: Dictionary, dt: float) -> void:
@@ -60,7 +66,7 @@ func mostrar(c: Dictionary, dt: float) -> void:
 		if a == "morre": fogo *= 1.0 - smoothstep(i / 26.0 * 0.85, i / 26.0 * 0.85 + 0.10, k); fogo += 2.5 * exp(-pow((k - i / 26.0 * 0.85 - 0.02) / 0.025, 2.0)); o.y -= 0.35 * vira
 		gm.set_instance_transform(i - 1, Transform3D(b * Basis.from_scale(Vector3(tam, tam * ond, clampf(esp, 0.75, 1.5))), o)); gm.set_instance_custom_data(i - 1, Color(cv, ar, fogo, fposmod(i * 0.618, 1.0)))
 		for l in 2:
-			var s := 1.0 if l == 0 else -1.0; var q2 := o + b.x * s * (1.32 if manso else 1.45) * tam - b.y * 0.24; var fa := andou / (passo * 2.0) * TAU - i * 0.62 + (PI if l == 1 else 0.0); var fre := -b.z; var pl := fre; pl.y = 0.0; pl = pl.normalized() if pl.length_squared() > 0.01 else fre; var lat := b.x * s; lat.y = 0.0; lat = lat.normalized() if lat.length_squared() > 0.01 else b.x * s
+			var s := 1.0 if l == 0 else -1.0; var q2 := o + b.x * s * (1.32 if manso else 1.45) * tam - b.y * 0.40; var fa := andou / (passo * 2.0) * TAU - i * 0.62 + (PI if l == 1 else 0.0); var fre := -b.z; var pl := fre; pl.y = 0.0; pl = pl.normalized() if pl.length_squared() > 0.01 else fre; var lat := b.x * s; lat.y = 0.0; lat = lat.normalized() if lat.length_squared() > 0.01 else b.x * s
 			var mv := clampf(vel / 3.0, 0.0, 1.0); var c1 := cos(fa); var tri := asin(c1) * 2.0 / PI; var pe := o + lat * alc * tam * (1.0 - 0.45 * vira) + pl * (tri * passo * 0.5 * mv + 0.25 * sin(i * 2.1)); var ii := i * 2 + l
 			if pri or (quadro + ii) % 3 == 0: chao[ii] = Mapa.altura(pe.x, pe.z)
 			var lev := maxf(0.0, sin(fa)) * 0.75 * mv + 0.12; pe.y = chao[ii] + lev; var alto := q2.y - chao[ii]
@@ -69,13 +75,17 @@ func mostrar(c: Dictionary, dt: float) -> void:
 			if vira > 0.0: pe = pe.lerp(q2 + b.x * s * (0.5 + 0.3 * sin(i * 1.7 + l)) - b.y * 1.7 + b.z * 0.4 * sin(i * 2.3 + l * 1.9), smoothstep(0.25, 0.95, vira))
 			if treme > 0.01: pe += b.z * sin(t * 30.0 + ii * 2.3) * 0.25 * treme
 			var tl := Transform3D(b, q2); var loc := tl.affine_inverse() * pe; ax.set_instance_transform((i - 1) * 2 + l, tl); ax.set_instance_custom_data((i - 1) * 2 + l, Color(loc.x, loc.y, loc.z, fogo))
+	var cm := carne.multimesh # a carne que liga um gomo ao outro, da nuca à cauda
+	for i in N - 1:
+		var d := ps[i] - ps[i + 1]; var l := d.length(); var z := -d / l if l > 0.01 else bs[i].z; var x := bs[i].x.lerp(bs[i + 1].x, 0.5); x = (x - z * x.dot(z)).normalized(); var tam := lerpf(1.0, 0.80, smoothstep(17.0, 25.0, i)) * lerpf(0.86, 1.0, smoothstep(0.0, 3.0, i)); var mi := (ps[i] + ps[i + 1]) * 0.5; var y := z.cross(x)
+		cm.set_instance_transform(i, Transform3D(Basis(x * (1.05 if manso else 1.42) * tam, y * (0.95 if manso else 0.62) * tam * (1.0 if manso else lerpf(1.35, 1.0, smoothstep(0.0, 2.0, i))), z * (l * 0.5 + 0.75)), mi - y * (0.0 if manso else 0.06) - Vector3.UP * 0.35 * vira))
 	var alvo: Vector3 = c.get("alvo", ps[0]); var bc := bs[0]; var da := (alvo - ps[0]).normalized()
 	if (a == "cospe" or a == "bote" and k < 0.6) and da.dot(-bc.z) > -0.3: bc = bc.slerp(Basis.looking_at(da, Vector3.UP), 0.8 * ergue)
 	elif ergue > 0.2: bc = bc.rotated(bc.x, -0.5 * ergue)
 	cabeca.global_transform = Transform3D(bc.orthonormalized(), ps[0]); cauda.global_transform = Transform3D(bs[N - 1].rotated(bs[N - 1].y, 0.12 * sin(t * 2.7)), ps[N - 1])
 	for i in forc.size(): var sg := 1.0 if i == 0 else -1.0; forc[i].transform = Transform3D(Basis.from_scale(Vector3(sg, 1, 1)) * Basis(Vector3.UP, -0.75 * abre + 0.10) * Basis(Vector3.RIGHT, -0.12 * abre), Vector3(sg * 0.98, -0.46, -0.55))
 	var fc := brasa * (0.0 if a == "morre" and k > 0.06 else 1.0); m_c.set_shader_parameter("brasa", fc); m_f.set_shader_parameter("brasa", fc); m_f.set_shader_parameter("veneno", veneno)
-	for m: ShaderMaterial in [m_g, m_c, m_f, m_p, m_a[0], m_a[1]]: m.set_shader_parameter("tempo", t)
+	for m: ShaderMaterial in [m_g, m_c, m_f, m_p, m_ca, m_a[0], m_a[1]]: m.set_shader_parameter("tempo", t)
 	for m in m_a: m.set_shader_parameter("nervo", 0.4 if a in ["atordoado", "morre"] else 1.0)
-	var o2 := gomos.global_position; gomos.global_transform = Transform3D.IDENTITY; pernas.global_transform = Transform3D.IDENTITY; var cx := ps[N / 2]; for no: MultiMeshInstance3D in [gomos, pernas]: no.custom_aabb = AABB(cx - Vector3(45, 25, 45), Vector3(90, 60, 90))
+	var o2 := gomos.global_position; gomos.global_transform = Transform3D.IDENTITY; pernas.global_transform = Transform3D.IDENTITY; var cx := ps[N / 2]; carne.global_transform = Transform3D.IDENTITY; m_ca.set_shader_parameter("brasa", fc); for no: MultiMeshInstance3D in [gomos, pernas, carne]: no.custom_aabb = AABB(cx - Vector3(45, 25, 45), Vector3(90, 60, 90))
 	var br := veneno * 2.6 + (1.6 if ab else 0.0); luz.visible = br > 0.05; luz.light_energy = br; luz.global_position = (cabeca.global_transform * Vector3(0, -0.4, -2.4)) if veneno > 0.3 else ps[6] + Vector3.UP * 2.0

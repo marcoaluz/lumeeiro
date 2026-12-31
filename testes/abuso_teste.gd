@@ -9,6 +9,7 @@ const LIMITE := 60 * 420 # sete minutos de luta
 const BARATO := 60.0 # vencer perdendo menos que isto (em % da vida) é ponto seguro
 var _achou := 0
 func _init() -> void:
+	if not (get_script() as Script).resource_path.ends_with("abuso_teste.gd"): return # pes_teste.gd usa só o preparo da luta
 	var a := {"chefe": "louva", "modo": "circula", "alto": "12,25,40", "longe": "30,50", "n": "4", "dif": "1"}
 	for x in OS.get_cmdline_user_args(): a[x.get_slice("=", 0)] = x.get_slice("=", 1)
 	if not MUNDO.has(a.chefe): print("chefe desconhecido: ", a.chefe); quit(1); return
