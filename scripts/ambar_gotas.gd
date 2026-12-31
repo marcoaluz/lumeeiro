@@ -1,23 +1,28 @@
 class_name AmbarGotas
 extends Node3D
-## As gotas de âmbar: as que os bichos soltam e as escondidas pela terra. Uma malha facetada e um halo, em dois desenhos só.
+## As gotas de âmbar: as que os bichos soltam e as escondidas pela terra. Uma malha lisa com shader de resina e um halo, em dois desenhos só.
 var _mm: MultiMesh; var _hm: MultiMesh; const MAX := 160
+var _ma: ShaderMaterial; static var _malhas := {}
+## a gota: redonda e lisa, com a ponta fina de quem pingou. A luz de dentro é conta do shader
+static func malha(L := 18) -> ArrayMesh:
+	if _malhas.has(L): return _malhas[L]
+	var chaves: Array[Vector2] = [Vector2(0.0, -0.42), Vector2(0.16, -0.385), Vector2(0.27, -0.29), Vector2(0.325, -0.14), Vector2(0.31, 0.02), Vector2(0.23, 0.19), Vector2(0.13, 0.34), Vector2(0.055, 0.48), Vector2(0.0, 0.60)]; var pf: Array[Vector2] = []; var cada := 2 if L < 24 else 5
+	for i in chaves.size() - 1: for k in cada: pf.append(chaves[i].cubic_interpolate(chaves[i + 1], chaves[maxi(0, i - 1)], chaves[mini(chaves.size() - 1, i + 2)], k / float(cada)))
+	pf.append(chaves[-1]); var v := PackedVector3Array(); var n := PackedVector3Array(); var x := PackedInt32Array()
+	for i in pf.size():
+		var t := (pf[mini(i + 1, pf.size() - 1)] - pf[maxi(0, i - 1)]).normalized(); var no := Vector2(t.y, -t.x); if i == 0: no = Vector2(0, -1)
+		elif i == pf.size() - 1: no = Vector2(0, 1)
+		for j in L: var a := j * TAU / L; v.append(Vector3(cos(a) * maxf(pf[i].x, 0.0), pf[i].y, sin(a) * maxf(pf[i].x, 0.0))); n.append(Vector3(cos(a) * no.x, no.y, sin(a) * no.x).normalized())
+	for i in pf.size() - 1: for j in L: var a := i * L + j; var b := i * L + (j + 1) % L; x.append_array([a, b, a + L, b, b + L, a + L])
+	var ar := []; ar.resize(Mesh.ARRAY_MAX); ar[Mesh.ARRAY_VERTEX] = v; ar[Mesh.ARRAY_NORMAL] = n; ar[Mesh.ARRAY_INDEX] = x; var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ar); _malhas[L] = m; return m
 func _ready() -> void:
-	var s := SurfaceTool.new(); s.begin(Mesh.PRIMITIVE_TRIANGLES); var L := 7; var perfil: Array[Vector2] = [Vector2(0.0, -0.42), Vector2(0.24, -0.30), Vector2(0.33, -0.08), Vector2(0.22, 0.20), Vector2(0.07, 0.46), Vector2(0.0, 0.62)]
-	for i in perfil.size() - 1:
-		for j in L:
-			var a := j * TAU / L + i * 0.22; var b := (j + 1) * TAU / L + i * 0.22; var a2 := a + 0.22; var b2 := b + 0.22; var p := perfil[i]; var q := perfil[i + 1]; var v := [Vector3(cos(a) * p.x, p.y, sin(a) * p.x), Vector3(cos(b) * p.x, p.y, sin(b) * p.x), Vector3(cos(b2) * q.x, q.y, sin(b2) * q.x), Vector3(cos(a2) * q.x, q.y, sin(a2) * q.x)]
-			for t: Array in [[0, 2, 1], [0, 3, 2]]:
-				var n: Vector3 = ((v[t[1]] as Vector3) - v[t[0]]).cross((v[t[2]] as Vector3) - v[t[0]]); if n.length() < 0.00001: continue
-				for k: int in t: s.set_normal(-n.normalized()); s.add_vertex(v[k])
-	var m := StandardMaterial3D.new(); m.albedo_color = Color(0.95, 0.47, 0.08); m.roughness = 0.12; m.metallic_specular = 0.9; m.emission_enabled = true; m.emission = Color(1.0, 0.42, 0.07); m.emission_energy_multiplier = 0.65; m.rim_enabled = true; m.rim = 0.8; m.rim_tint = 0.6; m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var malha := s.commit(); malha.surface_set_material(0, m); _mm = _novo(malha, null); var q := QuadMesh.new(); q.size = Vector2(2.6, 2.6); var h := ShaderMaterial.new(); h.shader = preload("res://shaders/bicho_halo.gdshader"); _hm = _novo(q, h)
-func _novo(malha: Mesh, mat: Material) -> MultiMesh:
-	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = mat != null; mm.mesh = malha; mm.instance_count = MAX; mm.visible_instance_count = 0; var i := MultiMeshInstance3D.new(); i.multimesh = mm; i.custom_aabb = AABB(Vector3.ONE * -400, Vector3.ONE * 800); i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; if mat != null: i.material_override = mat
+	_ma = ShaderMaterial.new(); _ma.shader = preload("res://shaders/ambar.gdshader"); _mm = _novo(malha(), _ma, false); var q := QuadMesh.new(); q.size = Vector2(2.6, 2.6); var h := ShaderMaterial.new(); h.shader = preload("res://shaders/bicho_halo.gdshader"); _hm = _novo(q, h, true)
+func _novo(malha_: Mesh, mat: Material, cor: bool) -> MultiMesh:
+	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = cor; mm.mesh = malha_; mm.instance_count = MAX; mm.visible_instance_count = 0; var i := MultiMeshInstance3D.new(); i.multimesh = mm; i.custom_aabb = AABB(Vector3.ONE * -400, Vector3.ONE * 800); i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; i.material_override = mat
 	add_child(i); return mm
 ## escondidas: [Vector3]; soltas: [{pos, ambar}]; perto: posição do herói
 func mostrar(escondidas: Array, soltas: Array, perto: Vector3, t: float) -> void:
-	var n := 0
+	var n := 0; _ma.set_shader_parameter("tempo", t)
 	for e: Vector3 in escondidas:
 		if n >= MAX: break
 		var d := e.distance_to(perto); if d > 120.0: continue
