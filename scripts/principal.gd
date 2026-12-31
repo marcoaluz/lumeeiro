@@ -16,14 +16,19 @@ func _ready() -> void:
 	if OS.has_feature("template") and not FileAccess.file_exists(Dados.caminho_opcoes): Dados.opcoes.tela_cheia = true
 	print("Lumeeiro %s | %s | Vulkan %s | qualidade %s | resolução %s" % [ProjectSettings.get_setting("application/config/version"), RenderingServer.get_video_adapter_name(), RenderingServer.get_video_adapter_api_version(), Dados.opcoes.qualidade, Dados.opcoes.escala]) # fica em user://logs, ajuda a investigar problema de imagem
 	var gn: Dictionary = Dados.jogo.noite; if Dados.jogo.venceu and int(Dados.jogo.terra_max) < 1: Dados.jogo.terra_max = 1; if gn.is_empty(): Dados.jogo.noite = _passaporte_padrao(1)
-	var m0 := clampi(int(_args.get("terra", str(int(Dados.jogo.noite.get("fase", 0))))), 0, 5); _abre_capa(-1); _capa.get_child(0).modulate.a = 1.0
+	var m0 := clampi(int(_args.get("terra", str(int(Dados.jogo.noite.get("fase", 0))))), 0, 5); var com_marca := (_args.is_empty() or _args.has("marca")) and DisplayServer.get_name() != "headless"; var marca: Marca = null
+	_abre_capa(-2 if com_marca else -1); _capa.get_child(0).modulate.a = 1.0
 	cam = CameraVoo.new(); add_child(cam); cam.make_current(); get_viewport().disable_3d = true; _aplica_opcoes(true); await _respira()
+	if com_marca: marca = Marca.new(); add_child(marca); await marca.surge(dados.marca)
 	_halos = MultiMesh.new(); _halos.transform_format = MultiMesh.TRANSFORM_3D; _halos.use_colors = true; var hq := QuadMesh.new(); hq.size = Vector2(3.4, 3.4); _halos.mesh = hq; _halos.instance_count = 48; _halos.visible_instance_count = 0
 	var hi := MultiMeshInstance3D.new(); hi.multimesh = _halos; hi.custom_aabb = AABB(Vector3.ONE * -400, Vector3.ONE * 800); hi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; var hm := ShaderMaterial.new(); hm.shader = preload("res://shaders/bicho_halo.gdshader"); hi.material_override = hm; add_child(hi)
 	fx = Efeitos.new(); add_child(fx); fx.montar(); heroi = HeroiModelo.new(); add_child(heroi); heroi.montar(); polen = PolenTrilha.new(); add_child(polen); _pisco = VagalumeModelo.new(); add_child(_pisco); _pisco.montar(); _pisco.visible = false; _guia = Guia.new(); add_child(_guia); _guia.montar(); gfx = GolpesFx.new(); add_child(gfx); gfx.montar(fx); afx = AtaquesFx.new(); add_child(afx); afx.montar(fx); _ambar = AmbarGotas.new(); add_child(_ambar); await _respira()
 	_terras = PalcoTerras.new(self); ui = Interface.new(); add_child(ui); _liga(); await _monta_terra(m0)
 	if _args.has("robo") or _args.has("direto"): _nova_ja(int(_args.get("dific", "1"))) if m0 == 0 else _entra_terra(m0, _passaporte_padrao(m0))
-	else: _titulo()
+	else:
+		if marca != null: await marca.sai()
+		_titulo()
+		if com_marca: ui.aguarda(1.2) # até a cortina abrir
 	if _args.has("cena"): _ensaia(String(_args.cena))
 	if _args.has("limpo"): ui.visible = false
 	if _args.has("robo") or _args.has("fotos"): _capa.queue_free(); _capa = null

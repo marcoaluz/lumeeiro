@@ -22,6 +22,7 @@ const A = preload("res://scripts/interface_arte.gd")
 const FRASE_TITULO := "A mata inteira se apagou. Sobrou você."
 ## Créditos: [título, linhas]. O diretor pode trocar antes de chamar creditos().
 var texto_creditos: Array = [
+	["Um jogo de", "GDM Game Development Studio"],
 	["Letras", "Young Serif, do projeto Young Serif (Noir Blanc Rouge)\nFigtree, de Erik Kennedy\nLicença SIL Open Font 1.1"],
 	["Motor", "Godot Engine 4.5"],
 	["O urutau existe", "De dia ele dorme em pé, fingindo ser um galho. De noite, caça insetos.\nE vaga-lume precisa de escuro: se vir um, apague a luz da varanda."]]
@@ -226,6 +227,8 @@ func _acao(q: String, i := -1) -> void:
 		_: _solta(ir.emit.bind(q))
 ## Emite daqui a pouco: assim o mesmo aperto de tecla não vira também um tiro ou uma nova pausa.
 func _solta(c: Callable, som := "aceita", espera := 0.09) -> void: _travado = true; _fila = [[espera, Engine.get_process_frames() + 3, c]]; toque.emit(som)
+## a tela aberta não aceita nada por `s` segundos: quem vinha apertando botão na marca não escolhe sem ver o menu
+func aguarda(s: float) -> void: _travado = true; _fila = [[s, 0, func() -> void: pass]]
 func _pousa() -> void: if _foco < _itens.size(): _luz.pousa(_itens[_foco].luz)
 func _foca(i: int, ja := false) -> void:
 	if _itens.is_empty(): return
